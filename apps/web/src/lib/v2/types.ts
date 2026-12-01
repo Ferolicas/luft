@@ -117,6 +117,7 @@ export interface LifeProject {
   plan: { remainingCOP: number; monthsRemaining: number; requiredMonthlySavingCOP: number; declaredCapacityCOP: number | null; capacitySource: "PROJECT" | "PROFILE" | null; monthlyGapCOP: number | null; feasible: boolean | null; suggestedTargetDate: string | null; progressPercent: number; message: string };
   cycle: { stage: string; label: string; steps: Array<{ key: string; label: string; status: CycleStatus }> };
   recommendedModules: Array<{ slug: string; title: string; completed: boolean; href: string }>;
+  savingsHistory?: Array<{ id: string; kind: "INITIAL" | "DEPOSIT"; amountCOP: number; at: string }>;
 }
 export interface ProjectsView { projects: LifeProject[]; kinds: Array<{ code: ProjectKind; label: string }>; profileCapacityCOP: number | null; cycle: Array<{ key: string; label: string }> }
 

@@ -60,7 +60,7 @@ export type SectionKey = "employment" | "income" | "assets" | "debts" | "recurri
 export type DocumentKind = "TAX_RETURN" | "BANK_STATEMENTS" | "SOCIAL_SECURITY" | "EMPLOYMENT_CERTIFICATE";
 export interface StoredDocument { id: string; kind: DocumentKind; fileName: string; mimeType: string; sizeBytes: number; sha256: string; uploadedAt: string }
 export interface JourneySummary {
-  classification: { goal: "IMPROVE_SCORE" | "START" | "GUIDE_YOUTH"; creditExperience: "UP_TO_DATE" | "LATE" | "NONE"; answeredAt: string } | null;
+  classification: { goal: "IMPROVE_SCORE" | "START" | "GUIDE_YOUTH"; creditExperience: "UP_TO_DATE" | "LATE" | "NONE"; lifeMoment?: "STUDYING" | "OWN_INCOME" | "HAS_CREDIT"; answeredAt: string } | null;
   sections: Partial<Record<SectionKey, string>>;
   documents: StoredDocument[];
   blocks: { work: boolean; wealth: boolean; habits: boolean; documents: boolean };

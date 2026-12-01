@@ -13,10 +13,20 @@ async function reachOnboarding(page: Page) {
   await expect(page.getByRole("heading", { name: /Cuéntanos qué te trae a LUFT/i })).toBeVisible();
   await page.getByRole("button", { name: /Empecemos/i }).click();
   await expect(page.getByRole("heading", { name: /Qué te gustaría lograr con LUFT/i })).toBeVisible();
-  await page.getByRole("radio", { name: /Empezar mi vida financiera/i }).click();
+  await page.getByRole("radio", { name: /Mejorar mi puntaje/i }).click();
   await expect(page.getByRole("heading", { name: /créditos a tu nombre/i })).toBeVisible();
   await page.getByRole("radio", { name: /nunca he tenido/i }).click();
   await expect(page.getByRole("heading", { name: /fortalecer tu puntaje/i })).toBeVisible();
+}
+
+/** START abre LUFT Jóvenes: momento de vida y láminas propias. */
+async function reachYouthOnboarding(page: Page) {
+  await page.goto("/empezar");
+  await page.getByRole("button", { name: /Empecemos/i }).click();
+  await page.getByRole("radio", { name: /Empezar mi vida financiera/i }).click();
+  await expect(page.getByRole("heading", { name: /En qué momento estás hoy/i })).toBeVisible();
+  await page.getByRole("radio", { name: /Estoy estudiando/i }).click();
+  await expect(page.getByRole("heading", { name: "Aprende a manejar tu plata" })).toBeVisible();
 }
 
 test("guided start asks two questions before the onboarding", async ({ page }) => {
@@ -76,11 +86,31 @@ test("onboarding slides move with swipe and arrow keys", async ({ page }) => {
   await expect(page).toHaveURL(/\/registro$/);
 });
 
+test("empezar mi vida financiera abre LUFT Jóvenes", async ({ page }) => {
+  await reachYouthOnboarding(page);
+  await page.getByRole("button", { name: /Siguiente/i }).click();
+  await expect(page.getByRole("heading", { name: "Crea hábitos que suman" })).toBeVisible();
+  await page.getByRole("button", { name: /Siguiente/i }).click();
+  await expect(page.getByRole("heading", { name: "Empieza tu historial desde cero" })).toBeVisible();
+  await page.getByRole("button", { name: /Empieza ya/i }).click();
+  await expect(page).toHaveURL(/\/registro$/);
+  await expect(page.getByText("Paso 1 de 4")).toBeVisible();
+  await page.getByLabel("Nombre completo").fill("Joven de Pruebas");
+  await page.getByLabel("Número de documento").fill("1234567890");
+  await page.getByLabel("Fecha de expedición").fill("2020-01-01");
+  await page.getByRole("button", { name: /Continuar/i }).click();
+  await expect(page.getByRole("heading", { name: /tus estudios/i })).toBeVisible();
+  await page.getByRole("checkbox", { name: /No estoy estudiando/i }).check();
+  await page.getByRole("button", { name: /Continuar/i }).click();
+  await expect(page.getByRole("heading", { name: /Cómo te contactamos/i })).toBeVisible();
+});
+
 test("registration runs in three steps with identity, contact and consent", async ({ page }) => {
   await page.goto("/registro");
   await expect(page.getByRole("heading", { name: "Comencemos por conocerte" })).toBeVisible();
+  await expect(page.getByText("Paso 1 de 3")).toBeVisible();
   await page.getByLabel("Nombre completo").fill("Dueño de Pruebas");
-  await page.getByLabel("Cédula de ciudadanía").fill("1234567890");
+  await page.getByLabel("Número de documento").fill("1234567890");
   await page.getByLabel("Fecha de expedición").fill("2020-01-01");
 
   // A focused field shows its state with the border colour only: no outline ring or halo on top.
@@ -143,8 +173,6 @@ test("legal routes use Restaurar as the canonical controller", async ({ page }) 
   expect(privacy.headers().location).toBe("https://restaurar.co/privacy");
 
   await page.goto("/legal/terminos");
-  await expect(page.getByText(/Tureporte S\.A\.S\./i)).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: /Ver política de RESTAURAR/i }),
-  ).toHaveAttribute("href", "https://restaurar.co/privacy");
+  await expect(page.getByText("Tureporte S.A.S.", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "restaurar.co/privacy" })).toHaveAttribute("href", "https://restaurar.co/privacy");
 });

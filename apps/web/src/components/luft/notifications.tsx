@@ -50,6 +50,7 @@ export function NotificationBell() {
           <div className="l-sheet-title"><h2>Notificaciones</h2><button type="button" className="l-round light" aria-label="Cerrar notificaciones" onClick={close}><Icon name="close" /></button></div>
           {state.status === "loading" && <p className="l-muted" role="status" style={{ padding: "24px 0", textAlign: "center" }}>Cargando tus notificaciones…</p>}
           {state.status === "error" && <><Alert>No pudimos cargar tus notificaciones. {state.message}</Alert><button type="button" className="l-link-button" onClick={retry}>Reintentar</button></>}
+          <p className="l-fine"><Link href="/app/notificaciones" onClick={close}>Ver todas</Link></p>
           {state.status === "ready" && state.items.length === 0 && <div className="l-empty"><Lufty mood="neutral" width={72} /><strong style={{ color: "var(--l-n-900)", fontWeight: 500 }}>Aún no tienes notificaciones</strong>Aquí verás las novedades de tu crédito, tus pagos y tus solicitudes.</div>}
           {state.status === "ready" && state.items.length > 0 && <ul className="l-notifs">{state.items.map((item) => {
             const kind = linkKind(item.href);

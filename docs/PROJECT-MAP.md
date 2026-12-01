@@ -45,7 +45,7 @@ Desktop variant (≥1024px): derived from the mobile design, which stays the sin
 
 | Route | Screen |
 | --- | --- |
-| `/empezar` | Splash, classification (2 questions, kept in the browser until the account exists) and onboarding carousel |
+| `/empezar` | Splash, classification (2 questions, kept in the browser until the account exists) and onboarding carousel. Goal `START` opens LUFT Jóvenes (momento de vida + onboarding de plata). `IMPROVE_SCORE` and `GUIDE_YOUTH` stay on LUFT Senior. |
 | `/registro`, `/verificar`, `/login`, `/recuperar` | Three-step sign-up, phone verification by SMS (with resend), login (password or passkey, plus email code when two-step is on), recovery by email code |
 | `/app` | Home: credit summary, shortcuts, progress, Lufty tips, financial-profile invitation sheet |
 | `/app/puntaje` | Score gauge and bureau-inquiry consent/status (`/app/diagnostico` redirects here) |
@@ -57,6 +57,10 @@ Desktop variant (≥1024px): derived from the mobile design, which stays the sin
 | `/app/perfil/financiero/*` | Financial profile: work and income, wealth and debts (with tax-filing orientation), payment habits, documents |
 | `/app/renta` | Tax-return preparation request (fails closed, see below) |
 | `/app/pqr` | Help and PQR |
+| `/app/plata`, `/app/ingresos`, `/app/gastos` | LUFT Jóvenes ledger: monthly income, cash on hand, and real income/expense entries (`/luft/money`), including ant expenses and recurring marks. Amounts are integer COP and stored encrypted on the financial profile. Lists filter by category and export the person's own CSV. |
+| `/app/notificaciones` | Full inbox with filters. The home bell still opens the short sheet. |
+| `/app/recorrido` | Personal recap from real lessons, installments and score. It does not invent a bank offer. |
+| `/app/credito/recibir` | Youth payout preference (Nequi, Daviplata or savings last 4). The active builder credit finances the LUFT service, so nothing is transferred. |
 
 ### Journey API (`apps/api/src/luft/journey*.ts`)
 
@@ -286,7 +290,7 @@ Applies the design team's review (`LUFT-PDF-Correcciones.pdf`, 21 pages) to the 
 
 ### Flows that changed
 
-- **Credit offer (`/app/credito`), six steps with a fixed plan**: 1 Abre nuevos caminos · 2 Tu plan LUFT (what the credit finances) · 3 Tu primer crédito · 4 Tu plan de N cuotas · 5 Construye tu historial · 6 Antes de aceptar. The person no longer chooses a term. Every amount, term, rate and date comes from `POST /startif/quote` (body `{ productCode: "BUILDER_1" }`, no amount or term); the application is created with `POST /startif/applications` body `{ productCode: "BUILDER_1" }`. Step 2 reads `GET /luft/plans` (Individual by default) and, if that call fails, explains the service without prices. Nothing about the product is hard-coded in the web app.
+- **Credit offer (`/app/credito`)**: LUFT Jóvenes (`goal` `START` or category `JOVEN`) uses five steps (posibilidades, crédito y módulos reales de Aprender, plan, escalera, aceptación) and then `/app/credito/recibir`. LUFT Senior keeps six steps with a fixed plan: 1 Abre nuevos caminos · 2 Tu plan LUFT (what the credit finances) · 3 Tu primer crédito · 4 Tu plan de N cuotas · 5 Construye tu historial · 6 Antes de aceptar. The person no longer chooses a term. Every amount, term, rate and date comes from `POST /startif/quote` (body `{ productCode: "BUILDER_1" }`, no amount or term); the application is created with `POST /startif/applications` body `{ productCode: "BUILDER_1" }`. Step 2 reads `GET /luft/plans` (Individual by default) and, if that call fails, explains the service without prices. Nothing about the product is hard-coded in the web app.
 - **Notifications on Home (`/app`)**: the bell replaces the help shortcut (help/PQR stays in Profile and in the desktop sidebar). It shows `dashboard.notificationsUnread`, opens a sheet with `GET /luft/notifications` and marks everything read with `POST /luft/notifications/read` (body `{}`). `LuftShell` listens to the `notification:new` socket event (toast, dashboard reload and refresh of an open list). A failed request shows an error with retry; an empty list shows an empty state. No sample data.
 - **XP only comes from learning**: celebrations for activating the credit and completing the financial profile, the payment history and the progress screen no longer show XP; a mission whose `xp` is 0 shows no XP chip. Lesson XP is read from the `lesson` mission of the dashboard (fallback `LESSON_XP`).
 - **Onboarding (`/empezar`)**: slides also move with swipe (pointer events, `touch-action: pan-y` so vertical scroll is untouched) and with the left/right arrow keys. The flat background circles were removed from `public/luft/onboarding-*.svg` and replaced by a soft glow in CSS.

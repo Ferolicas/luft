@@ -39,6 +39,22 @@ import {
   type JourneyState,
   type TaxReturnState,
 } from './journey-state';
+import { CREDIT_PURPOSES } from '../startif/second-credit';
+import {
+  addMoneyEntry,
+  colombiaDate,
+  emptyMoney,
+  moneyEntrySchema,
+  moneyPlanSchema,
+  payoutSchema,
+  payoutView,
+  removeMoneyEntry,
+  studiesSchema,
+  summarizeMonth,
+  type MoneyBlob,
+  type Payout,
+  type Studies,
+} from './youth';
 
 export type { JourneyState, TaxReturnState };
 
@@ -130,11 +146,20 @@ export class JourneyService {
   async classify(user: AuthenticatedUser, body: unknown) {
     const input = classificationSchema.parse(body);
     const { profile, state } = await this.load(user.id);
-    state.classification = { ...input, answeredAt: new Date().toISOString() };
+    const lifeMoment = input.goal === 'START' ? input.lifeMoment : undefined;
+    state.classification = {
+      goal: input.goal,
+      creditExperience: input.creditExperience,
+      ...(lifeMoment ? { lifeMoment } : {}),
+      answeredAt: new Date().toISOString(),
+    };
     await this.save(user.id, state, {
       primaryGoal: input.goal,
       ...(profile?.existingHistory == null
-        ? { existingHistory: input.creditExperience !== 'NONE' }
+        ? {
+            existingHistory:
+              input.creditExperience !== 'NONE' || lifeMoment === 'HAS_CREDIT',
+          }
         : {}),
     });
     // Category suggestion, archetype (with explanation) and route stage follow the classification.
@@ -356,5 +381,195 @@ export class JourneyService {
       message:
         'La preparación y presentación de la declaración ante la DIAN aún no está habilitada. Tu solicitud quedó registrada y te avisaremos cuando puedas continuar.',
     });
+  }
+
+  private readJson<T>(cipher: string | undefined, fallback: T): T {
+    if (!cipher) return fallback;
+    try {
+      return JSON.parse(this.crypto.decrypt(cipher)) as T;
+    } catch {
+      return fallback;
+    }
+  }
+
+  async studies(user: AuthenticatedUser) {
+    const { state } = await this.load(user.id);
+    return { studies: this.readJson<Studies | null>(state.studies, null) };
+  }
+
+  async saveStudies(user: AuthenticatedUser, body: unknown) {
+    const studies = studiesSchema.parse(body);
+    const { state } = await this.load(user.id);
+    state.studies = this.crypto.encrypt(JSON.stringify(studies));
+    await this.save(user.id, state);
+    await this.audit.record({
+      actorUserId: user.id,
+      action: 'profile.studies.saved',
+      resource: 'FinancialProfile',
+      payload: {
+        notStudying: studies.notStudying,
+        hasGpa: studies.gpa != null,
+        documentType: studies.documentType ?? null,
+      },
+    });
+    return { studies };
+  }
+
+  private moneyOf(state: JourneyState) {
+    return this.readJson<MoneyBlob>(state.money, emptyMoney());
+  }
+
+  private moneyPayload(blob: MoneyBlob) {
+    const today = colombiaDate();
+    return {
+      plan: blob.plan ?? null,
+      entries: blob.entries,
+      summary: summarizeMonth(blob, today.slice(0, 7), today),
+    };
+  }
+
+  async money(user: AuthenticatedUser) {
+    const { state } = await this.load(user.id);
+    return this.moneyPayload(this.moneyOf(state));
+  }
+
+  async saveMoneyPlan(user: AuthenticatedUser, body: unknown) {
+    const plan = moneyPlanSchema.parse(body);
+    const { state } = await this.load(user.id);
+    const blob = this.moneyOf(state);
+    blob.plan = { ...plan, updatedAt: new Date().toISOString() };
+    state.money = this.crypto.encrypt(JSON.stringify(blob));
+    await this.save(user.id, state);
+    await this.audit.record({
+      actorUserId: user.id,
+      action: 'money.plan.saved',
+      resource: 'FinancialProfile',
+      payload: {
+        monthlyIncomeCOP: plan.monthlyIncomeCOP,
+        incomeCategory: plan.incomeCategory,
+      },
+    });
+    return this.moneyPayload(blob);
+  }
+
+  async addMoney(user: AuthenticatedUser, body: unknown) {
+    const input = moneyEntrySchema.parse(body);
+    const { state } = await this.load(user.id);
+    let blob = this.moneyOf(state);
+    try {
+      blob = addMoneyEntry(blob, input);
+    } catch {
+      throw new BadRequestException({
+        code: 'money_full',
+        message:
+          'Llegaste al máximo de movimientos. Borra alguno para registrar otro.',
+      });
+    }
+    state.money = this.crypto.encrypt(JSON.stringify(blob));
+    await this.save(user.id, state);
+    await this.audit.record({
+      actorUserId: user.id,
+      action: 'money.entry.created',
+      resource: 'FinancialProfile',
+      payload: {
+        direction: input.direction,
+        category: input.category,
+        amountCOP: input.amountCOP,
+      },
+    });
+    return this.moneyPayload(blob);
+  }
+
+  async deleteMoney(user: AuthenticatedUser, id: string) {
+    const { state } = await this.load(user.id);
+    const next = removeMoneyEntry(this.moneyOf(state), id);
+    if (!next) throw new NotFoundException('Ese movimiento no existe.');
+    state.money = this.crypto.encrypt(JSON.stringify(next));
+    await this.save(user.id, state);
+    await this.audit.record({
+      actorUserId: user.id,
+      action: 'money.entry.deleted',
+      resource: 'FinancialProfile',
+      resourceId: id,
+    });
+    return this.moneyPayload(next);
+  }
+
+  async payout(user: AuthenticatedUser) {
+    const { state } = await this.load(user.id);
+    return { payout: this.readJson<Payout | null>(state.payout, null) };
+  }
+
+  async savePayout(user: AuthenticatedUser, body: unknown) {
+    const input = payoutSchema.parse(body);
+    const view = payoutView(input, new Date().toISOString());
+    const { state } = await this.load(user.id);
+    state.payout = this.crypto.encrypt(JSON.stringify(view));
+    await this.save(user.id, state);
+    await this.audit.record({
+      actorUserId: user.id,
+      action: 'credit.payout.preference_saved',
+      resource: 'FinancialProfile',
+      payload: { method: view.method, transfer: view.transfer },
+    });
+    return {
+      payout: view,
+      transfer: 'not_applicable' as const,
+      message:
+        'Guardamos dónde prefieres recibir dinero. El crédito vigente financia el programa LUFT: no hay un giro a tu billetera y no se envió dinero.',
+    };
+  }
+
+  async creditPurpose(user: AuthenticatedUser) {
+    const { state } = await this.load(user.id);
+    const saved = this.readJson<{
+      purpose: string;
+      purposeDescription?: string;
+      savedAt: string;
+    } | null>(state.creditPurpose, null);
+    return { creditPurpose: saved };
+  }
+
+  async saveCreditPurpose(user: AuthenticatedUser, body: unknown) {
+    const { z } = await import('zod');
+    const codes = CREDIT_PURPOSES.map((item) => item.code) as [
+      string,
+      ...string[],
+    ];
+    const input = z
+      .object({
+        purpose: z.enum(codes),
+        purposeDescription: z.string().trim().max(300).optional(),
+      })
+      .superRefine((value, ctx) => {
+        if (
+          value.purpose === 'OTRO' &&
+          (value.purposeDescription?.trim().length ?? 0) < 10
+        ) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['purposeDescription'],
+            message: 'Describe la finalidad con al menos 10 caracteres.',
+          });
+        }
+      })
+      .parse(body);
+    const value = {
+      purpose: input.purpose,
+      ...(input.purpose === 'OTRO' && input.purposeDescription
+        ? { purposeDescription: input.purposeDescription.trim() }
+        : {}),
+      savedAt: new Date().toISOString(),
+    };
+    const { state } = await this.load(user.id);
+    state.creditPurpose = this.crypto.encrypt(JSON.stringify(value));
+    await this.save(user.id, state);
+    await this.audit.record({
+      actorUserId: user.id,
+      action: 'credit.purpose.saved',
+      resource: 'FinancialProfile',
+      payload: { purpose: value.purpose },
+    });
+    return { creditPurpose: value };
   }
 }

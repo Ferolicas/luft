@@ -7,8 +7,10 @@ import { randomUUID } from 'node:crypto';
 import type { AuthenticatedUser } from '../auth/auth.types';
 import { PROJECT_KINDS, type ProjectKind } from '../catalog/catalog-rules';
 import { AuditService } from '../common/audit.service';
+import { CryptoService } from '../common/crypto.service';
 import { DatabaseService } from '../database/database.service';
 import type { LifeProject } from '../generated/luft/client';
+import { readJourneyState } from '../luft/journey-state';
 import { creditFact, monthlyCapacity } from '../route/facts';
 import {
   ProfileFactsService,
@@ -28,6 +30,13 @@ import {
   type ProjectStatus,
 } from './projects';
 
+export interface ProjectSavingEntry {
+  id: string;
+  kind: 'INITIAL' | 'DEPOSIT';
+  amountCOP: number;
+  at: string;
+}
+
 const MAX_OPEN_PROJECTS = 12;
 
 @Injectable()
@@ -35,11 +44,48 @@ export class ProjectsService {
   constructor(
     private readonly db: DatabaseService,
     private readonly audit: AuditService,
+    private readonly crypto: CryptoService,
     private readonly profileFacts: ProfileFactsService,
     private readonly routes: RouteService,
   ) {}
 
-  private view(project: LifeProject, bundle: ProfileBundle, today: Date) {
+  private readSavings(cipher?: string): Record<string, ProjectSavingEntry[]> {
+    if (!cipher) return {};
+    try {
+      const parsed = JSON.parse(this.crypto.decrypt(cipher)) as Record<
+        string,
+        ProjectSavingEntry[]
+      >;
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  private async mutateSavings(
+    userId: string,
+    mutate: (map: Record<string, ProjectSavingEntry[]>) => void,
+  ) {
+    const profile = await this.db.luft.financialProfile.findUnique({
+      where: { userId },
+    });
+    const state = readJourneyState(profile?.demographicAnswers);
+    const map = this.readSavings(state.projectSavings);
+    mutate(map);
+    state.projectSavings = this.crypto.encrypt(JSON.stringify(map));
+    await this.db.luft.financialProfile.upsert({
+      where: { userId },
+      create: { userId, demographicAnswers: state as object },
+      update: { demographicAnswers: state as object },
+    });
+  }
+
+  private view(
+    project: LifeProject,
+    bundle: ProfileBundle,
+    savingsMap: Record<string, ProjectSavingEntry[]>,
+    today: Date,
+  ) {
     const kind = (
       PROJECT_KINDS.includes(project.kind as ProjectKind)
         ? project.kind
@@ -106,16 +152,18 @@ export class ProjectsService {
         steps: cycleView(stage),
       },
       recommendedModules,
+      savingsHistory: [...(savingsMap[project.id] ?? [])].reverse(),
     };
   }
 
   async list(user: AuthenticatedUser) {
     const today = new Date();
     const bundle = await this.profileFacts.load(user.id);
+    const savingsMap = this.readSavings(bundle.state.projectSavings);
     return {
       projects: bundle.projects
         .filter((project) => project.status !== 'CANCELLED')
-        .map((project) => this.view(project, bundle, today)),
+        .map((project) => this.view(project, bundle, savingsMap, today)),
       kinds: PROJECT_KINDS.map((code) => ({
         code,
         label: PROJECT_KIND_LABELS[code],
@@ -187,6 +235,18 @@ export class ProjectsService {
         goalId: goal.id,
       },
     });
+    if (input.savedCOP > 0) {
+      await this.mutateSavings(user.id, (map) => {
+        map[id] = [
+          {
+            id: randomUUID(),
+            kind: 'INITIAL',
+            amountCOP: input.savedCOP,
+            at: new Date().toISOString(),
+          },
+        ];
+      });
+    }
     await this.audit.record({
       actorUserId: user.id,
       actorRole: user.role,
@@ -247,6 +307,28 @@ export class ProjectsService {
         },
       });
     }
+    const previousSaved = Number(project.savedCOP);
+    if (input.savedCOP !== undefined && input.savedCOP > previousSaved) {
+      const added = input.savedCOP - previousSaved;
+      await this.mutateSavings(user.id, (map) => {
+        const list = map[project.id] ?? [];
+        if (list.length === 0 && previousSaved > 0) {
+          list.push({
+            id: randomUUID(),
+            kind: 'INITIAL',
+            amountCOP: previousSaved,
+            at: project.createdAt.toISOString(),
+          });
+        }
+        list.push({
+          id: randomUUID(),
+          kind: 'DEPOSIT',
+          amountCOP: added,
+          at: new Date().toISOString(),
+        });
+        map[project.id] = list;
+      });
+    }
     await this.routes.syncQuietly(user.id, 'life_project');
     return this.list(user);
   }
@@ -263,6 +345,9 @@ export class ProjectsService {
           ]
         : []),
     ]);
+    await this.mutateSavings(user.id, (map) => {
+      delete map[project.id];
+    });
     await this.audit.record({
       actorUserId: user.id,
       actorRole: user.role,

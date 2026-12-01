@@ -158,4 +158,53 @@ export class LuftController {
   ) {
     return this.journey.requestTaxService(user, 'calculation');
   }
+
+  @Get('studies') studies(@CurrentUser() user: AuthenticatedUser) {
+    return this.journey.studies(user);
+  }
+  @Put('studies') saveStudies(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: unknown,
+  ) {
+    return this.journey.saveStudies(user, body);
+  }
+  @Get('money') money(@CurrentUser() user: AuthenticatedUser) {
+    return this.journey.money(user);
+  }
+  @Put('money/plan') saveMoneyPlan(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: unknown,
+  ) {
+    return this.journey.saveMoneyPlan(user, body);
+  }
+  @Post('money/entries') addMoney(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: unknown,
+  ) {
+    return this.journey.addMoney(user, body);
+  }
+  @Delete('money/entries/:id') deleteMoney(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+  ) {
+    return this.journey.deleteMoney(user, id);
+  }
+  @Get('payout') payout(@CurrentUser() user: AuthenticatedUser) {
+    return this.journey.payout(user);
+  }
+  @Put('payout') savePayout(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: unknown,
+  ) {
+    return this.journey.savePayout(user, body);
+  }
+  @Get('credit-purpose') creditPurpose(@CurrentUser() user: AuthenticatedUser) {
+    return this.journey.creditPurpose(user);
+  }
+  @Put('credit-purpose') saveCreditPurpose(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: unknown,
+  ) {
+    return this.journey.saveCreditPurpose(user, body);
+  }
 }

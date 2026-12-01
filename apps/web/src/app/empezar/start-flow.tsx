@@ -5,12 +5,18 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BackButton, Button, Header, Icon, Luft, Lufty, OptionCard, Screen, Tip } from "@/components/luft/ui";
 import { EXPERIENCE, GOALS } from "@/lib/classification";
+import { isYouthGoal, MOMENTS, type LifeMoment } from "@/lib/experience";
 import { pendingClassification, rememberClassification, type CreditExperience, type Goal } from "@/lib/journey";
 
-const SLIDES = [
+const SENIOR_SLIDES = [
   { art: "/luft/onboarding-1.svg", title: "Vamos a fortalecer tu puntaje crediticio", text: "Descubre tu situación actual y entiende qué significa para ti.", cta: "Siguiente" },
   { art: "/luft/onboarding-2.svg", title: "Construye un mejor historial", text: "Paga a tiempo y construye, mes a mes, un historial que hable bien de ti.", cta: "Siguiente" },
   { art: "/luft/onboarding-3.svg", title: "Abre nuevas oportunidades", text: "Conoce opciones de crédito de libre destino con entidades aliadas.", cta: "Empieza ya" },
+];
+const YOUTH_SLIDES = [
+  { art: "/luft/onboarding-1.svg", title: "Aprende a manejar tu plata", text: "Lecciones cortas para entender el dinero, sin palabras raras.", cta: "Siguiente" },
+  { art: "/luft/onboarding-2.svg", title: "Crea hábitos que suman", text: "Pequeños retos cada semana. Cada avance te da XP y medallas.", cta: "Siguiente" },
+  { art: "/luft/onboarding-3.svg", title: "Empieza tu historial desde cero", text: "Te preparamos para dar tu primer paso en el sistema financiero, a tu ritmo.", cta: "Empieza ya" },
 ];
 const SWIPE_DISTANCE = 48;
 
@@ -22,19 +28,22 @@ export function StartFlow() {
   const [back, setBack] = useState(false);
   const [goal, setGoal] = useState<Goal | null>(null);
   const [experience, setExperience] = useState<CreditExperience | null>(null);
+  const [moment, setMoment] = useState<LifeMoment | null>(null);
   const drag = useRef<{ x: number; y: number } | null>(null);
-  useEffect(() => { const saved = pendingClassification(); setGoal(saved.goal ?? null); setExperience(saved.creditExperience ?? null); }, []);
+  useEffect(() => { const saved = pendingClassification(); setGoal(saved.goal ?? null); setExperience(saved.creditExperience ?? null); setMoment(saved.lifeMoment ?? null); }, []);
   const later = (next: Step) => window.setTimeout(() => setStep(next), 220);
+  const youth = isYouthGoal(goal);
+  const slides = youth ? YOUTH_SLIDES : SENIOR_SLIDES;
   const slideIndex = typeof step === "number" ? step : null;
 
   /** Moves between the onboarding slides; it never leaves them (the buttons do that). */
   const move = useCallback((delta: 1 | -1) => {
     if (slideIndex == null) return;
     const next = slideIndex + delta;
-    if (next < 0 || next >= SLIDES.length) return;
+    if (next < 0 || next >= slides.length) return;
     setBack(delta < 0);
     setStep(next as Step);
-  }, [slideIndex]);
+  }, [slideIndex, slides.length]);
 
   useEffect(() => {
     if (slideIndex == null) return;
@@ -74,23 +83,27 @@ export function StartFlow() {
     const first = step === "goal";
     return (
       <Screen>
-        <Header back onBack={() => setStep(first ? "intro" : "goal")} progress={first ? 50 : 100} step={`Pregunta ${first ? 1 : 2} de 2`} title={first ? <>¿Qué te gustaría lograr con <Luft />?</> : "¿Tienes o has tenido créditos a tu nombre?"} subtitle={first ? "Elige lo que más te urge hoy." : "Tarjetas, préstamos, compras a cuotas o planes de celular cuentan."} />
+        <Header back onBack={() => setStep(first ? "intro" : "goal")} progress={first ? 50 : 100} step={`Pregunta ${first ? 1 : 2} de 2`} title={first ? <>¿Qué te gustaría lograr con <Luft />?</> : youth ? "¿En qué momento estás hoy?" : "¿Tienes o has tenido créditos a tu nombre?"} subtitle={first ? "Elige lo que más te urge hoy." : youth ? "Así armamos tu ruta de aprendizaje." : "Tarjetas, préstamos, compras a cuotas o planes de celular cuentan."} />
         <div className="l-body">
-          <div className="l-stack" role="radiogroup" aria-label={first ? "Tu objetivo" : "Tu experiencia con créditos"}>
+          <div className="l-stack" role="radiogroup" aria-label={first ? "Tu objetivo" : youth ? "Tu momento" : "Tu experiencia con créditos"}>
             {first
               ? GOALS.map((item) => <OptionCard key={item.value} icon={item.icon} title={item.title} description={item.text} selected={goal === item.value} onSelect={() => { setGoal(item.value); rememberClassification({ goal: item.value }); later("experience"); }} />)
-              : EXPERIENCE.map((item) => <OptionCard key={item.value} icon={item.icon} title={item.title} description={item.text} selected={experience === item.value} onSelect={() => { setExperience(item.value); rememberClassification({ creditExperience: item.value }); setBack(false); later(0); }} />)}
+              : youth
+                ? MOMENTS.map((item) => <OptionCard key={item.value} icon={item.icon} title={item.title} description={item.text} selected={moment === item.value} onSelect={() => { setMoment(item.value); rememberClassification({ lifeMoment: item.value, creditExperience: "NONE" }); setExperience("NONE"); setBack(false); later(0); }} />)
+                : EXPERIENCE.map((item) => <OptionCard key={item.value} icon={item.icon} title={item.title} description={item.text} selected={experience === item.value} onSelect={() => { setExperience(item.value); rememberClassification({ creditExperience: item.value }); setBack(false); later(0); }} />)}
           </div>
           {first
             ? <Tip title="¿Te identificas con varias?">Elige la que más te urge hoy. Podrás ajustar tu ruta con el tiempo.</Tip>
-            : <Tip title="¿No estás seguro?">Elige la más cercana. Lo confirmamos al consultar tu historial, sin afectar tu puntaje.</Tip>}
+            : youth
+              ? <Tip title="¿Te identificas con varias?">Elige la que más se parezca a tu día a día. No afecta tu registro.</Tip>
+              : <Tip title="¿No estás seguro?">Elige la más cercana. Lo confirmamos al consultar tu historial, sin afectar tu puntaje.</Tip>}
         </div>
         <div className="l-footer"><small>Toca una opción para continuar</small></div>
       </Screen>
     );
   }
 
-  const slide = SLIDES[step];
+  const slide = slides[step];
   return (
     <Screen>
       <div className="l-plain-top">
@@ -111,14 +124,19 @@ export function StartFlow() {
         <div className={`slide ${back ? "back" : ""}`} key={step}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <div className="art"><img src={slide.art} alt="" draggable={false} /></div>
-          <div className="l-dots" aria-hidden="true">{SLIDES.map((_, index) => <i key={index} className={index === step ? "on" : ""} />)}</div>
+          <div className="l-dots" aria-hidden="true">{slides.map((_, index) => <i key={index} className={index === step ? "on" : ""} />)}</div>
           <h1>{slide.title}</h1>
           <p>{slide.text}</p>
-          {step === 0 && <span className="l-chip blue"><Icon name="verified_user" size={14} />Con datos de Datacrédito y TransUnion</span>}
+          {step === 0 && (
+            <span className="l-chip blue">
+              <Icon name={youth ? "schedule" : "verified_user"} size={14} />
+              {youth ? "Lecciones de 3 a 6 minutos" : "Con datos de Datacrédito y TransUnion"}
+            </span>
+          )}
         </div>
-        <p className="l-sr" aria-live="polite">{`Lámina ${step + 1} de ${SLIDES.length}`}</p>
+        <p className="l-sr" aria-live="polite">{`Lámina ${step + 1} de ${slides.length}`}</p>
       </section>
-      <div className="l-footer"><Button arrow onClick={() => (step === SLIDES.length - 1 ? router.push("/registro") : move(1))}>{slide.cta}</Button></div>
+      <div className="l-footer"><Button arrow onClick={() => (step === slides.length - 1 ? router.push("/registro") : move(1))}>{slide.cta}</Button></div>
     </Screen>
   );
 }

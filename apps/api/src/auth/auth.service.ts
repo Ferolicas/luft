@@ -46,6 +46,7 @@ const registrationSchema = z.object({
     z.string().min(6).max(12),
   ),
   documentIssuedAt: z.coerce.date().max(new Date()),
+  documentType: z.enum(['CC', 'CE', 'PPT']).optional().default('CC'),
   // Solo celulares de Colombia (+57 y diez dígitos que empiezan por 3): es a
   // donde llega el SMS de verificación. Se guarda siempre con el prefijo +57.
   phone: z
@@ -228,8 +229,19 @@ export class AuthService {
         consentVersion: input.consentVersion,
         termsVersion: TERMS_VERSION,
         stratum: input.stratum,
+        documentType: input.documentType,
       },
     });
+    if (this.db.luft.financialProfile?.upsert) {
+      await this.db.luft.financialProfile.upsert({
+        where: { userId: user.id },
+        create: {
+          userId: user.id,
+          demographicAnswers: { documentType: input.documentType },
+        },
+        update: {},
+      });
+    }
     return { userId: user.id, next: 'verify_phone', verification };
   }
 

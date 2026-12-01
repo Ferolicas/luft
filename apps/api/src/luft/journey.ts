@@ -11,6 +11,8 @@ const cop = z.coerce.number().int().min(0).max(100_000_000_000);
 export const classificationSchema = z.object({
   goal: z.enum(['IMPROVE_SCORE', 'START', 'GUIDE_YOUTH']),
   creditExperience: z.enum(['UP_TO_DATE', 'LATE', 'NONE']),
+  /** Solo LUFT Jóvenes (objetivo START). Senior sigue usando creditExperience. */
+  lifeMoment: z.enum(['STUDYING', 'OWN_INCOME', 'HAS_CREDIT']).optional(),
 });
 export type Classification = z.infer<typeof classificationSchema>;
 
