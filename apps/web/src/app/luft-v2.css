@@ -355,3 +355,14 @@
 @media (max-width: 359px) {
   .v2-identity, .v2-form-row, .v2-checks, .v2-dates { grid-template-columns: 1fr; }
 }
+
+/* Mi ruta · Hub herramientas 3x2 y FAQ */
+.v2-tools3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.v2-tools3 a { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 92px; padding: 12px 6px; border-radius: 16px; background: #fff; border: 1px solid var(--l-n-100); box-shadow: var(--l-shadow-soft); font-size: 12px; line-height: 15px; font-weight: 500; color: var(--l-n-900); text-align: center; }
+.v2-tools3 .ico { width: 32px; height: 32px; border-radius: 999px; background: var(--l-blue-50); color: var(--l-blue-500); display: grid; place-items: center; }
+.v2-faq details { border-top: 1px solid var(--l-n-100); padding: 14px 20px; }
+.v2-faq details:first-child { border-top: 0; }
+.v2-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 500; color: var(--l-n-900); }
+.v2-faq summary::-webkit-details-marker { display: none; }
+.v2-faq details[open] summary .l-icon { transform: rotate(180deg); }
+.v2-faq p { margin-top: 8px; font-size: 12px; line-height: 17px; color: var(--l-n-600); }

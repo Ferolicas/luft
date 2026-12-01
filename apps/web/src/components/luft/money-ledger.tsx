@@ -1,81 +1,197 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Button, Card, Chip, Header, Screen } from "@/components/luft/ui";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useLuft } from "@/components/luft/shell";
+import { Alert, Card, Chip, Header, Icon, Screen, Tip } from "@/components/luft/ui";
 import { api, errorMessage, money } from "@/lib/api";
-import { monthYear } from "@/lib/journey";
-import { leftAfter, type MoneyEntry, type MoneyView } from "@/lib/money";
+import { nextInstallment } from "@/lib/credit";
+import { shortDate } from "@/lib/journey";
+import { expenseMeta, incomeMeta, leftAfter, monthLabelEs, type MoneyEntry, type MoneyView } from "@/lib/money";
 
-function download(name: string, rows: MoneyEntry[]) {
-  const lines = ["fecha,categoria,concepto,monto_cop,hormiga,cada_mes", ...rows.map((entry) => [entry.occurredOn, entry.category, entry.label, entry.amountCOP, entry.ant ? "si" : "no", entry.recurring ? "si" : "no"].map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","))];
-  const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
-/** Lista real de ingresos o gastos del mes, con filtros y exportación de lo que la persona registró. */
 export function MoneyLedger({ direction }: { direction: "INCOME" | "EXPENSE" }) {
-  const expense = direction === "EXPENSE";
-  const [data, setData] = useState<MoneyView | null>(null);
+  const { data } = useLuft();
+  const [view, setView] = useState<MoneyView | null>(null);
+  const [filter, setFilter] = useState("ALL");
   const [failure, setFailure] = useState("");
-  const [filter, setFilter] = useState("Todos");
-  const load = () => api<MoneyView>("/luft/money").then(setData).catch((cause) => setFailure(errorMessage(cause)));
-  useEffect(() => { void load(); }, []);
-  const rows = useMemo(() => (data?.entries ?? []).filter((entry) => entry.direction === direction), [data, direction]);
-  const month = data?.summary.month ?? "";
-  const inMonth = rows.filter((entry) => entry.occurredOn.startsWith(month));
-  const total = inMonth.reduce((sum, entry) => sum + entry.amountCOP, 0);
-  const antTotal = inMonth.filter((entry) => entry.ant).reduce((sum, entry) => sum + entry.amountCOP, 0);
-  const categories = [...inMonth.reduce((map, entry) => map.set(entry.category, (map.get(entry.category) ?? 0) + entry.amountCOP), new Map<string, number>())].sort((a, b) => b[1] - a[1]);
-  const chips = expense ? ["Todos", "Hormiga", ...categories.map(([name]) => name)] : ["Todos", "Cada mes", ...categories.map(([name]) => name)];
-  const visible = rows.filter((entry) => {
-    if (filter === "Todos") return true;
-    if (filter === "Hormiga") return Boolean(entry.ant);
-    if (filter === "Cada mes") return Boolean(entry.recurring);
-    return entry.category === filter;
+  const isIncome = direction === "INCOME";
+
+  useEffect(() => {
+    api<MoneyView>("/luft/money").then(setView).catch((cause) => setFailure(errorMessage(cause)));
+  }, []);
+
+  async function remove(id: string) {
+    try {
+      const next = await api<MoneyView>(`/luft/money/entries/${id}`, { method: "DELETE" });
+      setView(next);
+    } catch (cause) { setFailure(errorMessage(cause)); }
+  }
+
+  function exportCsv() {
+    const header = "Fecha,Tipo,Categoria,Detalle,MontoCOP\n";
+    const body = entries.map((e) => `${e.occurredOn},${e.direction},"${e.category.replace(/"/g, '""')}","${e.label.replace(/"/g, '""')}",${e.amountCOP}`).join("\n");
+    const blob = new Blob([header + body], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = isIncome ? "mis-ingresos-luft.csv" : "mis-gastos-luft.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const all = (view?.entries ?? []).filter((e) => e.direction === direction);
+  const entries = all.filter((e) => {
+    if (filter === "ALL") return true;
+    if (filter === "ANT") return Boolean(e.ant);
+    if (filter === "RECURRING") return Boolean(e.recurring);
+    if (filter === "EXTRA") return !e.recurring;
+    return e.category === filter;
   });
-  const groups = [...visible.reduce((map, entry) => {
-    const key = entry.occurredOn.slice(0, 7);
-    map.set(key, [...(map.get(key) ?? []), entry]);
-    return map;
-  }, new Map<string, MoneyEntry[]>())].sort((a, b) => b[0].localeCompare(a[0]));
-  const left = data ? leftAfter(data.summary, 0) : null;
+
+  const next = nextInstallment(data.credit);
+  const quota = next ? Number(next.amountCOP) - Number(next.paidCOP) : 0;
+  const remaining = view ? leftAfter(view.summary, quota) : 0;
+  const monthTotal = view ? (isIncome ? view.summary.incomeCOP : view.summary.expenseCOP) : 0;
+  const monthName = monthLabelEs(view?.summary.month);
+  const antTotal = all.filter((e) => e.ant && e.occurredOn.startsWith(view?.summary.month ?? "")).reduce((s, e) => s + e.amountCOP, 0);
+  const antPct = monthTotal > 0 ? Math.round((antTotal / monthTotal) * 100) : 0;
+
+  const breakdownMap = new Map<string, number>();
+  for (const e of all) {
+    if (view?.summary.month && !e.occurredOn.startsWith(view.summary.month)) continue;
+    breakdownMap.set(e.category, (breakdownMap.get(e.category) ?? 0) + e.amountCOP);
+  }
+  const breakdown = [...breakdownMap.entries()].map(([category, amountCOP]) => ({ category, amountCOP })).sort((a, b) => b.amountCOP - a.amountCOP);
+  const breakdownTotal = Math.max(1, breakdown.reduce((s, b) => s + b.amountCOP, 0));
+
+  const groups = new Map<string, MoneyEntry[]>();
+  for (const e of entries) {
+    const [y, m] = e.occurredOn.split("-").map(Number);
+    const label = new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString("es-CO", { month: "long", year: "numeric", timeZone: "UTC" });
+    groups.set(label, [...(groups.get(label) ?? []), e]);
+  }
+
+  const filterChips = isIncome
+    ? [["ALL", "Todos"], ["RECURRING", "Fijos"], ["EXTRA", "Extras"]]
+    : [["ALL", "Todos"], ["ANT", "Hormiga"], ...breakdown.slice(0, 3).map((b) => [b.category, b.category])];
 
   return (
     <Screen>
-      <Header back="/app" title={expense ? "Mis gastos" : "Mis ingresos"} subtitle={expense ? "Registra y clasifica en qué se va tu plata" : "Registra y clasifica de dónde viene tu plata"} />
+      <Header
+        back="/app"
+        title={isIncome ? "Mis ingresos" : "Mis gastos"}
+        subtitle={isIncome ? "Registra y clasifica de dónde viene tu plata" : "Registra y clasifica en qué se va tu plata"}
+      />
       <div className="l-body">
-        {failure && <p className="l-muted">{failure}</p>}
-        {!data?.plan && <Card><p className="l-muted">Primero cuéntanos cuánto te entra al mes.</p><Button href="/app/plata">Armar mi resumen</Button></Card>}
-        {data?.plan && (
+        {failure && <Alert>{failure}</Alert>}
+
+        <Card>
+          <span className="l-small">{isIncome ? `Te entró en ${monthName}` : `Gastaste en ${monthName}`}</span>
+          <div className="l-big-number">{money(monthTotal)}</div>
+          <div>
+            {isIncome ? (
+              <Chip tone={remaining >= 0 ? "green" : "amber"} icon="check_circle">
+                Te quedan {money(remaining)} después de gastos y cuota
+              </Chip>
+            ) : (
+              <Chip tone="amber" icon="check_circle">
+                Gastos hormiga: {money(antTotal)} · {antPct}% del mes
+              </Chip>
+            )}
+          </div>
+        </Card>
+
+        {breakdown.length > 0 && (
           <Card>
-            <span className="l-small">{expense ? "Gastaste este mes" : "Te entró este mes"}</span>
-            <div className="l-big-number">{money(expense ? data.summary.expenseCOP : total || data.summary.incomeCOP)}</div>
-            {expense && antTotal > 0 && <p className="l-muted">Gastos hormiga: {money(antTotal)}{total > 0 ? ` · ${Math.round((antTotal / total) * 100)}% del mes` : ""}</p>}
-            {!expense && left != null && <p className="l-muted">Después de los gastos de este mes te quedan {money(Math.max(0, left))}. La cuota, si ya tienes crédito, se resta en el inicio.</p>}
-            {categories.length > 0 && <div className="l-stack">{categories.map(([name, amount]) => <div key={name} className="l-row between"><span>{name}{total > 0 ? ` · ${Math.round((amount / total) * 100)}%` : ""}</span><strong>{money(amount)}</strong></div>)}</div>}
+            <div className="l-row between">
+              <strong style={{ fontSize: 18, fontWeight: 500 }}>{isIncome ? "Por tipo" : "Por categoría"}</strong>
+              <span className="l-small" style={{ textTransform: "capitalize", fontWeight: 500 }}>{monthName}</span>
+            </div>
+            <div className="l-stacked-bar">
+              {breakdown.map((b) => {
+                const meta = isIncome ? incomeMeta(b.category) : expenseMeta(b.category);
+                return <i key={b.category} style={{ width: `${(b.amountCOP / breakdownTotal) * 100}%`, background: meta.bar }} />;
+              })}
+            </div>
+            <div className="l-stack" style={{ gap: 10 }}>
+              {breakdown.map((b) => {
+                const meta = isIncome ? incomeMeta(b.category) : expenseMeta(b.category);
+                const pct = Math.round((b.amountCOP / breakdownTotal) * 100);
+                return (
+                  <div key={b.category} className="l-breakdown-row">
+                    <span className="l-icon-box" style={{ background: meta.bg, color: meta.ink }}><Icon name={meta.icon} size={18} /></span>
+                    <strong className="l-grow" style={{ fontSize: 14, fontWeight: 500 }}>{b.category}</strong>
+                    <span className="l-small" style={{ fontWeight: 500 }}>{pct}%</span>
+                    <strong style={{ fontSize: 14, fontWeight: 500, minWidth: 82, textAlign: "right" }}>{money(b.amountCOP)}</strong>
+                  </div>
+                );
+              })}
+            </div>
           </Card>
         )}
-        {!expense && <p className="l-fine">Tu crédito LUFT no cuenta como ingreso: es plata que debes devolver. Su cuota se reserva de lo que te entra.</p>}
-        <div className="l-row" style={{ flexWrap: "wrap", gap: 8 }} role="tablist" aria-label="Filtros">
-          {chips.map((chip) => <button type="button" key={chip} onClick={() => setFilter(chip)}><Chip tone={filter === chip ? "blue" : ""}>{chip}</Chip></button>)}
+
+        {isIncome && (
+          <Tip icon="info">
+            Tu crédito LUFT no cuenta como ingreso: es plata que debes devolver. Su cuota ya se reserva de lo que te entra.
+          </Tip>
+        )}
+
+        <div className="l-pills" role="group" aria-label={isIncome ? "Filtrar ingresos" : "Filtrar gastos"}>
+          {filterChips.map(([key, text]) => (
+            <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{text}</button>
+          ))}
         </div>
-        {groups.length === 0 ? <Card><p className="l-muted">{expense ? "Aún no registras gastos." : "Aún no registras ingresos además de lo declarado."}</p></Card> : groups.map(([key, entries]) => (
-          <Card key={key} className="tight">
-            <span className="l-overline">{monthYear(`${key}-02`)} · {expense ? "−" : "+"}{money(entries.reduce((sum, entry) => sum + entry.amountCOP, 0))}</span>
-            <div className="l-list">{entries.map((entry) => (
-              <div key={entry.id}>
-                <span className="l-grow"><strong>{entry.label}</strong><small>{entry.occurredOn}{entry.ant ? " · Hormiga" : ""}{entry.recurring ? " · Cada mes" : ""}</small></span>
-                <span>{expense ? "−" : "+"}{money(entry.amountCOP)} <button type="button" className="l-link-button" onClick={() => api(`/luft/money/entries/${entry.id}`, { method: "DELETE" }).then(load)}>Quitar</button></span>
-              </div>
-            ))}</div>
-          </Card>
-        ))}
-        {rows.length > 0 && <button type="button" className="l-link-button" onClick={() => download(expense ? "gastos-luft.csv" : "ingresos-luft.csv", rows)}>{expense ? "Exportar mis gastos" : "Exportar mis ingresos"}</button>}
-        <Button href={expense ? "/app/gastos/nuevo" : "/app/ingresos/nuevo"} icon="add">{expense ? "Agregar gasto" : "Agregar ingreso"}</Button>
+
+        {entries.length === 0 ? (
+          <Tip lufty title="Sin registros">{isIncome ? "Registra lo que te entra para saber cuánto puedes destinar a tus gastos." : "Anotar tus gastos diarios ayuda a identificar gastos hormiga."}</Tip>
+        ) : (
+          [...groups.entries()].map(([label, items]) => {
+            const sum = items.reduce((s, i) => s + i.amountCOP, 0);
+            return (
+              <section key={label} className="l-stack" style={{ gap: 10 }}>
+                <span className="l-overline" style={{ color: "var(--l-n-600)" }}>
+                  {label.toUpperCase()} · {isIncome ? `+${money(sum)}` : `−${money(sum)}`}
+                </span>
+                <Card className="flush">
+                  <div className="l-list">
+                    {items.map((item) => {
+                      const meta = isIncome ? incomeMeta(item.category) : expenseMeta(item.category);
+                      return (
+                        <div key={item.id}>
+                          <span className="l-cat-badge" style={{ background: meta.bg, color: meta.ink }}><Icon name={meta.icon} size={20} /></span>
+                          <span className="l-grow">
+                            <strong>{item.label}</strong>
+                            <small>{shortDate(item.occurredOn)} · {item.category}</small>
+                            {item.ant && <span style={{ marginTop: 4, display: "inline-block" }}><Chip tone="amber">Hormiga</Chip></span>}
+                            {item.recurring && <span style={{ marginTop: 4, display: "inline-block" }}><Chip tone="green">Cada mes</Chip></span>}
+                          </span>
+                          <strong style={{ color: isIncome ? "var(--l-green-500)" : "var(--l-n-900)" }}>
+                            {isIncome ? `+${money(item.amountCOP)}` : `−${money(item.amountCOP)}`}
+                          </strong>
+                          <button type="button" className="l-round light" aria-label={`Eliminar ${item.label}`} onClick={() => remove(item.id)}>
+                            <Icon name="delete" size={18} />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </Card>
+              </section>
+            );
+          })
+        )}
+
+        {all.length > 0 && (
+          <button type="button" className="l-row" style={{ gap: 6, color: "var(--l-blue-500)", fontSize: 14, fontWeight: 500, alignSelf: "flex-start" }} onClick={exportCsv}>
+            <Icon name="description" size={16} />{isIncome ? "Exportar mis ingresos" : "Exportar mis gastos"}
+          </button>
+        )}
+
+        <div className="l-fab-wrap">
+          <Link href={isIncome ? "/app/ingresos/nuevo" : "/app/gastos/nuevo"} className="l-fab">
+            <Icon name="add" size={20} />{isIncome ? "Agregar ingreso" : "Agregar gasto"}
+          </Link>
+        </div>
       </div>
     </Screen>
   );

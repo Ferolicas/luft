@@ -42,7 +42,7 @@ export function RouteSummaryCard({ route }: { route: DashboardRoute | null | und
     <Card className="v2-route-card">
       <div className="l-row between">
         <span className="l-row" style={{ gap: 8, fontSize: 14, fontWeight: 500, color: "var(--l-n-600)" }}><span className="l-icon-box sm"><Icon name="flag" size={16} /></span>Mi ruta</span>
-        <Link href="/app/ruta" className="l-link" style={{ fontSize: 14 }}>Ver ruta</Link>
+        <Link href="/app/ruta" className="l-link" style={{ fontSize: 14 }}>Ver toda mi ruta</Link>
       </div>
       <div className="stage-head">
         <div>

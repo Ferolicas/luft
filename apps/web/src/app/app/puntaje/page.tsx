@@ -44,11 +44,15 @@ export default function ScorePage() {
             <Bar value={((score - 150) / 800) * 100} label="Posición de tu puntaje" />
             <span className="l-small">Cada cuota pagada a tiempo y cada hábito constante ayudan a moverlo.</span>
           </Card>
-          {band.tone === "red" && <div className="l-tiles">
-            <div><strong style={{ fontSize: 14 }}><Icon name="calendar_today" size={16} /> Conoce tu situación</strong>Identifica qué puede estar afectando tu historial.</div>
-            <div><strong style={{ fontSize: 14 }}><Icon name="bar_chart" size={16} /> Mejora tus hábitos</strong>Construye hábitos de pago responsables con LUFT.</div>
-          </div>}
-          <div className="l-says"><Lufty width={72} /><div className="bubble">{band.tone === "green" ? "¡Vas muy bien! Te muestro cómo mantenerlo y aprovecharlo." : "Muchos empiezan aquí. Te mostraré cómo subirlo paso a paso."}</div></div>
+          {band.tone === "red" && <>
+            <Tip tone="amber" icon="gpp_maybe" title="Revisa reportes activos">Aunque tu puntaje mejore, un reporte pendiente puede afectar tus opciones de crédito.</Tip>
+            <strong style={{ fontSize: 16, fontWeight: 500 }}>¿Qué puedes hacer?</strong>
+            <div className="l-tiles">
+              <div><strong style={{ fontSize: 14 }}><Icon name="calendar_today" size={16} /> Conoce tu situación</strong>Identifica qué puede estar afectando tu historial.</div>
+              <div><strong style={{ fontSize: 14 }}><Icon name="bar_chart" size={16} /> Mejora tus hábitos</strong>Construye hábitos de pago responsables con LUFT.</div>
+            </div>
+          </>}
+          <div className="l-says"><Lufty width={72} /><div className="bubble">{band.tone === "green" ? "¡Vas muy bien! Te muestro cómo mantenerlo y aprovecharlo." : band.tone === "red" ? "¡Tu camino no termina aquí! Puedes seguir construyendo buenos hábitos con LUFT." : "Muchos empiezan aquí. Te mostraré cómo subirlo paso a paso."}</div></div>
         </>}
 
         {pending && <Tip lufty title="Estamos consultando tu historial">Te avisaremos aquí mismo cuando llegue el resultado. Mientras tanto puedes seguir explorando.</Tip>}
