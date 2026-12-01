@@ -1,10 +1,12 @@
 import { api } from "./api";
+import { STUDIES_KEY, type LifeMoment, type PendingStudies } from "./experience";
 
 const CLASSIFICATION_KEY = "luft_classification";
 const BUREAU_KEY = "luft_bureau_consent";
 
 export type Goal = "IMPROVE_SCORE" | "START" | "GUIDE_YOUTH";
 export type CreditExperience = "UP_TO_DATE" | "LATE" | "NONE";
+export type { LifeMoment };
 
 function read<T>(key: string): T | null {
   try { const raw = window.localStorage.getItem(key); return raw ? (JSON.parse(raw) as T) : null; } catch { return null; }
@@ -13,8 +15,10 @@ function write(key: string, value: unknown) {
   try { window.localStorage.setItem(key, JSON.stringify(value)); } catch { /* almacenamiento no disponible */ }
 }
 
-export const pendingClassification = () => read<{ goal?: Goal; creditExperience?: CreditExperience }>(CLASSIFICATION_KEY) ?? {};
-export const rememberClassification = (value: { goal?: Goal; creditExperience?: CreditExperience }) => write(CLASSIFICATION_KEY, { ...pendingClassification(), ...value });
+export const pendingClassification = () => read<{ goal?: Goal; creditExperience?: CreditExperience; lifeMoment?: LifeMoment }>(CLASSIFICATION_KEY) ?? {};
+export const rememberClassification = (value: { goal?: Goal; creditExperience?: CreditExperience; lifeMoment?: LifeMoment }) => write(CLASSIFICATION_KEY, { ...pendingClassification(), ...value });
+export const pendingStudies = () => read<PendingStudies>(STUDIES_KEY);
+export const rememberStudies = (value: PendingStudies) => write(STUDIES_KEY, value);
 export const rememberBureauConsent = (accepted: boolean) => write(BUREAU_KEY, accepted);
 
 /**
@@ -26,6 +30,10 @@ export async function syncAfterSignup() {
   const classification = pendingClassification();
   if (classification.goal && classification.creditExperience) {
     try { await api("/luft/classification", { method: "PUT", body: JSON.stringify(classification) }); window.localStorage.removeItem(CLASSIFICATION_KEY); } catch { /* se puede responder luego desde el perfil */ }
+  }
+  const studies = pendingStudies();
+  if (studies && (studies.notStudying || studies.institution.trim().length >= 2)) {
+    try { await api("/luft/studies", { method: "PUT", body: JSON.stringify(studies) }); window.localStorage.removeItem(STUDIES_KEY); } catch { /* se puede completar luego */ }
   }
   if (read<boolean>(BUREAU_KEY)) {
     try {

@@ -1,13 +1,15 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { firstName, useLuft } from "@/components/luft/shell";
 import { SignaturePad } from "@/components/signature-pad";
-import { Alert, Button, Card, Carousel, Celebration, Checkbox, Chip, Field, Header, Icon, Luft, Lufty, OptionCard, Screen, Staircase, Tip } from "@/components/luft/ui";
+import { Alert, Button, Card, Carousel, Celebration, Checkbox, Chip, Field, Header, Icon, Luft, Lufty, OptionCard, Screen, Sheet, Staircase, Tip } from "@/components/luft/ui";
 import { api, errorMessage, money } from "@/lib/api";
 import { EXPERIENCE, GOALS } from "@/lib/classification";
 import { installmentsLabel, isSettled, nextInstallment, planMilestones, planSteps, statusLabel } from "@/lib/credit";
 import { longDate, monthName, monthYear, shortDate, shortDateYear, type CreditExperience, type Goal } from "@/lib/journey";
+import { isYouthGoal, MOMENTS, type LifeMoment } from "@/lib/experience";
 import { lessonXp } from "@/lib/lessons";
 import type { CreditProductCode, CreditQuote, Plan, PlansData } from "@/lib/types";
 
@@ -21,17 +23,27 @@ const POSSIBILITIES = [
   ["emprender", "Emprendimiento", "Tu propio negocio", "El historial abre puertas cuando buscas capital para crecer."],
   ["estudios", "Estudios", "Seguir aprendiendo", "Opciones para financiar la formación que quieres."],
 ];
+const YOUTH_POSSIBILITIES = [
+  ["estudios", "Tus estudios", "Tu carrera, sin enredos", "Con historial y buenos hábitos, pedir un crédito educativo es más fácil."],
+  ["emprender", "Tu emprendimiento", "Tu propio negocio", "Un historial sano y cuentas claras te abren puertas para financiarlo."],
+  ["viajes", "Tus metas", "Ese viaje que sueñas", "Presupuesto, ahorro y un historial que te respalda para lograrlo."],
+  ["vehiculo", "Tu movilidad", "Tu primera moto o carro", "Con buenos hábitos y un historial que empieza bien, llegas mejor preparado."],
+  ["vivienda", "Tu independencia", "Tu propio espacio", "Con historial y hábitos sanos, independizarte es más fácil."],
+];
 const SERVICE = ["Diagnóstico de tu punto de partida", "Academia LUFT con lecciones cortas", "Acompañamiento para tu perfil financiero", "Reporte mensual de tus pagos a las centrales de riesgo"];
 const percent = (rate: number) => new Intl.NumberFormat("es-CO", { style: "percent", maximumFractionDigits: 2 }).format(rate).replace(/\s/g, "");
 
 function Offer() {
-  const { reload } = useLuft();
+  const router = useRouter();
+  const { reload, data } = useLuft();
+  const youth = isYouthGoal(data.journey.classification?.goal) || data.route?.categoryCode === "JOVEN";
   const [step, setStep] = useState(1);
   const [quote, setQuote] = useState<CreditQuote | null>(null);
   const [quoteFailure, setQuoteFailure] = useState("");
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [understood, setUnderstood] = useState(false);
   const [biometric, setBiometric] = useState(false);
+  const [modulesOpen, setModulesOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
   const loadQuote = useCallback(() => {
@@ -61,9 +73,22 @@ function Offer() {
       await api("/startif/consents", { method: "POST", body: JSON.stringify({ accepted: true, version: "2026-11-23" }) });
       await api("/startif/applications", { method: "POST", body: JSON.stringify({ productCode: PRODUCT }) });
       await reload();
+      if (youth) router.push("/app/credito/recibir");
     } catch (cause) { setFailure(errorMessage(cause)); setBusy(false); }
   }
-  const heads: Array<[React.ReactNode, React.ReactNode]> = [
+  const steps = youth ? 5 : STEPS;
+  const slot = (youth
+    ? ["possibilities", "program", "plan", "stairs", "review"]
+    : ["possibilities", "service", "amount", "plan", "stairs", "review"])[step - 1];
+  const cards = youth ? YOUTH_POSSIBILITIES : POSSIBILITIES;
+  const modules = data.learning ?? [];
+  const heads: Array<[React.ReactNode, React.ReactNode]> = youth ? [
+    ["Construye y aprende", "Un crédito para empezar tu historial y un programa para manejar bien tu plata."],
+    ["Tu crédito + tu programa", "Construyes tu historial mientras aprendes a manejar tu plata."],
+    [count ? `Tu plan de ${installmentsLabel(count)}` : "Tu plan de cuotas", "Pagas más al inicio y menos al final."],
+    ["Pagas y aprendes", "Cada cuota a tiempo suma a tu historial. Cada módulo, a tus hábitos."],
+    ["Antes de aceptar", "Revisa tu crédito y tu programa. Todo claro."],
+  ] : [
     ["Abre nuevos caminos", "Un buen historial es una inversión en tus posibilidades. Mira lo que podría facilitarte."],
     ["Tu plan LUFT", "Esto es lo que financia tu primer crédito."],
     ["Tu primer crédito", <>Un monto pensado para <br />empezar a construir tu historial.</>],
@@ -72,27 +97,36 @@ function Offer() {
     ["Antes de aceptar", "Revisa tu crédito. Todo claro, sin letra pequeña."],
   ];
   const head = heads[step - 1];
-  const needsQuote = step >= 3;
   return (
     <Screen>
-      <Header back={step === 1 ? "/app" : true} onBack={step === 1 ? undefined : () => setStep(step - 1)} progress={(step / STEPS) * 100} step={`Paso ${step} de ${STEPS}`} title={head[0]} subtitle={head[1]} />
+      <Header back={step === 1 ? "/app" : true} onBack={step === 1 ? undefined : () => setStep(step - 1)} progress={(step / steps) * 100} step={`Paso ${step} de ${steps}`} title={head[0]} subtitle={head[1]} />
       <div className="l-body">
-        {step === 1 && <>
-          <Carousel label="Lo que un buen historial podría facilitarte">{POSSIBILITIES.map(([art, kind, title, text]) => (
+        {slot === "possibilities" && <>
+          <Carousel label="Lo que un buen historial podría facilitarte">{cards.map(([art, kind, title, text]) => (
             // eslint-disable-next-line @next/next/no-img-element
             <article className="l-poscard" key={art}><div className="art"><img src={`/luft/posibilidad-${art}.svg`} alt="" /></div><div className="copy"><span className="l-overline">{kind}</span><h3>{title}</h3><p className="l-small">{text}</p></div></article>
           ))}</Carousel>
-          <Card className="tight">
-            <strong style={{ fontWeight: 500 }}>Paso a paso, así se construye</strong>
-            <div className="l-steps3">
-              <div><span><Lufty width={26} motion="hop soft" /></span><strong>Hoy</strong><small>Tu punto de<br />partida</small></div>
-              <div><span><Icon name="check" size={16} /></span><strong>Mes a mes</strong><small>Cada pago a<br />tiempo suma</small></div>
-              <div><span><Icon name="flag" size={16} /></span><strong>Con el tiempo</strong><small>Más<br />posibilidades</small></div>
-            </div>
-          </Card>
-          <p className="l-fine">Son ejemplos, no promesas. El acceso a un crédito depende de cada entidad y de tu situación.</p>
+          {youth ? (
+            <Card className="tight">
+              <strong style={{ fontWeight: 500 }}>Lo que recibes</strong>
+              <div className="l-kv">
+                <div>Tu historial<strong>{quote ? `${money(quote.amountCOP)} en ${installmentsLabel(count)}` : "Según la cotización de tu crédito"}</strong></div>
+                <div>Tu formación<strong>{modules.length > 0 ? `${modules.length} módulos incluidos` : "Los módulos de Aprender"}</strong></div>
+              </div>
+            </Card>
+          ) : (
+            <Card className="tight">
+              <strong style={{ fontWeight: 500 }}>Paso a paso, así se construye</strong>
+              <div className="l-steps3">
+                <div><span><Lufty width={26} motion="hop soft" /></span><strong>Hoy</strong><small>Tu punto de<br />partida</small></div>
+                <div><span><Icon name="check" size={16} /></span><strong>Mes a mes</strong><small>Cada pago a<br />tiempo suma</small></div>
+                <div><span><Icon name="flag" size={16} /></span><strong>Con el tiempo</strong><small>Más<br />posibilidades</small></div>
+              </div>
+            </Card>
+          )}
+          <p className="l-fine">{youth ? <>Crédito sujeto a la evaluación de <Luft />. Pagar a tiempo construye tu historial; los atrasos lo afectan.</> : "Son ejemplos, no promesas. El acceso a un crédito depende de cada entidad y de tu situación."}</p>
         </>}
-        {step === 2 && <>
+        {slot === "service" && <>
           <Card>
             <div className="l-row"><span className="l-icon-box"><Icon name="workspace_premium" size={24} /></span><div className="l-grow"><span className="l-overline">Lo que financia tu crédito</span><div style={{ fontSize: 18, fontWeight: 500 }}>{plan ? `Plan ${plan.name}` : quote?.product.name ?? "Servicio LUFT"}</div></div></div>
             {plan ? <>
@@ -106,8 +140,40 @@ function Offer() {
         </>}
         {/* Sin la cotización del producto no se puede seguir: se explica y se ofrece reintentar. */}
         {step >= 2 && !quote && quoteFailure && <><Alert>No pudimos consultar las condiciones de tu crédito. {quoteFailure}</Alert><button type="button" className="l-link-button" onClick={loadQuote}>Reintentar</button></>}
-        {needsQuote && !quote && !quoteFailure && <p className="l-muted" role="status" style={{ padding: "32px 0", textAlign: "center" }}>Consultando las condiciones de tu crédito…</p>}
-        {step === 3 && quote && <>
+        {step >= 2 && !quote && !quoteFailure && <p className="l-muted" role="status" style={{ padding: "32px 0", textAlign: "center" }}>Consultando las condiciones de tu crédito…</p>}
+        {slot === "program" && quote && <>
+          <Card className="l-center">
+            <span className="l-small" style={{ letterSpacing: ".04em" }}>Tu crédito <Luft /></span>
+            <div className="l-big-number">{money(quote.amountCOP)}</div>
+            <div className="l-facts" style={{ width: "100%" }}>
+              <div>Plazo<strong>{count}</strong>{count === 1 ? "mes" : "meses"}</div>
+              <div>Módulos<strong>{modules.length || "—"}</strong>incluidos</div>
+              <div>Reporte<strong>Mensual</strong>a centrales</div>
+            </div>
+            <p className="l-muted">En {installmentsLabel(count)}, con {modules.length > 0 ? `${modules.length} módulos` : "los módulos"} de educación financiera incluidos en tu crédito.</p>
+          </Card>
+          <Card>
+            <strong style={{ fontWeight: 500 }}>Tu programa incluye</strong>
+            {modules.length === 0 ? <p className="l-muted">Los módulos se publican en Aprender. Esta oferta no inventa un temario.</p> : <ul className="l-checks">{modules.slice(0, 3).map((item) => <li key={item.id}><Icon name="check_circle" />{item.title}<small>{item.lessons.length} lecciones</small></li>)}</ul>}
+            {modules.length > 0 && <Button variant="secondary" onClick={() => setModulesOpen(true)}>Ver los {modules.length} módulos</Button>}
+          </Card>
+          {modulesOpen && (
+            <Sheet title={`Los ${modules.length} módulos del programa`} onClose={() => setModulesOpen(false)}>
+              <div className="l-sheet-title"><h2>Los {modules.length} módulos del programa</h2><button type="button" className="l-round light" aria-label="Cerrar módulos" onClick={() => setModulesOpen(false)}><Icon name="close" /></button></div>
+              <p className="l-muted">Se desbloquean a medida que avanzas y subes de nivel.</p>
+              <div className="l-list" style={{ margin: "0 -16px" }}>
+                {modules.map((item, idx) => (
+                  <div key={item.id}>
+                    <span className="l-lesson-num">{idx + 1}</span>
+                    <span className="l-grow"><strong>{item.title}</strong><small>{item.lessons.length} lecciones · {item.description}</small></span>
+                  </div>
+                ))}
+              </div>
+              <Button onClick={() => setModulesOpen(false)}>Listo</Button>
+            </Sheet>
+          )}
+        </>}
+        {slot === "amount" && quote && <>
           <Card className="l-center">
             <span className="l-small" style={{ letterSpacing: ".04em" }}>Tu crédito <Luft /></span>
             <div className="l-big-number">{money(quote.amountCOP)}</div>
@@ -120,7 +186,7 @@ function Offer() {
           </Card>
           <Tip lufty title="Cómo funciona">Cada cuota pagada a tiempo se reporta a las centrales de riesgo y fortalece tu historial.</Tip>
         </>}
-        {step === 4 && quote && first && last && <>
+        {slot === "plan" && quote && first && last && <>
           <Card>
             <div><span className="l-overline" style={{ letterSpacing: ".06em" }}>Tu plan de pagos</span><h2 className="l-plan-title">{installmentsLabel(count)}</h2><p className="l-muted" style={{ marginTop: 6 }}>{decreasing ? "Bajan cada mes. " : ""}La primera se paga el {shortDateYear(first.dueDate)} y la última en {monthYear(last.dueDate)}.</p></div>
             <ol className="l-plan-bars">{rows.map((row, index) => (
@@ -129,17 +195,17 @@ function Offer() {
           </Card>
           {decreasing && <div className="l-why"><span><Icon name="trending_up" /></span><div><strong>¿Por qué pagas más al inicio?</strong><p>Pagar más en los primeros meses reduce tu deuda más rápido y muestra que puedes cumplir con pagos altos. Las últimas cuotas son las más livianas.</p></div></div>}
         </>}
-        {step === 5 && quote && first && <Card>
+        {slot === "stairs" && quote && first && <Card>
           <div><span className="l-overline">Tu plan</span><div style={{ fontSize: 18, fontWeight: 500 }}>{count} escalones, uno por mes</div></div>
           <Staircase full steps={planSteps(count, 0, 1)} callout={{ overline: "Empieza aquí", text: `Cuota 1 · ${shortDate(first.dueDate)}` }} goal="Meta" label={`Escalera de ${installmentsLabel(count)}: empiezas en la cuota 1 y la meta es la cuota ${count}`} />
           <hr className="l-divider" />
           <ul className="l-milestones">
-            {milestones.constancy && <li><span className="l-icon-box amber"><Icon name="workspace_premium" /></span><span><strong>Cuota {milestones.constancy} · Logro Constancia</strong><small>{milestones.constancy} pagos seguidos a tiempo</small></span></li>}
+            {milestones.constancy && <li><span className="l-icon-box amber"><Icon name="workspace_premium" /></span><span><strong>Cuota {milestones.constancy} · Logro Constancia</strong><small>{youth ? `${milestones.constancy} pagos a tiempo y tus primeros módulos` : `${milestones.constancy} pagos seguidos a tiempo`}</small></span></li>}
             {milestones.review && <li><span className="l-icon-box violet"><Icon name="verified_user" /></span><span><strong>Cuota {milestones.review} · Cada vez más cerca</strong><small>Revisamos tu avance contigo</small></span></li>}
             <li><span className="l-icon-box green"><Icon name="flag" /></span><span><strong>Cuota {milestones.goal} · Plan completado</strong><small>Un historial más sólido</small></span></li>
           </ul>
         </Card>}
-        {step === 6 && quote && first && <>
+        {slot === "review" && quote && first && <>
           <Card>
             <div className="l-row"><span className="l-icon-box"><Icon name="account_balance_wallet" /></span><span><strong style={{ fontWeight: 500 }}>{quote.product.name}</strong><span className="l-small" style={{ display: "block" }}>{quote.product.purpose}</span></span></div>
             <div className="l-kv">
@@ -152,6 +218,7 @@ function Offer() {
               <div>Total a pagar<strong>{money(quote.totalCOP)}</strong></div>
               <div>Fecha de la primera cuota*<strong>{longDate(first.dueDate)}</strong></div>
               <div>Reporte a centrales<strong>Cada mes</strong></div>
+              {youth && <div>Programa<strong>{modules.length > 0 ? `${modules.length} módulos incluidos` : "Módulos de Aprender"}</strong></div>}
             </div>
           </Card>
           <Tip tone="amber" icon="warning" title="Es un crédito real">Debes pagar cada cuota. Los atrasos se reportan y pueden bajar tu puntaje.</Tip>
@@ -162,9 +229,9 @@ function Offer() {
         {failure && <Alert>{failure}</Alert>}
       </div>
       <div className="l-footer">
-        {step < STEPS ? <Button arrow disabled={step >= 2 && !quote} onClick={() => setStep(step + 1)}>{["Empezar a construirlo", "Continuar", "Ver mi plan de pago", "Continuar", "Continuar"][step - 1]}</Button>
-          : <><Button onClick={accept} disabled={!quote || !understood || !biometric || busy}>{busy ? "Creando tu solicitud…" : "Aceptar mi crédito"}</Button><Button variant="secondary" href="/app">Ahora no, seguir explorando</Button></>}
-        {step === 3 && <small>Crédito sujeto a la evaluación de <Luft /></small>}
+        {step < steps ? <Button arrow disabled={step >= 2 && !quote} onClick={() => setStep(step + 1)}>{(youth ? ["Ver mi oferta", "Ver mi plan de pago", "Continuar", "Continuar"] : ["Empezar a construirlo", "Continuar", "Ver mi plan de pago", "Continuar", "Continuar"])[step - 1]}</Button>
+          : <><Button onClick={accept} disabled={!quote || !understood || !biometric || busy}>{busy ? "Creando tu solicitud…" : youth ? "Aceptar mi crédito y programa" : "Aceptar mi crédito"}</Button><Button variant="secondary" href="/app">Ahora no, seguir explorando</Button></>}
+        {(slot === "amount" || slot === "program") && <small>Crédito sujeto a la evaluación de <Luft /></small>}
       </div>
     </Screen>
   );
@@ -229,7 +296,7 @@ function Loan() {
     <Celebration badge="Insignia desbloqueada: Primer paso" title={`¡Lo lograste, ${firstName(user.fullName)}!`} text={`Tu crédito de ${money(loan.principalCOP)} está activo. Hoy empieza tu camino para construir historial.`}
       stats={[{ label: "Cuotas", value: loan.installments.length, icon: "calendar_today" }, { label: "Insignias", value: data.progress.badgesEarned, icon: "workspace_premium_fill" }, { label: "1ª cuota", value: loan.installments[0] ? shortDate(loan.installments[0].dueDate) : "—", icon: "schedule" }]}
       next={{ label: "Tu primera misión", text: `Una lección corta · +${lessonXp(data.progress)} XP`, icon: "school" }}>
-      <Button variant="white" arrow href="/app" onClick={dismiss}>Ir a mi inicio</Button>
+      <Button variant="white" arrow href={isYouthGoal(data.journey.classification?.goal) || data.route?.categoryCode === "JOVEN" ? "/app/aprender" : "/app"} onClick={dismiss}>{isYouthGoal(data.journey.classification?.goal) || data.route?.categoryCode === "JOVEN" ? "Empezar a aprender" : "Ir a mi inicio"}</Button>
     </Celebration>
   );
   return (
@@ -249,16 +316,24 @@ function Classify() {
   const { reload } = useLuft();
   const [goal, setGoal] = useState<Goal | null>(null);
   const [failure, setFailure] = useState("");
+  const youth = isYouthGoal(goal);
   async function save(creditExperience: CreditExperience) {
     setFailure("");
     try { await api("/luft/classification", { method: "PUT", body: JSON.stringify({ goal, creditExperience }) }); await reload(); } catch (cause) { setFailure(errorMessage(cause)); }
   }
+  async function saveMoment(lifeMoment: LifeMoment) {
+    setFailure("");
+    try { await api("/luft/classification", { method: "PUT", body: JSON.stringify({ goal, creditExperience: "NONE", lifeMoment }) }); await reload(); } catch (cause) { setFailure(errorMessage(cause)); }
+  }
   return (
     <Screen>
-      <Header back={goal ? true : "/app"} onBack={goal ? () => setGoal(null) : undefined} progress={goal ? 100 : 50} step={`Pregunta ${goal ? 2 : 1} de 2`} title={goal ? "¿Tienes o has tenido créditos a tu nombre?" : <>¿Qué te gustaría lograr con <Luft />?</>} subtitle="Así adaptamos tu camino antes de mostrarte tu crédito." />
+      <Header back={goal ? true : "/app"} onBack={goal ? () => setGoal(null) : undefined} progress={goal ? 100 : 50} step={`Pregunta ${goal ? 2 : 1} de 2`} title={goal ? (youth ? "¿En qué momento estás hoy?" : "¿Tienes o has tenido créditos a tu nombre?") : <>¿Qué te gustaría lograr con <Luft />?</>} subtitle="Así adaptamos tu camino antes de mostrarte tu crédito." />
       <div className="l-body">
-        <div className="l-stack" role="radiogroup" aria-label="Opciones">
-          {goal ? EXPERIENCE.map((item) => <OptionCard key={item.value} icon={item.icon} title={item.title} description={item.text} selected={false} onSelect={() => save(item.value)} />)
+        <div className="l-stack" role="radiogroup" aria-label={youth ? "Tu momento" : "Opciones"}>
+          {goal
+            ? youth
+              ? MOMENTS.map((item) => <OptionCard key={item.value} icon={item.icon} title={item.title} description={item.text} selected={false} onSelect={() => saveMoment(item.value)} />)
+              : EXPERIENCE.map((item) => <OptionCard key={item.value} icon={item.icon} title={item.title} description={item.text} selected={false} onSelect={() => save(item.value)} />)
             : GOALS.map((item) => <OptionCard key={item.value} icon={item.icon} title={item.title} description={item.text} selected={false} onSelect={() => setGoal(item.value)} />)}
         </div>
         {failure && <Alert>{failure}</Alert>}

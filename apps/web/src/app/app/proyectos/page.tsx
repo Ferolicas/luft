@@ -3,152 +3,1006 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useLuft } from "@/components/luft/shell";
-import { Alert, Bar, Button, Card, Checkbox, Chip, Field, Header, Icon, MoneyInput, Screen, Sheet, Tip, type IconName } from "@/components/luft/ui";
+import { Alert, Bar, Button, Card, Celebration, Checkbox, Chip, Field, Header, Icon, MoneyInput, Screen, Sheet, Tip, type IconName } from "@/components/luft/ui";
 import { Labeled } from "@/components/luft/v2/household";
-import { ConfirmSheet, Empty, Facts, Fold, PageState, SheetHead, StatusChip, Steps } from "@/components/luft/v2/kit";
+import { ConfirmSheet, Facts, Fold, PageState, SheetHead, StatusChip, Steps } from "@/components/luft/v2/kit";
 import { cop, errorCode, fmtDate, fmtMonth, plural, send, todayISO, useAction, useResource } from "@/lib/v2/api";
 import type { LifeProject, ProjectKind, ProjectsView, RouteOverview } from "@/lib/v2/types";
 
-const KIND_ICON: Record<ProjectKind, IconName> = { EDUCACION: "school", MOVILIDAD: "speed", VIVIENDA: "home", EMPRENDIMIENTO: "work", OTRO: "flag" };
-const STATUS = { ACTIVE: ["blue", "Activo"], PAUSED: ["amber", "En pausa"], COMPLETED: ["green", "Cumplido"] } as const;
-type Open = { kind: "new" } | { kind: "edit" | "save" | "delete"; project: LifeProject } | null;
+const KIND_ICON: Record<ProjectKind, IconName> = {
+  EDUCACION: "school",
+  MOVILIDAD: "speed",
+  VIVIENDA: "home",
+  EMPRENDIMIENTO: "work",
+  OTRO: "flag",
+};
+
+type View =
+  | { kind: "list" }
+  | { kind: "detail"; projectId: string }
+  | { kind: "create"; initialKind: ProjectKind | null }
+  | { kind: "created"; project: LifeProject }
+  | { kind: "completed"; project: LifeProject };
+
+type Modal =
+  | { kind: "manage"; project: LifeProject }
+  | { kind: "edit"; project: LifeProject }
+  | { kind: "save"; project: LifeProject }
+  | { kind: "delete"; project: LifeProject }
+  | null;
+
+function monthsBetween(targetDate: string): number {
+  const now = new Date();
+  const end = new Date(`${targetDate}T00:00:00`);
+  if (Number.isNaN(end.getTime())) return 1;
+  const diff = (end.getFullYear() - now.getFullYear()) * 12 + (end.getMonth() - now.getMonth());
+  return Math.max(1, diff);
+}
+
+function addMonthsISO(months: number): string {
+  const d = new Date();
+  d.setMonth(d.getMonth() + Math.max(1, Math.min(240, months)));
+  return d.toISOString().slice(0, 10);
+}
+
+function planStatus(project: LifeProject): { tone: "green" | "amber" | "blue" | ""; label: string } {
+  if (project.status === "COMPLETED") return { tone: "green", label: "Cumplido" };
+  if (project.status === "PAUSED") return { tone: "", label: "Pausado" };
+  if (project.plan.feasible === false) return { tone: "amber", label: "Necesita ajuste" };
+  return { tone: "green", label: "En camino" };
+}
 
 export default function ProjectsPage() {
   const { notify, reload: reloadDashboard } = useLuft();
   const resource = useResource<ProjectsView>("/luft/projects");
   const route = useResource<RouteOverview>("/luft/route");
-  const [open, setOpen] = useState<Open>(null);
+  const [view, setView] = useState<View>({ kind: "list" });
+  const [modal, setModal] = useState<Modal>(null);
   const action = useAction();
   const data = resource.data;
-  if (!data) return <PageState title="Mis proyectos" back="/app" failure={resource.failure} onRetry={resource.reload} label="Abriendo tus proyectos…" />;
-  const applied = (next: ProjectsView, message: string) => { resource.setData(next); setOpen(null); notify(message); void reloadDashboard(); void route.reload(); };
-  const mutate = (work: () => Promise<ProjectsView>, message: string) => action.run(async () => applied(await work(), message));
-  const active = data.projects.filter((project) => project.status !== "COMPLETED");
-  const done = data.projects.filter((project) => project.status === "COMPLETED");
 
-  return (
-    <Screen className="v2-wide">
-      <Header back="/app" title="Mis proyectos" subtitle="Tu identidad financiera sirve para algo: ponle nombre, monto y fecha a tus metas de vida." />
-      <div className="l-body">
-        <Card className="tight">
-          <div className="v2-cycle-banner"><span className="l-icon-box violet"><Icon name="sync" /></span><div className="l-grow"><span className="l-overline" style={{ color: "var(--l-violet-600)" }}>Ciclo continuo</span><p className="v2-h3">{data.cycle.map((step) => step.label).join(" → ")}</p></div></div>
-          <p className="l-small">LUFT no termina con tu primer producto: cada proyecto abre un nuevo ciclo de aprendizaje, evidencia y acceso, siempre con tu consentimiento.</p>
-        </Card>
-        {action.failure && !open && <Alert>{action.failure}</Alert>}
-        {data.projects.length === 0 ? (
-          <Card><Empty title="Crea tu primer proyecto de vida" action={<Button icon="add" onClick={() => setOpen({ kind: "new" })}>Nuevo proyecto</Button>}>Estudios, vivienda, movilidad, tu negocio u otra meta. Te mostramos cuánto ahorrar al mes, si tu capacidad lo cubre y qué aprender para lograrlo.</Empty></Card>
-        ) : <>
-          <div className="v2-grid2">{active.map((project) => <ProjectCard key={project.id} project={project} busy={action.busy} onOpen={(kind) => setOpen({ kind, project })} onStatus={(status, message) => mutate(() => send<ProjectsView>("PATCH", `/luft/projects/${project.id}`, { status }), message)} />)}</div>
-          {done.length > 0 && <Fold summary={`Proyectos cumplidos (${done.length})`}><div className="v2-grid2">{done.map((project) => <ProjectCard key={project.id} project={project} busy={action.busy} onOpen={(kind) => setOpen({ kind, project })} onStatus={(status, message) => mutate(() => send<ProjectsView>("PATCH", `/luft/projects/${project.id}`, { status }), message)} />)}</div></Fold>}
-        </>}
-      </div>
-      {data.projects.length > 0 && <div className="l-footer"><Button icon="add" onClick={() => setOpen({ kind: "new" })}>Nuevo proyecto</Button></div>}
+  if (!data) {
+    return <PageState title="Mis proyectos" back="/app" failure={resource.failure} onRetry={resource.reload} label="Abriendo tus proyectos…" />;
+  }
 
-      {(open?.kind === "new" || open?.kind === "edit") && <ProjectSheet project={open.kind === "edit" ? open.project : null} view={data} canOpenRoute={Boolean(route.data?.route.canStartNewRoute)} allowedKinds={route.data?.category.projectKinds ?? null} onClose={() => setOpen(null)} onSaved={applied} />}
-      {open?.kind === "save" && <SavingsSheet project={open.project} onClose={() => setOpen(null)} onSaved={applied} />}
-      {open?.kind === "delete" && (
-        <ConfirmSheet title={`¿Eliminar «${open.project.title}»?`} confirm="Sí, eliminar proyecto" danger busy={action.busy} failure={action.failure} onClose={() => setOpen(null)} onConfirm={() => mutate(() => send<ProjectsView>("DELETE", `/luft/projects/${open.project.id}`), "Proyecto eliminado.")}>
+  const applied = (next: ProjectsView, message?: string) => {
+    resource.setData(next);
+    setModal(null);
+    if (message) notify(message);
+    void reloadDashboard();
+    void route.reload();
+  };
+
+  const mutate = (work: () => Promise<ProjectsView>, message: string, after?: (next: ProjectsView) => void) =>
+    action.run(async () => {
+      const next = await work();
+      applied(next, message);
+      after?.(next);
+    });
+
+  if (view.kind === "created") {
+    const p = view.project;
+    return (
+      <Celebration
+        badge="Meta y plan listos"
+        title="¡Proyecto en marcha!"
+        text={`${p.title} ya tiene un plan. Cada ahorro que registres te acerca un poco más.`}
+        stats={[
+          { label: "Ahorro mensual", value: cop(p.plan.requiredMonthlySavingCOP), icon: "paid" },
+          { label: "Ya llevas", value: `${p.plan.progressPercent}% · ${cop(p.savedCOP)}`, icon: "trending_up" },
+        ]}
+        next={{
+          label: "Registra tus ahorros",
+          text: `${cop(p.targetCOP)} para ${fmtMonth(p.targetDate)}. Mira cómo crece tu avance.`,
+          icon: "flag",
+        }}
+      >
+        <Button variant="white" onClick={() => setView({ kind: "detail", projectId: p.id })}>
+          Ir a mi proyecto
+        </Button>
+      </Celebration>
+    );
+  }
+
+  if (view.kind === "completed") {
+    const p = view.project;
+    return (
+      <Celebration
+        badge="Proyecto cumplido"
+        title="¡Lo lograste!"
+        text={`Completaste ${p.title} por ${cop(p.targetCOP)}. Un nuevo proyecto abre un nuevo ciclo.`}
+        stats={[
+          { label: "Meta alcanzada", value: cop(p.targetCOP), icon: "check_circle" },
+          { label: "Estado", value: "Cumplido", icon: "flag" },
+        ]}
+        next={{
+          label: "Volver a crecer",
+          text: "Este logro queda en tu historial y fortalece tu recorrido en LUFT.",
+          icon: "trending_up",
+        }}
+      >
+        <Button variant="white" onClick={() => setView({ kind: "list" })}>
+          Ir a Mis proyectos
+        </Button>
+      </Celebration>
+    );
+  }
+
+  if (view.kind === "create") {
+    return (
+      <CreateProjectWizard
+        initialKind={view.initialKind}
+        view={data}
+        canOpenRoute={Boolean(route.data?.route.canStartNewRoute)}
+        allowedKinds={route.data?.category.projectKinds ?? null}
+        onBack={() => setView({ kind: "list" })}
+        onCreated={(next, createdProject) => {
+          applied(next);
+          setView({ kind: "created", project: createdProject });
+        }}
+      />
+    );
+  }
+
+  const selectedProject =
+    view.kind === "detail" ? data.projects.find((p) => p.id === view.projectId) ?? null : null;
+
+  const modals = (
+    <>
+      {modal?.kind === "manage" && (
+        <Sheet title="Gestionar proyecto" onClose={() => setModal(null)}>
+          <SheetHead title={modal.project.title}>
+            {modal.project.kindLabel} · meta para {fmtMonth(modal.project.targetDate)}
+          </SheetHead>
+          <div className="l-stack">
+            {modal.project.status !== "COMPLETED" && (
+              <button
+                type="button"
+                className="v2-mini"
+                style={{ justifyContent: "space-between", padding: "12px 14px" }}
+                onClick={() => setModal({ kind: "edit", project: modal.project })}
+              >
+                <strong>Editar proyecto</strong>
+                <Icon name="description" size={18} />
+              </button>
+            )}
+            {modal.project.status === "ACTIVE" && (
+              <button
+                type="button"
+                className="v2-mini"
+                style={{ justifyContent: "space-between", padding: "12px 14px" }}
+                disabled={action.busy}
+                onClick={() =>
+                  mutate(
+                    () => send<ProjectsView>("PATCH", `/luft/projects/${modal.project.id}`, { status: "PAUSED" }),
+                    "Proyecto en pausa.",
+                  )
+                }
+              >
+                <strong>Pausar proyecto</strong>
+                <Icon name="pause" size={18} />
+              </button>
+            )}
+            {modal.project.status === "PAUSED" && (
+              <button
+                type="button"
+                className="v2-mini"
+                style={{ justifyContent: "space-between", padding: "12px 14px" }}
+                disabled={action.busy}
+                onClick={() =>
+                  mutate(
+                    () => send<ProjectsView>("PATCH", `/luft/projects/${modal.project.id}`, { status: "ACTIVE" }),
+                    "Proyecto reanudado.",
+                  )
+                }
+              >
+                <strong>Reanudar proyecto</strong>
+                <Icon name="play_arrow_fill" size={18} />
+              </button>
+            )}
+            {modal.project.status !== "COMPLETED" && (
+              <button
+                type="button"
+                className="v2-mini ok"
+                style={{ justifyContent: "space-between", padding: "12px 14px" }}
+                disabled={action.busy}
+                onClick={() =>
+                  mutate(
+                    () => send<ProjectsView>("PATCH", `/luft/projects/${modal.project.id}`, { status: "COMPLETED" }),
+                    "¡Proyecto cumplido!",
+                    (next) => {
+                      const updated = next.projects.find((p) => p.id === modal.project.id) ?? modal.project;
+                      setView({ kind: "completed", project: updated });
+                    },
+                  )
+                }
+              >
+                <strong>Marcar como cumplido</strong>
+                <Icon name="check_circle" size={18} />
+              </button>
+            )}
+            {modal.project.status === "COMPLETED" && (
+              <button
+                type="button"
+                className="v2-mini"
+                style={{ justifyContent: "space-between", padding: "12px 14px" }}
+                disabled={action.busy}
+                onClick={() =>
+                  mutate(
+                    () => send<ProjectsView>("PATCH", `/luft/projects/${modal.project.id}`, { status: "ACTIVE" }),
+                    "Proyecto reabierto.",
+                  )
+                }
+              >
+                <strong>Reabrir proyecto</strong>
+                <Icon name="sync" size={18} />
+              </button>
+            )}
+            <button
+              type="button"
+              className="v2-mini danger"
+              style={{ justifyContent: "space-between", padding: "12px 14px" }}
+              onClick={() => setModal({ kind: "delete", project: modal.project })}
+            >
+              <strong>Eliminar proyecto</strong>
+              <Icon name="delete" size={18} />
+            </button>
+          </div>
+        </Sheet>
+      )}
+      {modal?.kind === "edit" && (
+        <EditProjectSheet
+          project={modal.project}
+          view={data}
+          onClose={() => setModal(null)}
+          onSaved={applied}
+        />
+      )}
+      {modal?.kind === "save" && (
+        <SavingsSheet
+          project={modal.project}
+          onClose={() => setModal(null)}
+          onSaved={applied}
+        />
+      )}
+      {modal?.kind === "delete" && (
+        <ConfirmSheet
+          title={`¿Eliminar «${modal.project.title}»?`}
+          confirm="Sí, eliminar proyecto"
+          danger
+          busy={action.busy}
+          failure={action.failure}
+          onClose={() => setModal(null)}
+          onConfirm={() =>
+            mutate(
+              () => send<ProjectsView>("DELETE", `/luft/projects/${modal.project.id}`),
+              "Proyecto eliminado.",
+              () => setView({ kind: "list" }),
+            )
+          }
+        >
           <p>Se borra el plan de este proyecto. Tus ahorros reales, tu ruta y tu perfil no cambian.</p>
         </ConfirmSheet>
       )}
+    </>
+  );
+
+  if (view.kind === "detail" && selectedProject) {
+    const p = selectedProject;
+    const { plan } = p;
+    const badge = planStatus(p);
+    const completed = p.status === "COMPLETED";
+    const history = p.savingsHistory ?? [];
+
+    return (
+      <Screen className="v2-wide">
+        <Header
+          back
+          onBack={() => setView({ kind: "list" })}
+          title={p.title}
+          subtitle={`${p.kindLabel} · ${completed && p.completedAt ? `cumplido el ${fmtDate(p.completedAt)}` : `meta para ${fmtMonth(p.targetDate)}`}`}
+          action={
+            <button
+              type="button"
+              className="l-round light"
+              aria-label="Gestionar proyecto"
+              onClick={() => setModal({ kind: "manage", project: p })}
+            >
+              ···
+            </button>
+          }
+        />
+        <div className="l-body">
+          {action.failure && !modal && <Alert>{action.failure}</Alert>}
+          <div className="v2-cols">
+            <div className="v2-main">
+              <Card>
+                <div className="v2-card-head">
+                  <div>
+                    <span className="l-overline">Progreso</span>
+                    <div className="v2-big">
+                      <strong>{plan.progressPercent}%</strong>
+                      <span>{cop(p.savedCOP)} ahorrados de {cop(p.targetCOP)}</span>
+                    </div>
+                  </div>
+                  <StatusChip tone={badge.tone}>{badge.label}</StatusChip>
+                </div>
+                <Bar value={plan.progressPercent} tone={p.status === "PAUSED" ? "amber" : "green"} label={`Avance de ${p.title}`} />
+                {!completed && (
+                  <Facts
+                    items={[
+                      { label: "Te faltan", value: cop(plan.remainingCOP) },
+                      { label: "Quedan", value: plural(plan.monthsRemaining, "mes", "meses") },
+                    ]}
+                  />
+                )}
+                {p.status === "ACTIVE" && (
+                  <Button icon="add" onClick={() => setModal({ kind: "save", project: p })}>
+                    Registrar ahorro
+                  </Button>
+                )}
+                {p.status === "PAUSED" && (
+                  <Button
+                    variant="secondary"
+                    disabled={action.busy}
+                    onClick={() =>
+                      mutate(
+                        () => send<ProjectsView>("PATCH", `/luft/projects/${p.id}`, { status: "ACTIVE" }),
+                        "Proyecto reanudado.",
+                      )
+                    }
+                  >
+                    Reanudar proyecto
+                  </Button>
+                )}
+              </Card>
+
+              {!completed && (
+                <Card>
+                  <div className="v2-card-head">
+                    <div>
+                      <h3>Tu plan</h3>
+                      <p className="l-small">
+                        {cop(plan.requiredMonthlySavingCOP)} al mes hasta {fmtMonth(p.targetDate)}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="l-link-button"
+                      onClick={() => setModal({ kind: "edit", project: p })}
+                    >
+                      Editar plan
+                    </button>
+                  </div>
+                  <Facts
+                    items={[
+                      { label: "Necesitas", value: cop(plan.requiredMonthlySavingCOP) },
+                      {
+                        label: "Tu capacidad",
+                        value: plan.declaredCapacityCOP != null ? cop(plan.declaredCapacityCOP) : "—",
+                      },
+                    ]}
+                  />
+                  <Tip
+                    tone={plan.feasible === true ? "green" : plan.feasible === false ? "amber" : ""}
+                    icon={plan.feasible === true ? "check_circle" : plan.feasible === false ? "warning" : "info"}
+                    title={
+                      plan.feasible === true
+                        ? "Te alcanza"
+                        : plan.feasible === false
+                          ? "Necesita ajuste"
+                          : "Aún no podemos evaluar tu plan"
+                    }
+                  >
+                    {plan.message}
+                  </Tip>
+                </Card>
+              )}
+            </div>
+
+            <aside className="v2-side">
+              <Card>
+                <div className="v2-card-head">
+                  <div>
+                    <h3>Ciclo del proyecto</h3>
+                    <p className="l-small">{p.cycle.label}</p>
+                  </div>
+                </div>
+                <Steps items={p.cycle.steps} label={`Ciclo de ${p.title}`} />
+                {p.recommendedModules.length > 0 && (
+                  <Fold summary={`Qué aprender (${p.recommendedModules.filter((m) => m.completed).length} de ${p.recommendedModules.length})`}>
+                    <div className="l-list" style={{ margin: "0 -16px" }}>
+                      {p.recommendedModules.map((module) => (
+                        <Link key={module.slug} href={module.href}>
+                          <span className={`l-lesson-num ${module.completed ? "done" : ""}`}>
+                            {module.completed ? <Icon name="check" size={14} /> : <Icon name="school" size={14} />}
+                          </span>
+                          <span className="l-grow">
+                            <strong>{module.title}</strong>
+                            <small>{module.completed ? "Módulo completado" : "Módulo recomendado"}</small>
+                          </span>
+                          <Icon name="chevron_right" />
+                        </Link>
+                      ))}
+                    </div>
+                  </Fold>
+                )}
+              </Card>
+
+              <Card>
+                <div className="v2-card-head">
+                  <h3>Historial de ahorro</h3>
+                </div>
+                {history.length === 0 ? (
+                  <p className="l-muted">
+                    {p.savedCOP > 0
+                      ? `Ya tenías ahorrado ${cop(p.savedCOP)} al crear el proyecto.`
+                      : "Aún no has registrado ahorros en este proyecto."}
+                  </p>
+                ) : (
+                  <div className="l-list" style={{ margin: "0 -16px" }}>
+                    {history.map((entry) => (
+                      <div key={entry.id}>
+                        <span className="l-grow">
+                          <strong>{entry.kind === "INITIAL" ? "Ya tenías ahorrado" : "Ahorro registrado"}</strong>
+                          <small>{fmtDate(entry.at)}</small>
+                        </span>
+                        <span style={{ fontWeight: 600 }}>
+                          {entry.kind === "INITIAL" ? cop(entry.amountCOP) : `+${cop(entry.amountCOP)}`}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Card>
+            </aside>
+          </div>
+        </div>
+        {modals}
+      </Screen>
+    );
+  }
+
+  const active = data.projects.filter((project) => project.status === "ACTIVE");
+  const paused = data.projects.filter((project) => project.status === "PAUSED");
+  const done = data.projects.filter((project) => project.status === "COMPLETED");
+  const totalSaved = active.reduce((sum, p) => sum + p.savedCOP, 0);
+  const totalTarget = active.reduce((sum, p) => sum + p.targetCOP, 0);
+  const totalPct = totalTarget > 0 ? Math.min(100, Math.round((totalSaved / totalTarget) * 100)) : 0;
+
+  return (
+    <Screen className="v2-wide">
+      <Header
+        back="/app"
+        title="Mis proyectos"
+        subtitle={
+          data.projects.length === 0
+            ? "Ponle nombre, monto y fecha a tus metas"
+            : `${active.length} ${active.length === 1 ? "activo" : "activos"}${paused.length ? ` · ${paused.length} pausado` : ""}${done.length ? ` · ${done.length} cumplido` : ""}`
+        }
+      />
+      <div className="l-body">
+        {action.failure && !modal && <Alert>{action.failure}</Alert>}
+
+        {data.projects.length === 0 ? (
+          <div className="l-stack">
+            <Card>
+              <div className="v2-card-head">
+                <div>
+                  <h3>¿Qué quieres lograr?</h3>
+                  <p className="l-small">
+                    Un carro, tu vivienda, unas vacaciones o tu negocio: ponle monto y fecha, y te mostramos cuánto ahorrar al mes.
+                  </p>
+                </div>
+              </div>
+              <div className="v2-kinds">
+                {data.kinds.map((item) => (
+                  <button
+                    key={item.code}
+                    type="button"
+                    onClick={() => setView({ kind: "create", initialKind: item.code })}
+                  >
+                    <Icon name={KIND_ICON[item.code] ?? "flag"} />
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </Card>
+
+            <Card>
+              <div className="v2-card-head">
+                <h3>Así funciona</h3>
+              </div>
+              <div className="l-stack">
+                <div className="l-row">
+                  <span className="v2-credit-row" style={{ padding: 0 }}><span className="n">1</span></span>
+                  <div>
+                    <strong style={{ fontSize: 14 }}>Defines tu meta</strong>
+                    <p className="l-small">Qué quieres, cuánto cuesta y para cuándo.</p>
+                  </div>
+                </div>
+                <div className="l-row">
+                  <span className="v2-credit-row" style={{ padding: 0 }}><span className="n">2</span></span>
+                  <div>
+                    <strong style={{ fontSize: 14 }}>Te mostramos tu plan</strong>
+                    <p className="l-small">Cuánto ahorrar al mes y si tu capacidad lo cubre.</p>
+                  </div>
+                </div>
+                <div className="l-row">
+                  <span className="v2-credit-row" style={{ padding: 0 }}><span className="n">3</span></span>
+                  <div>
+                    <strong style={{ fontSize: 14 }}>Avanzas y aprendes</strong>
+                    <p className="l-small">Registras tus ahorros y tomas las lecciones que te acercan.</p>
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            <p className="l-fine">
+              Cada proyecto abre un ciclo: aprender, demostrar, acceder y volver a crecer, siempre con tu consentimiento.
+            </p>
+          </div>
+        ) : (
+          <div className="l-stack">
+            {active.length > 0 && (
+              <Card>
+                <div className="v2-card-head">
+                  <div>
+                    <span className="l-overline">Llevas ahorrado</span>
+                    <div className="v2-big">
+                      <strong>{cop(totalSaved)}</strong>
+                      <span>de {cop(totalTarget)}</span>
+                    </div>
+                  </div>
+                  <Chip tone="green">{totalPct}%</Chip>
+                </div>
+                <Bar value={totalPct} tone="green" label="Ahorro total de proyectos activos" />
+                <p className="l-small">{totalPct}% de tus proyectos activos</p>
+              </Card>
+            )}
+
+            <div className="l-row between">
+              <strong style={{ fontSize: 16 }}>Activos</strong>
+              <button
+                type="button"
+                className="v2-mini"
+                onClick={() => setView({ kind: "create", initialKind: null })}
+              >
+                <Icon name="add" size={16} />Nuevo
+              </button>
+            </div>
+
+            {active.length === 0 ? (
+              <Card>
+                <p className="l-muted">No tienes proyectos activos en este momento.</p>
+              </Card>
+            ) : (
+              <div className="v2-grid2">
+                {active.map((project) => (
+                  <ProjectSummaryCard
+                    key={project.id}
+                    project={project}
+                    onOpen={() => setView({ kind: "detail", projectId: project.id })}
+                  />
+                ))}
+              </div>
+            )}
+
+            {paused.length > 0 && (
+              <>
+                <strong style={{ fontSize: 16, marginTop: 8 }}>Pausados</strong>
+                <div className="v2-grid2">
+                  {paused.map((project) => (
+                    <ProjectSummaryCard
+                      key={project.id}
+                      project={project}
+                      onOpen={() => setView({ kind: "detail", projectId: project.id })}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+
+            {done.length > 0 && (
+              <>
+                <strong style={{ fontSize: 16, marginTop: 8 }}>Cumplidos</strong>
+                <div className="v2-grid2">
+                  {done.map((project) => (
+                    <ProjectSummaryCard
+                      key={project.id}
+                      project={project}
+                      onOpen={() => setView({ kind: "detail", projectId: project.id })}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+      {modals}
     </Screen>
   );
 }
 
-function ProjectCard({ project, busy, onOpen, onStatus }: { project: LifeProject; busy: boolean; onOpen: (kind: "edit" | "save" | "delete") => void; onStatus: (status: "ACTIVE" | "PAUSED" | "COMPLETED", message: string) => void }) {
-  const { plan } = project;
-  const [tone, label] = STATUS[project.status];
+function ProjectSummaryCard({ project, onOpen }: { project: LifeProject; onOpen: () => void }) {
+  const badge = planStatus(project);
   const completed = project.status === "COMPLETED";
-  const source = plan.capacitySource === "PROJECT" ? "Declarada para este proyecto" : plan.capacitySource === "PROFILE" ? "Según tu perfil financiero" : "Completa ingresos y gastos en tu perfil";
   return (
-    <article className="l-card">
+    <button
+      type="button"
+      className="l-card"
+      style={{ textAlign: "left", cursor: "pointer", width: "100%" }}
+      onClick={onOpen}
+    >
       <div className="v2-project-head">
-        <span className="l-icon-box"><Icon name={KIND_ICON[project.kind] ?? "flag"} size={24} /></span>
-        <div className="l-grow"><h3>{project.title}</h3><p className="l-small">{project.kindLabel} · {completed && project.completedAt ? `cumplido el ${fmtDate(project.completedAt)}` : `meta para ${fmtMonth(project.targetDate)}`}</p></div>
-        <StatusChip tone={tone}>{label}</StatusChip>
+        <span className="l-icon-box"><Icon name={KIND_ICON[project.kind] ?? "flag"} size={22} /></span>
+        <div className="l-grow">
+          <h3>{project.title}</h3>
+          <p className="l-small">
+            {project.kindLabel} · {completed && project.completedAt ? `cumplido el ${fmtDate(project.completedAt)}` : fmtMonth(project.targetDate)}
+          </p>
+        </div>
+        <StatusChip tone={badge.tone}>{badge.label}</StatusChip>
       </div>
       <div className="v2-goal">
-        <div className="amounts"><strong>{cop(project.savedCOP)}</strong><span>ahorrados de {cop(project.targetCOP)}</span></div>
-        <Bar value={plan.progressPercent} tone="green" label={`Avance de ${project.title}`} />
+        <div className="amounts">
+          <strong>{cop(project.savedCOP)}</strong>
+          <span>de {cop(project.targetCOP)} · {project.plan.progressPercent}%</span>
+        </div>
+        <Bar value={project.plan.progressPercent} tone={project.status === "PAUSED" ? "amber" : "green"} label={project.title} />
       </div>
-      {!completed && <>
-        <Facts items={[
-          { label: "Ahorro mensual necesario", value: cop(plan.requiredMonthlySavingCOP), hint: `Faltan ${cop(plan.remainingCOP)} en ${plural(plan.monthsRemaining, "mes", "meses")}` },
-          { label: "Tu capacidad mensual", value: plan.declaredCapacityCOP != null ? cop(plan.declaredCapacityCOP) : "—", hint: source },
-          ...(plan.monthlyGapCOP ? [{ label: "Brecha mensual", value: cop(plan.monthlyGapCOP), hint: "Lo que te falta cada mes" }] : []),
-          ...(plan.suggestedTargetDate ? [{ label: "Fecha sugerida", value: fmtMonth(plan.suggestedTargetDate), hint: "Con tu capacidad actual" }] : []),
-        ]} />
-        <Tip tone={plan.feasible === true ? "green" : plan.feasible === false ? "amber" : ""} icon={plan.feasible === true ? "check_circle" : plan.feasible === false ? "warning" : "info"} title={plan.feasible === true ? "Tu plan es alcanzable" : plan.feasible === false ? "Tu plan necesita un ajuste" : "Aún no podemos evaluar tu plan"}>{plan.message}</Tip>
-      </>}
-      <div className="l-stack" style={{ gap: 8 }}><span className="l-small" style={{ fontWeight: 500 }}>Ciclo del proyecto · {project.cycle.label}</span><Steps items={project.cycle.steps} label={`Ciclo de ${project.title}`} /></div>
-      {project.routeId && <span className="v2-private"><Icon name="flag" size={16} /><span>Este proyecto abrió una ruta propia. <Link className="l-link" href="/app/ruta">Ver mi ruta</Link></span></span>}
-      {!completed && project.recommendedModules.length > 0 && (
-        <Fold summary={`Qué aprender para lograrlo (${project.recommendedModules.filter((module) => module.completed).length} de ${project.recommendedModules.length})`}>
-          <div className="l-list" style={{ margin: "0 -16px" }}>{project.recommendedModules.map((module) => <Link key={module.slug} href={module.href}><span className={`l-lesson-num ${module.completed ? "done" : ""}`}>{module.completed ? <Icon name="check" size={14} /> : <Icon name="school" size={14} />}</span><span className="l-grow"><strong>{module.title}</strong><small>{module.completed ? "Módulo completado" : "Módulo recomendado"}</small></span><Icon name="chevron_right" /></Link>)}</div>
-        </Fold>
+      {!completed && (
+        <p className="l-small">
+          {project.plan.feasible === false
+            ? `Necesitas ${cop(project.plan.requiredMonthlySavingCOP)} al mes · revisa tu plan`
+            : `${cop(project.plan.requiredMonthlySavingCOP)} al mes${project.plan.feasible === true ? " · tu capacidad lo cubre" : ""}`}
+        </p>
       )}
-      <div className="v2-actions">
-        {project.status === "ACTIVE" && <button type="button" className="v2-mini" onClick={() => onOpen("save")}><Icon name="add" size={16} />Registrar ahorro</button>}
-        {!completed && <button type="button" className="v2-mini ghost" onClick={() => onOpen("edit")}>Editar</button>}
-        {project.status === "ACTIVE" && <button type="button" className="v2-mini ghost" disabled={busy} onClick={() => onStatus("PAUSED", "Proyecto en pausa.")}><Icon name="pause" size={16} />Pausar</button>}
-        {project.status === "PAUSED" && <button type="button" className="v2-mini" disabled={busy} onClick={() => onStatus("ACTIVE", "Proyecto reanudado.")}>Reanudar</button>}
-        {!completed && <button type="button" className="v2-mini ok" disabled={busy} onClick={() => onStatus("COMPLETED", "¡Proyecto cumplido!")}><Icon name="check" size={16} />Marcar cumplido</button>}
-        {completed && <button type="button" className="v2-mini ghost" disabled={busy} onClick={() => onStatus("ACTIVE", "Proyecto reabierto.")}>Reabrir</button>}
-        <button type="button" className="v2-mini danger" onClick={() => onOpen("delete")}>Eliminar</button>
-      </div>
-    </article>
+    </button>
   );
 }
 
-function ProjectSheet({ project, view, canOpenRoute, allowedKinds, onClose, onSaved }: { project: LifeProject | null; view: ProjectsView; canOpenRoute: boolean; allowedKinds: string[] | null; onClose: () => void; onSaved: (next: ProjectsView, message: string) => void }) {
-  const [kind, setKind] = useState<ProjectKind | null>(project?.kind ?? null);
-  const [title, setTitle] = useState(project?.title ?? "");
-  const [target, setTarget] = useState<number | null>(project?.targetCOP ?? null);
-  const [saved, setSaved] = useState<number | null>(project ? project.savedCOP : null);
-  const [capacity, setCapacity] = useState<number | null>(project?.monthlyCapacityCOP ?? null);
-  const [date, setDate] = useState(project?.targetDate ?? "");
+function CreateProjectWizard({
+  initialKind,
+  view,
+  canOpenRoute,
+  allowedKinds,
+  onBack,
+  onCreated,
+}: {
+  initialKind: ProjectKind | null;
+  view: ProjectsView;
+  canOpenRoute: boolean;
+  allowedKinds: string[] | null;
+  onBack: () => void;
+  onCreated: (next: ProjectsView, project: LifeProject) => void;
+}) {
+  const [step, setStep] = useState<1 | 2>(1);
+  const [kind, setKind] = useState<ProjectKind | null>(initialKind);
+  const [title, setTitle] = useState("");
+  const [target, setTarget] = useState<number | null>(null);
+  const [saved, setSaved] = useState<number | null>(null);
+  const [date, setDate] = useState("");
+  const [capacity, setCapacity] = useState<number | null>(view.profileCapacityCOP);
   const [openRoute, setOpenRoute] = useState(false);
   const action = useAction();
-  const valid = Boolean(kind) && title.trim().length >= 3 && Boolean(target && target > 0) && Boolean(date) && (saved ?? 0) <= (target ?? 0);
-  const save = () => action.run(async () => {
-    try {
-      if (project) onSaved(await send<ProjectsView>("PATCH", `/luft/projects/${project.id}`, { title: title.trim(), targetCOP: target, savedCOP: saved ?? 0, monthlyCapacityCOP: capacity, targetDate: date }), "Proyecto actualizado.");
-      else onSaved(await send<ProjectsView>("POST", "/luft/projects", { kind, title: title.trim(), targetCOP: target, savedCOP: saved ?? 0, ...(capacity != null ? { monthlyCapacityCOP: capacity } : {}), targetDate: date, openRoute }), openRoute ? "Proyecto creado con una ruta nueva." : "Proyecto creado.");
-    } catch (cause) { if (errorCode(cause) === "route_in_progress") setOpenRoute(false); throw cause; }
-  });
-  const heading = project ? "Editar proyecto" : "Nuevo proyecto de vida";
+
+  const remaining = Math.max(0, (target ?? 0) - (saved ?? 0));
+  const months = date ? monthsBetween(date) : 1;
+  const requiredMonthly = Math.ceil(remaining / months);
+  const cap = capacity ?? view.profileCapacityCOP;
+  const reaches = cap != null && cap > 0 ? requiredMonthly <= cap : null;
+  const diff = cap != null ? cap - requiredMonthly : 0;
+  const neededMonths = cap && cap > 0 ? Math.ceil(remaining / cap) : null;
+  const suggestedISO = neededMonths ? addMonthsISO(neededMonths) : null;
+
+  const step1Valid =
+    Boolean(kind) && title.trim().length >= 3 && Boolean(target && target > 0) && Boolean(date) && (saved ?? 0) <= (target ?? 0);
+
+  const create = () =>
+    action.run(async () => {
+      try {
+        const next = await send<ProjectsView>("POST", "/luft/projects", {
+          kind,
+          title: title.trim(),
+          targetCOP: target,
+          savedCOP: saved ?? 0,
+          ...(capacity != null ? { monthlyCapacityCOP: capacity } : {}),
+          targetDate: date,
+          openRoute,
+        });
+        const created = next.projects[0];
+        if (created) onCreated(next, created);
+      } catch (cause) {
+        if (errorCode(cause) === "route_in_progress") setOpenRoute(false);
+        throw cause;
+      }
+    });
+
+  if (step === 1) {
+    return (
+      <Screen className="v2-wide">
+        <Header
+          back
+          onBack={onBack}
+          progress={50}
+          step="Paso 1 de 2 · Tu meta"
+          title="Nuevo proyecto"
+          subtitle="¿Qué quieres lograr?"
+        />
+        <div className="l-body">
+          <Card>
+            <div className="v2-form">
+              <div className="v2-kinds" role="radiogroup" aria-label="Tipo de proyecto">
+                {view.kinds.map((item) => (
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={kind === item.code}
+                    key={item.code}
+                    onClick={() => setKind(item.code)}
+                  >
+                    <Icon name={KIND_ICON[item.code] ?? "flag"} />
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              {kind && allowedKinds && !allowedKinds.includes(kind) && (
+                <span className="l-hint">Tu categoría actual no se enfoca en este tipo de proyecto, pero puedes crearlo igual.</span>
+              )}
+              <Field label="Nombre del proyecto" valid={title.trim().length >= 3}>
+                <input
+                  value={title}
+                  maxLength={160}
+                  placeholder="Ej.: Mi primer carro"
+                  onChange={(event) => setTitle(event.target.value)}
+                />
+              </Field>
+              <Labeled label="¿Cuánto necesitas?">
+                <MoneyInput label="¿Cuánto necesitas?" value={target} onChange={setTarget} />
+              </Labeled>
+              <Labeled
+                label={<>Ya tengo ahorrado <span className="v2-optional">(opcional)</span></>}
+                hint={(saved ?? 0) > (target ?? 0) && target ? "No puede superar el monto del proyecto." : undefined}
+              >
+                <MoneyInput label="Ya tengo ahorrado" value={saved} onChange={setSaved} placeholder="$ 0" />
+              </Labeled>
+              <Field label="¿Para cuándo?">
+                <input type="date" value={date} min={todayISO()} onChange={(event) => setDate(event.target.value)} />
+              </Field>
+              {target && target > 0 && (
+                <div className="l-row between">
+                  <span className="l-small">Te faltan</span>
+                  <strong>{cop(remaining)}</strong>
+                </div>
+              )}
+            </div>
+          </Card>
+          <Button arrow disabled={!step1Valid} onClick={() => setStep(2)}>
+            Ver mi plan
+          </Button>
+        </div>
+      </Screen>
+    );
+  }
+
   return (
-    <Sheet title={heading} onClose={onClose}>
-      <SheetHead title={heading}>Con el monto y la fecha calculamos cuánto ahorrar al mes y lo comparamos con tu capacidad.</SheetHead>
+    <Screen className="v2-wide">
+      <Header
+        back
+        onBack={() => setStep(1)}
+        progress={100}
+        step="Paso 2 de 2 · Tu plan"
+        title="Nuevo proyecto"
+        subtitle="Tu plan"
+      />
+      <div className="l-body">
+        <Card>
+          <div className="v2-card-head">
+            <div>
+              <span className="l-overline">Ahorro mensual necesario</span>
+              <div className="v2-big">
+                <strong>{cop(requiredMonthly)}</strong>
+                <span>al mes durante {plural(months, "mes", "meses")}</span>
+              </div>
+            </div>
+            {reaches !== null && (
+              <Chip tone={reaches ? "green" : "amber"}>{reaches ? "Te alcanza" : "No alcanza"}</Chip>
+            )}
+          </div>
+          <Facts
+            items={[
+              { label: "Necesitas", value: cop(requiredMonthly) },
+              { label: "Tu capacidad", value: cap != null ? cop(cap) : "Sin definir" },
+            ]}
+          />
+          {reaches === true && (
+            <Tip tone="green" icon="check_circle" title="Tu capacidad lo cubre">
+              Te sobran {cop(diff)} al mes para imprevistos.
+            </Tip>
+          )}
+          {reaches === false && cap != null && (
+            <Tip tone="amber" icon="warning" title="Con tu capacidad no alcanza">
+              Con tu capacidad te faltan {cop(Math.abs(diff))} cada mes.
+            </Tip>
+          )}
+          <Labeled
+            label={<>Tu capacidad mensual <span className="v2-optional">(opcional)</span></>}
+            hint={view.profileCapacityCOP != null ? `De tu perfil: ${cop(view.profileCapacityCOP)}. Puedes ajustarla aquí.` : "Escribe cuánto puedes ahorrar al mes."}
+          >
+            <MoneyInput label="Tu capacidad mensual" value={capacity} onChange={setCapacity} />
+          </Labeled>
+        </Card>
+
+        {reaches === false && suggestedISO && (
+          <Card>
+            <div className="v2-card-head">
+              <h3>Para que te alcance</h3>
+            </div>
+            <div className="l-stack">
+              <button
+                type="button"
+                className="v2-mini"
+                style={{ justifyContent: "space-between", padding: "12px 14px" }}
+                onClick={() => setDate(suggestedISO)}
+              >
+                <span className="l-stack" style={{ gap: 2, textAlign: "left" }}>
+                  <strong>Mover la fecha a {fmtMonth(suggestedISO)}</strong>
+                  <small className="l-small">Con tu capacidad de {cop(cap!)} al mes</small>
+                </span>
+                <Icon name="calendar_today" size={18} />
+              </button>
+              <button
+                type="button"
+                className="v2-mini ghost"
+                style={{ justifyContent: "space-between", padding: "12px 14px" }}
+                onClick={() => setStep(1)}
+              >
+                <span className="l-stack" style={{ gap: 2, textAlign: "left" }}>
+                  <strong>Ajustar el monto o lo ahorrado</strong>
+                  <small className="l-small">Vuelve al paso anterior</small>
+                </span>
+                <Icon name="arrow_back" size={18} />
+              </button>
+            </div>
+            <p className="l-small">También puedes crearlo así y ajustarlo después.</p>
+          </Card>
+        )}
+
+        {canOpenRoute && (
+          <Card>
+            <Checkbox checked={openRoute} onChange={setOpenRoute}>
+              Abrir una ruta nueva para este proyecto (tu ruta actual se cierra y queda en tu historial).
+            </Checkbox>
+          </Card>
+        )}
+
+        {action.failure && <Alert>{action.failure}</Alert>}
+        <Button disabled={action.busy} onClick={create}>
+          {action.busy ? "Creando proyecto…" : "Crear proyecto"}
+        </Button>
+      </div>
+    </Screen>
+  );
+}
+
+function EditProjectSheet({
+  project,
+  view,
+  onClose,
+  onSaved,
+}: {
+  project: LifeProject;
+  view: ProjectsView;
+  onClose: () => void;
+  onSaved: (next: ProjectsView, message: string) => void;
+}) {
+  const [title, setTitle] = useState(project.title);
+  const [target, setTarget] = useState<number | null>(project.targetCOP);
+  const [saved, setSaved] = useState<number | null>(project.savedCOP);
+  const [capacity, setCapacity] = useState<number | null>(project.monthlyCapacityCOP);
+  const [date, setDate] = useState(project.targetDate);
+  const action = useAction();
+  const valid = title.trim().length >= 3 && Boolean(target && target > 0) && Boolean(date) && (saved ?? 0) <= (target ?? 0);
+
+  const save = () =>
+    action.run(async () => {
+      onSaved(
+        await send<ProjectsView>("PATCH", `/luft/projects/${project.id}`, {
+          title: title.trim(),
+          targetCOP: target,
+          savedCOP: saved ?? 0,
+          monthlyCapacityCOP: capacity,
+          targetDate: date,
+        }),
+        "Proyecto actualizado.",
+      );
+    });
+
+  return (
+    <Sheet title="Editar proyecto" onClose={onClose}>
+      <SheetHead title="Editar proyecto">
+        Ajusta el monto, la fecha o tu capacidad para recalcular tu plan.
+      </SheetHead>
       <div className="v2-form">
-        {!project && <div className="l-stack" style={{ gap: 8 }}><span className="l-field"><span>¿Qué quieres lograr?</span></span><div className="v2-kinds" role="radiogroup" aria-label="Tipo de proyecto">{view.kinds.map((item) => <button type="button" role="radio" aria-checked={kind === item.code} key={item.code} onClick={() => setKind(item.code)}><Icon name={KIND_ICON[item.code] ?? "flag"} />{item.label}</button>)}</div>{kind && allowedKinds && !allowedKinds.includes(kind) && <span className="l-hint">Tu categoría actual no se enfoca en este tipo de proyecto, pero puedes crearlo igual.</span>}</div>}
-        <Field label="Nombre del proyecto" valid={title.trim().length >= 3}><input value={title} maxLength={160} placeholder="Ej.: Mi primera vivienda" onChange={(event) => setTitle(event.target.value)} /></Field>
-        <Labeled label="¿Cuánto necesitas?"><MoneyInput label="¿Cuánto necesitas?" value={target} onChange={setTarget} /></Labeled>
-        <Labeled label={<>Ya tengo ahorrado <span className="v2-optional">(opcional)</span></>} hint={(saved ?? 0) > (target ?? 0) && target ? "No puede superar el monto del proyecto." : undefined}><MoneyInput label="Ya tengo ahorrado" value={saved} onChange={setSaved} placeholder="$ 0" /></Labeled>
-        <Field label="¿Para cuándo?"><input type="date" value={date} min={todayISO()} onChange={(event) => setDate(event.target.value)} /></Field>
-        <Labeled label={<>Puedo ahorrar al mes <span className="v2-optional">(opcional)</span></>} hint={view.profileCapacityCOP != null ? `Si lo dejas vacío usamos la capacidad de tu perfil: ${cop(view.profileCapacityCOP)}.` : "Si lo dejas vacío usamos la de tu perfil financiero cuando la completes."}><MoneyInput label="Puedo ahorrar al mes" value={capacity} onChange={setCapacity} /></Labeled>
-        {!project && (canOpenRoute
-          ? <Checkbox checked={openRoute} onChange={setOpenRoute}>Abrir una ruta nueva para este proyecto (tu ruta actual se cierra y queda en tu historial).</Checkbox>
-          : <span className="v2-private"><Icon name="info" size={16} />Podrás abrir una ruta propia para un proyecto cuando tu ruta actual llegue a tu perfil final.</span>)}
+        <Field label="Nombre del proyecto" valid={title.trim().length >= 3}>
+          <input value={title} maxLength={160} onChange={(event) => setTitle(event.target.value)} />
+        </Field>
+        <Labeled label="¿Cuánto necesitas?">
+          <MoneyInput label="¿Cuánto necesitas?" value={target} onChange={setTarget} />
+        </Labeled>
+        <Labeled
+          label="Ya tengo ahorrado"
+          hint={(saved ?? 0) > (target ?? 0) && target ? "No puede superar el monto del proyecto." : undefined}
+        >
+          <MoneyInput label="Ya tengo ahorrado" value={saved} onChange={setSaved} placeholder="$ 0" />
+        </Labeled>
+        <Field label="¿Para cuándo?">
+          <input type="date" value={date} min={todayISO()} onChange={(event) => setDate(event.target.value)} />
+        </Field>
+        <Labeled
+          label={<>Puedo ahorrar al mes <span className="v2-optional">(opcional)</span></>}
+          hint={view.profileCapacityCOP != null ? `De tu perfil: ${cop(view.profileCapacityCOP)}.` : undefined}
+        >
+          <MoneyInput label="Puedo ahorrar al mes" value={capacity} onChange={setCapacity} />
+        </Labeled>
       </div>
       {action.failure && <Alert>{action.failure}</Alert>}
-      <Button disabled={!valid || action.busy} onClick={save}>{action.busy ? "Guardando…" : project ? "Guardar cambios" : "Crear proyecto"}</Button>
+      <Button disabled={!valid || action.busy} onClick={save}>
+        {action.busy ? "Guardando…" : "Guardar cambios"}
+      </Button>
       <button type="button" className="l-link-button" onClick={onClose}>Cancelar</button>
     </Sheet>
   );
 }
 
-function SavingsSheet({ project, onClose, onSaved }: { project: LifeProject; onClose: () => void; onSaved: (next: ProjectsView, message: string) => void }) {
+function SavingsSheet({
+  project,
+  onClose,
+  onSaved,
+}: {
+  project: LifeProject;
+  onClose: () => void;
+  onSaved: (next: ProjectsView, message: string) => void;
+}) {
   const [saved, setSaved] = useState<number | null>(project.savedCOP);
   const action = useAction();
-  const save = () => action.run(async () => onSaved(await send<ProjectsView>("PATCH", `/luft/projects/${project.id}`, { savedCOP: saved ?? 0 }), "Ahorro actualizado."));
+  const nextAmount = saved ?? 0;
+  const pct = project.targetCOP > 0 ? Math.min(100, Math.round((nextAmount / project.targetCOP) * 100)) : 0;
+  const remaining = Math.max(0, project.targetCOP - nextAmount);
+
+  const save = () =>
+    action.run(async () =>
+      onSaved(
+        await send<ProjectsView>("PATCH", `/luft/projects/${project.id}`, { savedCOP: nextAmount }),
+        "Ahorro actualizado.",
+      ),
+    );
+
   return (
     <Sheet title="Registrar ahorro" onClose={onClose}>
-      <SheetHead title="¿Cuánto llevas ahorrado?">{project.title} · meta de {cop(project.targetCOP)}. Escribe el total que tienes hoy para este proyecto.</SheetHead>
-      <Labeled label="Total ahorrado hoy" hint={(saved ?? 0) > project.targetCOP ? "No puede superar el monto del proyecto." : undefined}><MoneyInput label="Total ahorrado hoy" value={saved} onChange={setSaved} placeholder="$ 0" /></Labeled>
-      <div className="v2-wrap"><Chip>Antes: {cop(project.savedCOP)}</Chip></div>
+      <SheetHead title="Registrar ahorro">
+        {project.title} · llevas {cop(project.savedCOP)} de {cop(project.targetCOP)}
+      </SheetHead>
+      <Labeled
+        label="Total ahorrado hoy"
+        hint={nextAmount > project.targetCOP ? "No puede superar el monto del proyecto." : undefined}
+      >
+        <MoneyInput label="Total ahorrado hoy" value={saved} onChange={setSaved} placeholder="$ 0" />
+      </Labeled>
+      <Card className="tight">
+        <span className="l-small">Con este ahorro llegas a</span>
+        <strong style={{ fontSize: 18 }}>
+          {cop(nextAmount)} · {pct}%
+        </strong>
+        <span className="l-small">Te faltarán {cop(remaining)}.</span>
+      </Card>
+      <p className="l-small">Registra lo que ya ahorraste por tu cuenta: así seguimos tu avance.</p>
       {action.failure && <Alert>{action.failure}</Alert>}
-      <Button disabled={(saved ?? 0) > project.targetCOP || action.busy} onClick={save}>{action.busy ? "Guardando…" : "Guardar ahorro"}</Button>
+      <Button disabled={nextAmount > project.targetCOP || action.busy} onClick={save}>
+        {action.busy ? "Guardando…" : "Guardar ahorro"}
+      </Button>
       <button type="button" className="l-link-button" onClick={onClose}>Cancelar</button>
     </Sheet>
   );

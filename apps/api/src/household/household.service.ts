@@ -1016,22 +1016,29 @@ export class HouseholdService {
     });
   }
 
-  async leave(user: AuthenticatedUser) {
+  async leave(user: AuthenticatedUser, body?: unknown) {
+    const input = z
+      .object({ close: z.boolean().optional() })
+      .optional()
+      .parse(body);
     const membership = await this.requireMembership(user.id);
     if (membership.role === 'OWNER') {
-      const others = await this.db.luft.householdMember.count({
+      const others = await this.db.luft.householdMember.findMany({
         where: {
           householdId: membership.householdId,
           status: 'ACTIVE',
           id: { not: membership.id },
         },
       });
-      if (others)
+      if (others.length && !input?.close)
         throw new ConflictException({
           code: 'owner_has_members',
           message:
             'Antes de cerrar el hogar retira a los demás integrantes. Sus cuentas y perfiles no se afectan.',
         });
+      for (const other of others) {
+        await this.endMembership(other, 'REMOVED', user);
+      }
       await this.endMembership(membership, 'LEFT', user);
       await this.db.luft.householdInvitation.updateMany({
         where: { householdId: membership.householdId, status: 'PENDING' },

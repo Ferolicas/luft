@@ -7,6 +7,7 @@ import { Alert, Bar, Button, Card, Chip, Field, Header, Icon, OptionCard, Screen
 import { V2_LINKS } from "@/components/luft/v2";
 import { Empty, Fold, PageState, SectionTitle, SheetHead, StatusChip } from "@/components/luft/v2/kit";
 import { EXPERIENCE, GOALS } from "@/lib/classification";
+import { isYouthGoal, MOMENTS, type LifeMoment } from "@/lib/experience";
 import type { CreditExperience, Goal } from "@/lib/journey";
 import { fmtDate, plural, send, useAction, useResource } from "@/lib/v2/api";
 import type { ArchetypeBasis, ArchetypeHistory, Category, EvidenceList, RouteOverview, RouteStage, RouteStageItem } from "@/lib/v2/types";
@@ -204,21 +205,28 @@ function StageItem({ item, onClassify }: { item: RouteStageItem; onClassify: () 
 function ClassifySheet({ onClose, onDone }: { onClose: () => void; onDone: () => void | Promise<void> }) {
   const [goal, setGoal] = useState<Goal | null>(null);
   const [experience, setExperience] = useState<CreditExperience | null>(null);
+  const [moment, setMoment] = useState<LifeMoment | null>(null);
   const [step, setStep] = useState(1);
   const action = useAction();
-  const save = () => action.run(async () => { await send("PUT", "/luft/classification", { goal, creditExperience: experience }); await onDone(); });
+  const youth = isYouthGoal(goal);
+  const save = () => action.run(async () => {
+    await send("PUT", "/luft/classification", youth ? { goal, creditExperience: "NONE", lifeMoment: moment } : { goal, creditExperience: experience });
+    await onDone();
+  });
   return (
     <Sheet title="Clasificación inicial" onClose={onClose}>
-      <SheetHead title={step === 1 ? "¿Qué quieres lograr con LUFT?" : "¿Has tenido créditos o tarjetas?"}>Pregunta {step} de 2. Con tus respuestas definimos tu categoría sugerida y tu arquetipo.</SheetHead>
-      <div className="l-stack" role="radiogroup" aria-label={step === 1 ? "Tu objetivo" : "Tu experiencia con crédito"}>
+      <SheetHead title={step === 1 ? "¿Qué quieres lograr con LUFT?" : youth ? "¿En qué momento estás hoy?" : "¿Has tenido créditos o tarjetas?"}>Pregunta {step} de 2. Con tus respuestas definimos tu categoría sugerida y tu arquetipo.</SheetHead>
+      <div className="l-stack" role="radiogroup" aria-label={step === 1 ? "Tu objetivo" : youth ? "Tu momento" : "Tu experiencia con crédito"}>
         {step === 1
           ? GOALS.map((option) => <OptionCard key={option.value} icon={option.icon} title={option.title} description={option.text} selected={goal === option.value} onSelect={() => setGoal(option.value)} />)
-          : EXPERIENCE.map((option) => <OptionCard key={option.value} icon={option.icon} title={option.title} description={option.text} selected={experience === option.value} onSelect={() => setExperience(option.value)} />)}
+          : youth
+            ? MOMENTS.map((option) => <OptionCard key={option.value} icon={option.icon} title={option.title} description={option.text} selected={moment === option.value} onSelect={() => setMoment(option.value)} />)
+            : EXPERIENCE.map((option) => <OptionCard key={option.value} icon={option.icon} title={option.title} description={option.text} selected={experience === option.value} onSelect={() => setExperience(option.value)} />)}
       </div>
       {action.failure && <Alert>{action.failure}</Alert>}
       {step === 1
         ? <Button arrow disabled={!goal} onClick={() => setStep(2)}>Siguiente</Button>
-        : <Button disabled={!experience || action.busy} onClick={save}>{action.busy ? "Guardando…" : "Conocer mi arquetipo"}</Button>}
+        : <Button disabled={(youth ? !moment : !experience) || action.busy} onClick={save}>{action.busy ? "Guardando…" : "Conocer mi arquetipo"}</Button>}
       <button type="button" className="l-link-button" onClick={step === 1 ? onClose : () => setStep(1)}>{step === 1 ? "Ahora no" : "Volver"}</button>
     </Sheet>
   );

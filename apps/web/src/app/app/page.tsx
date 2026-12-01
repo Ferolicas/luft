@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { NotificationBell } from "@/components/luft/notifications";
+import { YouthHome } from "@/components/luft/youth-home";
+import { isYouthGoal } from "@/lib/experience";
 import { firstName, initials, useLuft } from "@/components/luft/shell";
 import { Bar, Button, Card, Carousel, Chip, Header, Icon, Lufty, Screen, Sheet, Spark, Staircase, type IconName } from "@/components/luft/ui";
 import { PendingInvitation, RouteSummaryCard } from "@/components/luft/v2";
@@ -33,6 +35,7 @@ export default function HomePage() {
   const [tips] = useState(tipsOfTheDay);
   useEffect(() => { try { if (journey.percent === 0 && credit?.loan && !localStorage.getItem(INVITE_KEY)) setInvite(true); } catch { /* sin almacenamiento */ } }, [journey.percent, credit?.loan]);
   const closeInvite = () => { setInvite(false); try { localStorage.setItem(INVITE_KEY, "1"); } catch { /* sin almacenamiento */ } };
+  if (isYouthGoal(data.journey.classification?.goal) || data.route?.categoryCode === "JOVEN") return <YouthHome user={user} data={data} />;
   const overdue = installments.some((row) => row.status === "OVERDUE");
   const days = next ? daysUntil(next.dueDate) : 0;
   const levelSpan = progress.nextLevelXp - progress.floorXp;

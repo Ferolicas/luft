@@ -80,8 +80,11 @@ export class HouseholdController {
     return this.households.setPermissions(user, body);
   }
 
-  @Post('household/leave') leave(@CurrentUser() user: AuthenticatedUser) {
-    return this.households.leave(user);
+  @Post('household/leave') leave(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body?: unknown,
+  ) {
+    return this.households.leave(user, body);
   }
 
   @Delete('household/members/:id') removeMember(

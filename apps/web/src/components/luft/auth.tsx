@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/api";
-import { rememberBureauConsent, syncAfterSignup } from "@/lib/journey";
+import { DOCUMENT_TYPES, isYouthGoal, type DocumentType } from "@/lib/experience";
+import { INSTITUTIONS } from "@/lib/institutions";
+import { pendingClassification, rememberBureauConsent, rememberStudies, syncAfterSignup } from "@/lib/journey";
 import { homeFor } from "@/lib/admin/nav";
 import { pendingInvitation } from "@/lib/v2/api";
-import { Alert, Button, Card, Checkbox, ColombiaFlag, Field, Header, Icon, Luft, Screen, Tip } from "./ui";
+import { Alert, Button, Card, Checkbox, ColombiaFlag, Field, Header, Icon, Luft, Screen, Segmented, Tip } from "./ui";
 
 interface Session { user?: { role?: string } }
 interface Verification { challengeId: string; delivery: string; testCode?: string }
@@ -107,20 +109,41 @@ export function RegisterScreen() {
   const [show, setShow] = useState(false);
   const [terms, setTerms] = useState(false);
   const [bureau, setBureau] = useState(false);
+  const [youth, setYouth] = useState(false);
+  const [documentType, setDocumentType] = useState<DocumentType>("CC");
+  const [notStudying, setNotStudying] = useState(false);
+  const [institution, setInstitution] = useState("");
+  const [institutionQuery, setInstitutionQuery] = useState("");
+  const [gpa, setGpa] = useState("");
   const [form, setForm] = useState({ fullName: "", document: "", documentIssuedAt: "", phone: "", email: "", address: "", stratum: "", username: "", password: "", inviteCode: "" });
   const set = (key: keyof typeof form) => (event: { target: { value: string } }) => setForm((current) => ({ ...current, [key]: event.target.value }));
-  useEffect(() => { api<{ mode: "closed" | "invite" | "public" }>("/auth/registration-settings").then((result) => setMode(result.mode)).catch(() => undefined); }, []);
+  useEffect(() => { api<{ mode: "closed" | "invite" | "public" }>("/auth/registration-settings").then((result) => setMode(result.mode)).catch(() => undefined); setYouth(isYouthGoal(pendingClassification().goal)); }, []);
   const passed = CHECKS.filter((test) => test(form.password)).length;
+  const steps = youth ? 4 : 3;
+  const contactStep = youth ? 3 : 2;
+  const passwordStep = youth ? 4 : 3;
+  const gpaValue = gpa.trim() ? Number(gpa.replace(",", ".")) : null;
+  const gpaValid = gpaValue == null || (Number.isFinite(gpaValue) && gpaValue >= 0 && gpaValue <= 5);
+  const studiesValid = notStudying || institution.trim().length >= 2;
+  const matches = INSTITUTIONS.filter((name) => institutionQuery.trim().length > 0 && name.toLowerCase().includes(institutionQuery.trim().toLowerCase())).slice(0, 6);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (step < 3) return setStep(step + 1);
+    if (step < steps) {
+      if (youth && step === 2) {
+        if (!studiesValid) return setError("Escribe tu institución o marca que no estás estudiando.");
+        if (!gpaValid) return setError("Escribe un promedio entre 0,0 y 5,0. Ejemplo: 4,5");
+        rememberStudies({ notStudying, institution: notStudying ? "" : institution.trim(), gpa: gpaValue, documentType });
+      }
+      setError("");
+      return setStep(step + 1);
+    }
     if (passed < CHECKS.length) return setError("Tu contraseña aún no cumple todos los requisitos.");
     setBusy(true); setError("");
     try {
       const result = await api<{ verification: Verification }>("/auth/register", {
         method: "POST",
-        body: JSON.stringify({ ...form, document: form.document.replace(/\D/g, ""), phone: `+57${form.phone.replace(/\D/g, "")}`, inviteCode: form.inviteCode || undefined, consentAccepted: true, consentVersion: "2026-09-01-restaurar" }),
+        body: JSON.stringify({ ...form, documentType, document: form.document.replace(/\D/g, ""), phone: `+57${form.phone.replace(/\D/g, "")}`, inviteCode: form.inviteCode || undefined, consentAccepted: true, consentVersion: "2026-09-01-restaurar" }),
       });
       sessionStorage.setItem("luft_verification", JSON.stringify(result.verification));
       rememberBureauConsent(bureau);
@@ -129,26 +152,52 @@ export function RegisterScreen() {
     } catch (cause) { setError(errorMessage(cause)); } finally { setBusy(false); }
   }
 
-  const heads: Array<[React.ReactNode, React.ReactNode]> = [
-    [<>Comencemos <br className="l-br-m" />por conocerte</>, <>Usa tu nombre tal como <br className="l-br-m" />aparece en tu documento.</>],
-    ["¿Cómo te contactamos?", "Ingresa tu celular y tu correo para mantenernos en contacto contigo."],
-    ["Protege tu cuenta", <>Crea una contraseña segura <br className="l-br-m" />y revisa las autorizaciones.</>],
-  ];
+  const heads: Array<[React.ReactNode, React.ReactNode]> = youth
+    ? [
+        [<>Comencemos <br className="l-br-m" />por conocerte</>, <>Usa tu nombre tal como <br className="l-br-m" />aparece en tu documento.</>],
+        ["Cuéntanos de tus estudios", "Así adaptamos tus lecciones a tu momento."],
+        ["¿Cómo te contactamos?", "Ingresa tu número de celular para mantenernos en contacto contigo."],
+        ["Protege tu cuenta", <>Crea una contraseña segura <br className="l-br-m" />y revisa las autorizaciones.</>],
+      ]
+    : [
+        [<>Comencemos <br className="l-br-m" />por conocerte</>, <>Usa tu nombre tal como <br className="l-br-m" />aparece en tu documento.</>],
+        ["¿Cómo te contactamos?", "Ingresa tu celular y tu correo para mantenernos en contacto contigo."],
+        ["Protege tu cuenta", <>Crea una contraseña segura <br className="l-br-m" />y revisa las autorizaciones.</>],
+      ];
   const head = heads[step - 1];
   return (
     <Screen>
-      <Header back onBack={() => (step === 1 ? router.push("/empezar") : setStep(step - 1))} progress={(step / 3) * 100} step={`Paso ${step} de 3`} title={head[0]} subtitle={head[1]} />
+      <Header back onBack={() => (step === 1 ? router.push("/empezar") : setStep(step - 1))} progress={(step / steps) * 100} step={`Paso ${step} de ${steps}`} title={head[0]} subtitle={head[1]} />
       <form className="l-body" onSubmit={submit}>
         {mode === "closed" && <Alert type="warning">El registro está temporalmente cerrado.</Alert>}
         {step === 1 && <>
           <Card>
             <Field label="Nombre completo" valid={form.fullName.trim().length >= 3}><input name="fullName" autoComplete="name" value={form.fullName} onChange={set("fullName")} minLength={3} maxLength={160} required /></Field>
-            <Field label="Cédula de ciudadanía" hint="Solo números, sin puntos." valid={/^\d{6,12}$/.test(form.document.replace(/\D/g, ""))}><input name="document" inputMode="numeric" value={form.document} onChange={set("document")} pattern="[0-9. ]{6,15}" required /></Field>
+            <div className="l-stack" style={{ gap: 8 }}>
+              <span className="l-small">Tipo de documento</span>
+              <Segmented<DocumentType> label="Tipo de documento" value={documentType} onChange={setDocumentType} options={DOCUMENT_TYPES.map((item) => ({ value: item.value, label: item.label }))} />
+            </div>
+            <Field label="Número de documento" hint="Solo números, sin puntos." valid={/^\d{6,12}$/.test(form.document.replace(/\D/g, ""))}><input name="document" inputMode="numeric" value={form.document} onChange={set("document")} pattern="[0-9. ]{6,15}" required /></Field>
             <Field label="Fecha de expedición" valid={Boolean(form.documentIssuedAt)}><input name="documentIssuedAt" type="date" max={new Date().toISOString().slice(0, 10)} value={form.documentIssuedAt} onChange={set("documentIssuedAt")} required /></Field>
           </Card>
-          <Tip lufty title="Hola, soy Lufty">Te acompaño en estos 3 pasos. Tus datos viajan cifrados y protegidos.</Tip>
+          <Tip lufty title="Hola, soy Lufty">Te acompaño en estos {steps} pasos. Tus datos viajan cifrados y protegidos.</Tip>
         </>}
-        {step === 2 && <>
+        {youth && step === 2 && <>
+          <Card>
+            <Checkbox checked={notStudying} onChange={(value) => { setNotStudying(value); if (value) { setInstitution(""); setInstitutionQuery(""); } }}>No estoy estudiando en este momento</Checkbox>
+            {!notStudying && <>
+              <Field label="Universidad o colegio" hint="Busca tu institución o escribe el nombre." valid={institution.trim().length >= 2}>
+                <input value={institutionQuery || institution} onChange={(event) => { setInstitutionQuery(event.target.value); setInstitution(event.target.value); }} placeholder="Busca tu institución" autoComplete="organization" />
+              </Field>
+              {matches.length > 0 && <div className="l-stack" role="listbox" aria-label="Instituciones">{matches.map((name) => <button type="button" key={name} className="l-link-button" onClick={() => { setInstitution(name); setInstitutionQuery(""); }}>{name}</button>)}</div>}
+            </>}
+            <Field label="Promedio académico (opcional)" hint={gpaValid ? "Usa el de tu último semestre o periodo, de 0,0 a 5,0." : "Escribe un promedio entre 0,0 y 5,0. Ejemplo: 4,5"} valid={gpa === "" ? undefined : gpaValid}>
+              <input inputMode="decimal" placeholder="Ej: 4,2" value={gpa} onChange={(event) => setGpa(event.target.value)} />
+            </Field>
+          </Card>
+          <Tip lufty title="Hola, soy Lufty">¿No tienes tu promedio a la mano? Déjalo vacío: puedes agregarlo luego desde tu perfil.</Tip>
+        </>}
+        {step === contactStep && <>
           <Card>
             <Field label="Número de celular" prefix={<><ColombiaFlag />+57</>} hint={<span className="l-sr">Celular colombiano de 10 dígitos que empieza por 3. El prefijo +57 ya está incluido.</span>} valid={/^3\d{9}$/.test(form.phone.replace(/\D/g, ""))}><input name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="300 123 4567" value={form.phone} onChange={set("phone")} pattern="3[0-9 ]{9,12}" title="Escribe un celular colombiano de 10 dígitos que empiece por 3." required /></Field>
             <Field label="Correo electrónico" valid={EMAIL.test(form.email)}><input name="email" type="email" autoComplete="email" value={form.email} onChange={set("email")} required /></Field>
@@ -159,7 +208,7 @@ export function RegisterScreen() {
           </Card>
           <Tip lufty title="Privacidad">Nunca compartiremos tu número ni tu correo con terceros.</Tip>
         </>}
-        {step === 3 && <>
+        {step === passwordStep && <>
           <Card>
             <Field label="Usuario" hint="De 4 a 40 caracteres: letras, números, punto o guion." valid={/^[a-z0-9._-]{4,40}$/.test(form.username)}><input name="username" autoComplete="username" autoCapitalize="none" value={form.username} onChange={(event) => setForm((current) => ({ ...current, username: event.target.value.toLowerCase() }))} pattern="[a-z0-9._\-]{4,40}" required /></Field>
             <Field label="Contraseña" trailing={<button type="button" onClick={() => setShow(!show)} aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"}><Icon name="visibility" /></button>}>
@@ -177,8 +226,8 @@ export function RegisterScreen() {
         </>}
         {error && <Alert>{error}</Alert>}
         <div className="l-footer" style={{ margin: "auto -16px -24px" }}>
-          <Button type="submit" arrow disabled={busy || mode === "closed" || (step === 3 && !terms)}>{step === 1 ? "Continuar" : step === 2 ? "Continuar" : busy ? "Creando tu cuenta…" : "Crear mi cuenta"}</Button>
-          <small>{step === 2 ? "Puedes cambiar estos datos después" : <>¿Ya tienes cuenta? <Link className="l-link" href="/login">Inicia sesión</Link></>}</small>
+          <Button type="submit" arrow disabled={busy || mode === "closed" || (step === passwordStep && !terms) || (youth && step === 2 && (!studiesValid || !gpaValid))}>{step < passwordStep ? "Continuar" : busy ? "Creando tu cuenta…" : "Crear mi cuenta"}</Button>
+          <small>{step === contactStep ? "Puedes cambiar estos datos después" : <>¿Ya tienes cuenta? <Link className="l-link" href="/login">Inicia sesión</Link></>}</small>
         </div>
       </form>
     </Screen>
