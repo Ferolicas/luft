@@ -114,6 +114,7 @@ export function RegisterScreen() {
   const [notStudying, setNotStudying] = useState(false);
   const [institution, setInstitution] = useState("");
   const [institutionQuery, setInstitutionQuery] = useState("");
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [gpa, setGpa] = useState("");
   const [form, setForm] = useState({ fullName: "", document: "", documentIssuedAt: "", phone: "", email: "", address: "", stratum: "", username: "", password: "", inviteCode: "" });
   const set = (key: keyof typeof form) => (event: { target: { value: string } }) => setForm((current) => ({ ...current, [key]: event.target.value }));
@@ -125,7 +126,10 @@ export function RegisterScreen() {
   const gpaValue = gpa.trim() ? Number(gpa.replace(",", ".")) : null;
   const gpaValid = gpaValue == null || (Number.isFinite(gpaValue) && gpaValue >= 0 && gpaValue <= 5);
   const studiesValid = notStudying || institution.trim().length >= 2;
-  const matches = INSTITUTIONS.filter((name) => institutionQuery.trim().length > 0 && name.toLowerCase().includes(institutionQuery.trim().toLowerCase())).slice(0, 6);
+  const matches = INSTITUTIONS.filter((name) => {
+    const q = institutionQuery.trim().toLowerCase();
+    return q.length === 0 ? dropdownOpen : name.toLowerCase().includes(q);
+  }).slice(0, 6);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -172,30 +176,48 @@ export function RegisterScreen() {
         {mode === "closed" && <Alert type="warning">El registro está temporalmente cerrado.</Alert>}
         {step === 1 && <>
           <Card>
-            <Field label="Nombre completo" valid={form.fullName.trim().length >= 3}><input name="fullName" autoComplete="name" value={form.fullName} onChange={set("fullName")} minLength={3} maxLength={160} required /></Field>
+            <Field label="Nombre completo" valid={form.fullName.trim().length >= 3}><input name="fullName" autoComplete="name" placeholder="Ej: Camila Andrea Rojas" value={form.fullName} onChange={set("fullName")} minLength={3} maxLength={160} required /></Field>
             <div className="l-stack" style={{ gap: 8 }}>
               <span className="l-small">Tipo de documento</span>
               <Segmented<DocumentType> label="Tipo de documento" value={documentType} onChange={setDocumentType} options={DOCUMENT_TYPES.map((item) => ({ value: item.value, label: item.label }))} />
             </div>
-            <Field label="Número de documento" hint="Solo números, sin puntos." valid={/^\d{6,12}$/.test(form.document.replace(/\D/g, ""))}><input name="document" inputMode="numeric" value={form.document} onChange={set("document")} pattern="[0-9. ]{6,15}" required /></Field>
+            <Field label="Número de documento" hint="Solo números, sin puntos." valid={/^\d{6,12}$/.test(form.document.replace(/\D/g, ""))}><input name="document" inputMode="numeric" placeholder="Tu número sin puntos" value={form.document} onChange={set("document")} pattern="[0-9. ]{6,15}" required /></Field>
             <Field label="Fecha de expedición" valid={Boolean(form.documentIssuedAt)}><input name="documentIssuedAt" type="date" max={new Date().toISOString().slice(0, 10)} value={form.documentIssuedAt} onChange={set("documentIssuedAt")} required /></Field>
           </Card>
           <Tip lufty title="Hola, soy Lufty">Te acompaño en estos {steps} pasos. Tus datos viajan cifrados y protegidos.</Tip>
         </>}
         {youth && step === 2 && <>
           <Card>
-            <Checkbox checked={notStudying} onChange={(value) => { setNotStudying(value); if (value) { setInstitution(""); setInstitutionQuery(""); } }}>No estoy estudiando en este momento</Checkbox>
-            {!notStudying && <>
-              <Field label="Universidad o colegio" hint="Busca tu institución o escribe el nombre." valid={institution.trim().length >= 2}>
-                <input value={institutionQuery || institution} onChange={(event) => { setInstitutionQuery(event.target.value); setInstitution(event.target.value); }} placeholder="Busca tu institución" autoComplete="organization" />
+            {!notStudying && <div className="l-stack" style={{ gap: 8 }}>
+              <Field label="Universidad o colegio" valid={institution.trim().length >= 2} trailing={<Icon name={dropdownOpen ? "keyboard_arrow_down" : "chevron_right"} />}>
+                <input
+                  value={institutionQuery || institution}
+                  onFocus={() => setDropdownOpen(true)}
+                  onChange={(event) => { setInstitutionQuery(event.target.value); setInstitution(event.target.value); setDropdownOpen(true); }}
+                  placeholder="Busca tu universidad o colegio"
+                  autoComplete="organization"
+                />
               </Field>
-              {matches.length > 0 && <div className="l-stack" role="listbox" aria-label="Instituciones">{matches.map((name) => <button type="button" key={name} className="l-link-button" onClick={() => { setInstitution(name); setInstitutionQuery(""); }}>{name}</button>)}</div>}
-            </>}
-            <Field label="Promedio académico (opcional)" hint={gpaValid ? "Usa el de tu último semestre o periodo, de 0,0 a 5,0." : "Escribe un promedio entre 0,0 y 5,0. Ejemplo: 4,5"} valid={gpa === "" ? undefined : gpaValid}>
+              {dropdownOpen && matches.length > 0 && (
+                <div className="l-dropdown-menu" role="listbox" aria-label="Instituciones">
+                  {matches.map((name) => {
+                    const selected = institution === name;
+                    return (
+                      <button type="button" key={name} role="option" aria-selected={selected} onClick={() => { setInstitution(name); setInstitutionQuery(""); setDropdownOpen(false); }}>
+                        <span>{name}</span>
+                        {selected && <Icon name="check" size={18} />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>}
+            <Field label="Promedio académico (opcional)" hint={gpaValid ? "Usa el de tu último semestre o periodo, de 0,0 a 5,0." : "Escribe un promedio entre 0,0 y 5,0. Ejemplo: 4,5"} valid={gpa !== "" && gpaValid} invalid={!gpaValid}>
               <input inputMode="decimal" placeholder="Ej: 4,2" value={gpa} onChange={(event) => setGpa(event.target.value)} />
             </Field>
+            <Checkbox checked={notStudying} onChange={(value) => { setNotStudying(value); if (value) { setInstitution(""); setInstitutionQuery(""); setDropdownOpen(false); } }}>No estoy estudiando en este momento</Checkbox>
           </Card>
-          <Tip lufty title="Hola, soy Lufty">¿No tienes tu promedio a la mano? Déjalo vacío: puedes agregarlo luego desde tu perfil.</Tip>
+          <Tip lufty title="Hola, soy Lufty">{gpaValid ? "¿No tienes tu promedio a la mano? Déjalo vacío: puedes agregarlo luego desde tu perfil." : "Si no tienes tu promedio a la mano, deja el campo vacío y agrégalo luego desde tu perfil."}</Tip>
         </>}
         {step === contactStep && <>
           <Card>

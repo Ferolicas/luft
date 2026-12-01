@@ -1,81 +1,142 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { CategoryGrid } from "@/components/luft/money-form";
 import { useLuft } from "@/components/luft/shell";
-import { Alert, Button, Card, Celebration, Checkbox, Field, Header, MoneyInput, Screen, Segmented } from "@/components/luft/ui";
+import { Alert, Button, Card, Celebration, Field, Header, Icon, MoneyInput, Screen } from "@/components/luft/ui";
+import { CategoryGrid } from "@/components/luft/money-form";
 import { api, errorMessage, money } from "@/lib/api";
 import { nextInstallment } from "@/lib/credit";
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, todayISO, type MoneyView } from "@/lib/money";
+import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, expenseMeta, todayISO, type MoneyView } from "@/lib/money";
 
-const TARGET_EXPENSES = 3;
-
-export default function FirstMoneyPage() {
+export default function PlataPage() {
   const { data } = useLuft();
-  const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [setupMode, setSetupMode] = useState<"INCOME" | "CASH">("INCOME");
-  const [income, setIncome] = useState<number | null>(null);
-  const [cash, setCash] = useState<number | null>(null);
-  const [category, setCategory] = useState<string>(INCOME_CATEGORIES[0]);
-  const [custom, setCustom] = useState("");
-  const [expenses, setExpenses] = useState<Array<{ category: string; label: string; amountCOP: number; ant: boolean }>>([]);
-  const [draft, setDraft] = useState({ category: EXPENSE_CATEGORIES[0] as string, custom: "", label: "", amount: null as number | null, ant: false });
-  const [failure, setFailure] = useState("");
+  const [step, setStep] = useState(1);
+  const [incomeMode, setIncomeMode] = useState<"monthly" | "cash">("monthly");
+  const [incomeAmount, setIncomeAmount] = useState<number | null>(null);
+  const [incomeCategory, setIncomeCategory] = useState<string>(INCOME_CATEGORIES[0]);
+  const [expenses, setExpenses] = useState<Array<{ amountCOP: number | null; label: string; category: string }>>([
+    { amountCOP: null, label: "", category: EXPENSE_CATEGORIES[0] },
+    { amountCOP: null, label: "", category: EXPENSE_CATEGORIES[1] },
+    { amountCOP: null, label: "", category: EXPENSE_CATEGORIES[2] },
+  ]);
+  const [customIncome, setCustomIncome] = useState<string[]>([]);
+  const [customExpense, setCustomExpense] = useState<string[]>([]);
+  const [summary, setSummary] = useState<MoneyView | null>(null);
   const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState("");
 
-  const source = category === "Otra" ? custom.trim() : category;
-  const draftCat = draft.category === "Otra" ? draft.custom.trim() : draft.category;
-  const currentIndex = Math.min(expenses.length + 1, TARGET_EXPENSES);
-  const installment = Number(nextInstallment(data.credit)?.amountCOP ?? 0);
+  const active = step >= 2 ? expenses[step - 2] : null;
+  const setExpense = (patch: Partial<{ amountCOP: number | null; label: string; category: string }>) => {
+    setExpenses((prev) => prev.map((item, idx) => (idx === step - 2 ? { ...item, ...patch } : item)));
+  };
 
-  async function saveAll(list: typeof expenses) {
-    if (!income || income < 1 || source.length < 2) return setFailure("Escribe cuánto te entra y de dónde viene.");
+  async function savePlan() {
+    if (!incomeAmount) return;
     setBusy(true); setFailure("");
     try {
-      await api("/luft/money/plan", { method: "PUT", body: JSON.stringify({ monthlyIncomeCOP: income, incomeCategory: source, cashOnHandCOP: cash ?? 0 }) });
-      for (const entry of list) {
-        await api<MoneyView>("/luft/money/entries", { method: "POST", body: JSON.stringify({ direction: "EXPENSE", category: entry.category, label: entry.label, amountCOP: entry.amountCOP, occurredOn: todayISO(), ant: entry.ant }) });
-      }
-      setStep(3);
+      await api("/luft/money/plan", {
+        method: "PUT",
+        body: JSON.stringify({
+          monthlyIncomeCOP: incomeAmount,
+          incomeCategory,
+          cashOnHandCOP: incomeMode === "cash" ? incomeAmount : 0,
+        }),
+      });
+      await api("/luft/money/entries", {
+        method: "POST",
+        body: JSON.stringify({
+          direction: "INCOME",
+          category: incomeCategory,
+          label: incomeMode === "monthly" ? `Ingreso mensual · ${incomeCategory}` : `Lo que tengo · ${incomeCategory}`,
+          amountCOP: incomeAmount,
+          occurredOn: todayISO(),
+          recurring: incomeMode === "monthly",
+        }),
+      });
+      setStep(2);
     } catch (cause) { setFailure(errorMessage(cause)); } finally { setBusy(false); }
   }
 
-  async function addDraftExpense() {
-    if (!draft.amount || draft.amount < 1 || !draft.label.trim() || draftCat.length < 2) {
-      setFailure("Escribe el monto, la categoría y qué fue este gasto.");
-      return;
-    }
-    setFailure("");
-    const next = [...expenses, { category: draftCat, label: draft.label.trim(), amountCOP: draft.amount, ant: draft.ant }];
-    setExpenses(next);
-    setDraft({ category: EXPENSE_CATEGORIES[0], custom: "", label: "", amount: null, ant: false });
-    if (next.length >= TARGET_EXPENSES) {
-      await saveAll(next);
-    }
+  async function saveExpense() {
+    if (!active?.amountCOP || !active.label.trim()) return;
+    setBusy(true); setFailure("");
+    try {
+      const next = await api<MoneyView>("/luft/money/entries", {
+        method: "POST",
+        body: JSON.stringify({ direction: "EXPENSE", category: active.category, label: active.label.trim(), amountCOP: active.amountCOP, occurredOn: todayISO(), ant: false }),
+      });
+      if (step < 4) {
+        setStep(step + 1);
+      } else {
+        setSummary(next);
+        setStep(5);
+      }
+    } catch (cause) { setFailure(errorMessage(cause)); } finally { setBusy(false); }
   }
 
-  const spent = expenses.reduce((sum, entry) => sum + entry.amountCOP, 0);
-  const remaining = Math.max(0, (income ?? 0) - spent - installment);
-  const pct = (part: number) => (income && income > 0 ? Math.round((part / income) * 100) : 0);
+  if (step === 5 && summary) {
+    const next = nextInstallment(data.credit);
+    const quota = next ? Number(next.amountCOP) - Number(next.paidCOP) : 0;
+    const totalIncome = Math.max(1, summary.summary.incomeCOP);
+    const totalExpenses = summary.summary.expenseCOP;
+    const remaining = Math.max(0, summary.summary.incomeCOP - quota - totalExpenses);
+    const quotaPct = Math.round((quota / totalIncome) * 100);
+    const expPct = Math.round((totalExpenses / totalIncome) * 100);
+    const leftPct = Math.max(0, 100 - quotaPct - expPct);
+    const topCategory = summary.summary.byCategory[0] ?? null;
+    const topCatPct = topCategory && totalExpenses > 0 ? Math.round((topCategory.amountCOP / totalExpenses) * 100) : 0;
 
-  if (step === 3 && income != null) {
     return (
       <Celebration
         badge="Tu primer resumen está listo"
         title={`Te quedan ${money(remaining)}`}
-        text={`De los ${money(income)} que te entran este mes, ${installment > 0 ? "ya apartamos tu cuota y " : ""}restamos tus gastos.`}
-        stats={[
-          ...(installment > 0 ? [{ label: `Cuota (${pct(installment)}%)`, value: money(installment), icon: "account_balance_wallet" as const }] : []),
-          { label: `Gastos (${pct(spent)}%)`, value: money(spent), icon: "receipt_long" as const },
-          { label: `Te queda (${pct(remaining)}%)`, value: money(remaining), icon: "verified_user" as const },
-        ]}
-        next={{
-          label: "Así se reparte tu plata del mes",
-          text: spent > 0 ? `Tus gastos representan el ${pct(spent)}% de lo que te entra.` : "Ya puedes registrar tus gastos diarios desde el inicio.",
-          icon: "speed",
-        }}
+        text={`De los ${money(summary.summary.incomeCOP)} que te entran este mes, ya ${quota > 0 ? "apartamos tu cuota y " : ""}restamos tus gastos.`}
       >
-        <Button variant="white" href="/app">Volver al inicio</Button>
+        <div className="l-card l-stack" style={{ textAlign: "left", marginBottom: 14, color: "var(--l-n-900)" }}>
+          <strong style={{ fontSize: 14, fontWeight: 500 }}>Así se reparte tu plata del mes</strong>
+          <div className="l-stacked-bar">
+            {quota > 0 && <i style={{ width: `${Math.max(4, quotaPct)}%`, background: "#041b62" }} />}
+            {totalExpenses > 0 && <i style={{ width: `${Math.max(4, expPct)}%`, background: "#1342d3" }} />}
+            <i style={{ width: `${Math.max(4, leftPct)}%`, background: "#35c77a" }} />
+          </div>
+          {quota > 0 && (
+            <div className="l-row" style={{ gap: 10 }}>
+              <span style={{ width: 10, height: 10, borderRadius: 999, background: "#041b62", flex: "none" }} />
+              <span className="l-grow" style={{ fontSize: 14 }}>Tu cuota del mes</span>
+              <span className="l-small">{quotaPct}%</span>
+              <strong style={{ fontSize: 14, fontWeight: 500 }}>{money(quota)}</strong>
+            </div>
+          )}
+          <div className="l-row" style={{ gap: 10 }}>
+            <span style={{ width: 10, height: 10, borderRadius: 999, background: "#1342d3", flex: "none" }} />
+            <span className="l-grow" style={{ fontSize: 14 }}>Tus gastos</span>
+            <span className="l-small">{expPct}%</span>
+            <strong style={{ fontSize: 14, fontWeight: 500 }}>{money(totalExpenses)}</strong>
+          </div>
+          <div className="l-row" style={{ gap: 10 }}>
+            <span style={{ width: 10, height: 10, borderRadius: 999, background: "#35c77a", flex: "none" }} />
+            <span className="l-grow" style={{ fontSize: 14 }}>Te queda</span>
+            <span className="l-small">{leftPct}%</span>
+            <strong style={{ fontSize: 14, fontWeight: 500, color: "var(--l-green-500)" }}>{money(remaining)}</strong>
+          </div>
+          <hr className="l-divider" />
+          {quota > 0 && (
+            <div className="l-row" style={{ gap: 10 }}>
+              <span className="l-icon-box sm"><Icon name="credit_card" size={16} /></span>
+              <span className="l-small" style={{ color: "var(--l-n-600)" }}>Tu cuota se lleva el {quotaPct}% de lo que te entra{quotaPct <= 25 ? ": una proporción manejable de tu mes" : ""}.</span>
+            </div>
+          )}
+          {topCategory && (
+            <div className="l-row" style={{ gap: 10 }}>
+              <span className="l-cat-badge" style={{ width: 32, height: 32, borderRadius: 10, background: expenseMeta(topCategory.category).bg, color: expenseMeta(topCategory.category).ink }}>
+                <Icon name={expenseMeta(topCategory.category).icon} size={16} />
+              </span>
+              <span className="l-small" style={{ color: "var(--l-n-600)" }}>{topCategory.category} fue el {topCatPct}% de tus gastos. Ahí tienes el mayor control.</span>
+            </div>
+          )}
+        </div>
+        <Button variant="white" href="/app" arrow>Volver al inicio</Button>
       </Celebration>
     );
   }
@@ -84,60 +145,66 @@ export default function FirstMoneyPage() {
     <Screen>
       <Header
         back={step === 1 ? "/app" : true}
-        onBack={step === 1 ? undefined : () => setStep(1)}
-        progress={step === 2 ? (currentIndex / TARGET_EXPENSES) * 100 : undefined}
-        step={step === 2 ? `Gasto ${currentIndex} de ${TARGET_EXPENSES}` : undefined}
+        onBack={step === 1 ? undefined : () => setStep(step - 1)}
+        step={step >= 2 ? `Gasto ${step - 1} de 3` : undefined}
+        progress={step >= 2 ? ((step - 1) / 3) * 100 : undefined}
         title={step === 1 ? "Tu plata del mes" : "Nuevo gasto"}
         subtitle={step === 1 ? "Con esto calculamos cuánto te queda" : "Clasifícalo para saber en qué se va tu plata"}
       />
       <div className="l-body">
-        {step === 1 && <>
-          <Card>
-            <Segmented label="¿Qué monto quieres ingresar?" value={setupMode} onChange={setSetupMode} options={[{ value: "INCOME", label: "Me entra cada mes" }, { value: "CASH", label: "Tengo ahora" }]} />
-            {setupMode === "INCOME"
-              ? <MoneyInput label="¿Cuánto te entra al mes?" value={income} onChange={setIncome} placeholder="$ 900.000" />
-              : <MoneyInput label="¿Cuánto tienes ahora en la mano?" value={cash} onChange={setCash} placeholder="$ 0" />}
-            <p className="l-small">Toca el monto para escribir el tuyo. “Tengo ahora” es lo que ya tienes en la mano; no se suma al ingreso del mes.</p>
-            <div className="l-stack" style={{ gap: 8 }}>
-              <div className="l-row between">
-                <span className="l-small" style={{ fontWeight: 500, color: "var(--l-n-900)" }}>¿De dónde viene?</span>
-                <button type="button" className="l-link-button" onClick={() => setCategory("Otra")}>+ Nueva</button>
-              </div>
-              <CategoryGrid options={INCOME_CATEGORIES} value={category} onChange={setCategory} label="Fuente de ingreso" />
-            </div>
-            {category === "Otra" && <Field label="Nueva fuente"><input value={custom} onChange={(event) => setCustom(event.target.value)} maxLength={40} placeholder="Escribe la fuente" /></Field>}
-          </Card>
-          {failure && <Alert>{failure}</Alert>}
-        </>}
-        {step === 2 && <>
-          <Card>
-            <MoneyInput label="¿Cuánto gastaste?" value={draft.amount} onChange={(amount) => setDraft({ ...draft, amount })} />
-            <div className="l-stack" style={{ gap: 8 }}>
-              <div className="l-row between">
-                <span className="l-small" style={{ fontWeight: 500, color: "var(--l-n-900)" }}>Categoría</span>
-                <button type="button" className="l-link-button" onClick={() => setDraft({ ...draft, category: "Otra" })}>+ Nueva</button>
-              </div>
-              <CategoryGrid options={EXPENSE_CATEGORIES} value={draft.category} onChange={(next) => setDraft({ ...draft, category: next })} label="Categoría del gasto" />
-            </div>
-            {draft.category === "Otra" && <Field label="Nueva categoría"><input value={draft.custom} onChange={(event) => setDraft({ ...draft, custom: event.target.value })} maxLength={40} placeholder="Escribe la categoría" /></Field>}
-            <Field label="¿Qué fue?"><input value={draft.label} onChange={(event) => setDraft({ ...draft, label: event.target.value })} maxLength={80} placeholder="Almuerzo, bus, café…" /></Field>
-            <Checkbox checked={draft.ant} onChange={(ant) => setDraft({ ...draft, ant })}>¿Es un gasto hormiga? Café, snacks o domicilios.</Checkbox>
-          </Card>
-          {expenses.length > 0 && <Card className="tight"><div className="l-list">{expenses.map((entry, index) => <div key={`${entry.label}-${index}`}><span className="l-grow"><strong>{entry.label}</strong><small>{entry.category}</small></span><span>−{money(entry.amountCOP)}</span></div>)}</div></Card>}
-          {failure && <Alert>{failure}</Alert>}
-        </>}
-      </div>
-      <div className="l-footer">
-        {step === 1 ? (
-          <Button arrow onClick={() => { if (!income || income < 1 || source.length < 2) return setFailure("Escribe cuánto te entra al mes y elige de dónde viene."); setFailure(""); setStep(2); }}>Guardar y seguir</Button>
-        ) : (
+        {step === 1 && (
           <>
-            <Button onClick={addDraftExpense} disabled={busy}>{busy ? "Guardando…" : expenses.length + 1 >= TARGET_EXPENSES ? "Guardar y ver mi resumen" : `Agregar gasto (${currentIndex} de ${TARGET_EXPENSES})`}</Button>
-            <button type="button" className="l-link-button" disabled={busy} onClick={() => void saveAll(expenses)}>
-              {expenses.length > 0 ? "Ver mi resumen ahora" : "Saltar gastos por ahora"}
-            </button>
+            <Card className="l-money-hero">
+              <div className="l-money-pill-tabs" role="group" aria-label="Tipo de ingreso inicial">
+                <button type="button" aria-pressed={incomeMode === "monthly"} onClick={() => setIncomeMode("monthly")}>Me entra cada mes</button>
+                <button type="button" aria-pressed={incomeMode === "cash"} onClick={() => setIncomeMode("cash")}>Tengo ahora</button>
+              </div>
+              <Field
+                label={incomeMode === "monthly" ? "¿CUÁNTO TE ENTRA AL MES?" : "¿CUÁNTO TIENES AHORA?"}
+                hint="Toca el monto para escribir el tuyo"
+              >
+                <MoneyInput value={incomeAmount} onChange={setIncomeAmount} label={incomeMode === "monthly" ? "¿Cuánto te entra al mes?" : "¿Cuánto tienes ahora?"} placeholder="$0" />
+              </Field>
+            </Card>
+            <CategoryGrid
+              kind="INCOME"
+              title="¿De dónde viene?"
+              categories={[...INCOME_CATEGORIES, ...customIncome]}
+              value={incomeCategory}
+              onChange={setIncomeCategory}
+              onCreateCategory={(name) => { setCustomIncome((prev) => (prev.includes(name) ? prev : [...prev, name])); setIncomeCategory(name); }}
+            />
           </>
         )}
+
+        {active && (
+          <>
+            <Card className="l-money-hero">
+              <div className="l-money-head">
+                <span className="l-overline" style={{ color: "var(--l-n-600)" }}>¿CUÁNTO GASTASTE?</span>
+                <span className="l-small l-row" style={{ gap: 6 }}><Icon name="calendar_today" size={14} />Hoy</span>
+              </div>
+              <MoneyInput value={active.amountCOP} onChange={(amountCOP) => setExpense({ amountCOP })} label="¿Cuánto gastaste?" placeholder="$0" />
+              <Field label="¿En qué?">
+                <input value={active.label} onChange={(e) => setExpense({ label: e.target.value })} placeholder="Ej: almuerzo, bus, cine" maxLength={80} />
+              </Field>
+            </Card>
+            <CategoryGrid
+              kind="EXPENSE"
+              title="Categoría"
+              categories={[...EXPENSE_CATEGORIES, ...customExpense]}
+              value={active.category}
+              onChange={(category) => setExpense({ category })}
+              onCreateCategory={(name) => { setCustomExpense((prev) => (prev.includes(name) ? prev : [...prev, name])); setExpense({ category: name }); }}
+            />
+          </>
+        )}
+        {failure && <Alert>{failure}</Alert>}
+      </div>
+      <div className="l-footer">
+        {step === 1
+          ? <Button onClick={savePlan} disabled={!incomeAmount || busy}>{busy ? "Guardando…" : "Guardar y seguir"}</Button>
+          : <><Button onClick={saveExpense} disabled={!active?.amountCOP || !active.label.trim() || busy}>{busy ? "Guardando…" : step < 4 ? "Guardar gasto y seguir" : "Guardar gasto"}</Button><Link href="/app" className="l-link" style={{ fontSize: 13 }}>Saltar por ahora</Link></>}
       </div>
     </Screen>
   );

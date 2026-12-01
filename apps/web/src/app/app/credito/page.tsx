@@ -108,10 +108,16 @@ function Offer() {
           ))}</Carousel>
           {youth ? (
             <Card className="tight">
-              <strong style={{ fontWeight: 500 }}>Lo que recibes</strong>
-              <div className="l-kv">
-                <div>Tu historial<strong>{quote ? `${money(quote.amountCOP)} en ${installmentsLabel(count)}` : "Según la cotización de tu crédito"}</strong></div>
-                <div>Tu formación<strong>{modules.length > 0 ? `${modules.length} módulos incluidos` : "Los módulos de Aprender"}</strong></div>
+              <strong style={{ fontSize: 14, fontWeight: 500 }}>Lo que recibes</strong>
+              <div className="l-pillars">
+                <div className="l-pillar">
+                  <span className="head"><span className="ico"><Icon name="trending_up" size={16} /></span>Tu historial</span>
+                  <small>{quote ? `Crédito de ${money(quote.amountCOP)} en ${installmentsLabel(count)}` : "Según la cotización de tu crédito"}</small>
+                </div>
+                <div className="l-pillar">
+                  <span className="head"><span className="ico"><Icon name="school" size={16} /></span>Tu formación</span>
+                  <small>{modules.length > 0 ? `Programa de ${modules.length} módulos incluido` : "Programa de Aprender incluido"}</small>
+                </div>
               </div>
             </Card>
           ) : (
@@ -152,11 +158,11 @@ function Offer() {
             </div>
             <p className="l-muted">En {installmentsLabel(count)}, con {modules.length > 0 ? `${modules.length} módulos` : "los módulos"} de educación financiera incluidos en tu crédito.</p>
           </Card>
-          <Card>
-            <strong style={{ fontWeight: 500 }}>Tu programa incluye</strong>
-            {modules.length === 0 ? <p className="l-muted">Los módulos se publican en Aprender. Esta oferta no inventa un temario.</p> : <ul className="l-checks">{modules.slice(0, 3).map((item) => <li key={item.id}><Icon name="check_circle" />{item.title}<small>{item.lessons.length} lecciones</small></li>)}</ul>}
-            {modules.length > 0 && <Button variant="secondary" onClick={() => setModulesOpen(true)}>Ver los {modules.length} módulos</Button>}
-          </Card>
+          <section className="l-stack" style={{ gap: 12 }}>
+            <strong style={{ fontSize: 18, fontWeight: 500 }}>Tu programa incluye</strong>
+            {modules.length === 0 ? <p className="l-muted">Los módulos se publican en Aprender. Esta oferta no inventa un temario.</p> : <ul className="l-checks">{modules.slice(0, 3).map((item) => <li key={item.id}><Icon name="check_circle" /><span>{item.title} · {item.lessons.length} lecciones</span></li>)}</ul>}
+            {modules.length > 0 && <button type="button" className="l-link-button" style={{ alignSelf: "flex-start" }} onClick={() => setModulesOpen(true)}>Ver los {modules.length} módulos</button>}
+          </section>
           {modulesOpen && (
             <Sheet title={`Los ${modules.length} módulos del programa`} onClose={() => setModulesOpen(false)}>
               <div className="l-sheet-title"><h2>Los {modules.length} módulos del programa</h2><button type="button" className="l-round light" aria-label="Cerrar módulos" onClick={() => setModulesOpen(false)}><Icon name="close" /></button></div>
@@ -164,8 +170,9 @@ function Offer() {
               <div className="l-list" style={{ margin: "0 -16px" }}>
                 {modules.map((item, idx) => (
                   <div key={item.id}>
-                    <span className="l-lesson-num">{idx + 1}</span>
-                    <span className="l-grow"><strong>{item.title}</strong><small>{item.lessons.length} lecciones · {item.description}</small></span>
+                    <span className="l-icon-box"><Icon name={(["account_balance", "receipt_long", "speed", "account_balance_wallet", "credit_card"] as const)[idx % 5]} size={20} /></span>
+                    <span className="l-grow"><strong>{item.title}</strong><small>{item.lessons.length} lecciones · {item.durationMin} min</small></span>
+                    <Icon name="chevron_right" />
                   </div>
                 ))}
               </div>

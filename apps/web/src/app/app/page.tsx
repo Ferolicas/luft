@@ -56,14 +56,20 @@ export default function HomePage() {
         <Card>
           <div className="l-credit-head">
             <span className="title"><Icon name="account_balance_wallet" />Tu crédito LUFT</span>
-            {credit?.loan && <Chip tone={overdue ? "red" : "green"} dot>{overdue ? "En mora" : next ? "Al día" : "Completado"}</Chip>}
+            {credit?.loan && <Chip tone={overdue ? "red" : "green"} dot={Boolean(overdue || next)}>{overdue ? "En mora" : next ? "Al día" : "Pagado"}</Chip>}
           </div>
           {next ? <>
             <div><span className="l-small">Próxima cuota</span><div className="l-big-number">{money(next.amountCOP)}</div><span className="l-small" style={{ fontWeight: 500 }}>Vence el {longDate(next.dueDate)} · {days > 0 ? `en ${days} día${days === 1 ? "" : "s"}` : days === 0 ? "hoy" : `hace ${-days} día${days === -1 ? "" : "s"}`}</span></div>
             <div className="l-row" style={{ gap: 10 }}><Button variant="secondary" href="/app/historial">Ver mi historial</Button><Button href="/app/pagar">Pagar cuota</Button></div>
           </> : credit?.loan ? <>
-            <div><div className="l-big-number text">¡Plan completado!</div><span className="l-muted">Pagaste todas tus cuotas. Tu historial lo refleja.</span></div>
-            <Button variant="secondary" href="/app/historial">Ver mi historial</Button>
+            <div style={{ position: "relative", height: 112, display: "grid", placeItems: "center" }}>
+              <Lufty mood="happy" tone="blue" width={92} motion="hop soft" />
+              <Spark size={16} style={{ position: "absolute", left: "26%", top: 14, color: "var(--l-amber-300)" }} />
+              <Spark size={12} style={{ position: "absolute", right: "24%", top: 22, color: "var(--l-amber-300)" }} />
+              <Spark size={10} style={{ position: "absolute", left: "34%", bottom: 14, color: "var(--l-amber-300)" }} />
+            </div>
+            <div><div className="l-big-number text">¡Pagaste todo tu crédito!</div><span className="l-muted">Tus {installmentsLabel(installments.length)}, todas a tiempo.</span></div>
+            <Button href="/app/recorrido" arrow>Ver tu recorrido</Button>
           </> : credit ? <>
             {/* El estado de la solicitud puede ser largo: va en su propia línea para no romper la cabecera. */}
             <div className="l-stack" style={{ gap: 10, justifyItems: "start" }}><Chip tone={credit.status === "REJECTED" ? "red" : "blue"} dot>{statusLabel(credit.status)}</Chip><div><div className="l-big-number">{money(credit.amountCOP)}</div><span className="l-muted">Solicitud en {installmentsLabel(credit.termMonths)}</span></div></div>
@@ -109,7 +115,7 @@ export default function HomePage() {
                   <Spark className="spark" size={14} style={{ left: "58%", top: 24 }} />
                   <Spark className="spark" size={10} style={{ right: 26, bottom: 44 }} />
                 </div>
-                <div className="copy"><span className="l-overline" style={{ color: tip.ink, letterSpacing: ".08em" }}>Tip {tip.number} de {TIPS.length}</span><h3>{tip.title}</h3><p className="l-muted">{tip.text}</p></div>
+                <div className="copy"><span className="l-overline" style={{ color: tip.ink, letterSpacing: ".08em" }}>TIP {tip.number} DE {TIPS.length}{index === 0 ? " · HOY" : ""}</span><h3>{tip.title}</h3><p className="l-muted">{tip.text}</p></div>
               </article>
             ))}
           </Carousel>

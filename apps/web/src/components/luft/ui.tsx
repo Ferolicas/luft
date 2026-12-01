@@ -115,21 +115,37 @@ export function Segments({ total, done }: { total: number; done: number }) {
   return <div className="l-segments" aria-hidden="true">{Array.from({ length: total }, (_, index) => <i key={index} className={index < done ? "on" : ""} />)}</div>;
 }
 
-export function Field({ label, hint, valid, trailing, children, className = "", optional = false, prefix }: {
-  label: React.ReactNode; hint?: React.ReactNode; valid?: boolean; trailing?: React.ReactNode; children: React.ReactNode; className?: string; optional?: boolean; prefix?: React.ReactNode;
+export function Field({ label, hint, valid, invalid = false, trailing, children, className = "", optional = false, prefix }: {
+  label: React.ReactNode; hint?: React.ReactNode; valid?: boolean; invalid?: boolean; trailing?: React.ReactNode; children: React.ReactNode; className?: string; optional?: boolean; prefix?: React.ReactNode;
 }) {
   const input = (
-    <span className={`l-input ${valid ? "valid" : ""} ${trailing ? "has-trailing" : ""} ${className}`}>
+    <span className={`l-input ${invalid ? "invalid" : valid ? "valid" : ""} ${trailing ? "has-trailing" : ""} ${className}`}>
       {children}
-      {valid ? <span className="trailing"><Icon name="check_circle_fill" size={24} /></span> : trailing ? <span className="trailing">{trailing}</span> : null}
+      {invalid ? <span className="trailing"><Icon name="warning" size={22} /></span> : valid ? <span className="trailing"><Icon name="check_circle_fill" size={24} /></span> : trailing ? <span className="trailing">{trailing}</span> : null}
     </span>
   );
   return (
     <label className="l-field">
       <span>{label}{optional && <em className="l-optional">Opcional</em>}</span>
       {prefix ? <span className="l-phone"><span className="l-prefix" aria-hidden="true">{prefix}</span>{input}</span> : input}
-      {hint && <span className="l-hint">{hint}</span>}
+      {hint && <span className={`l-hint ${invalid ? "error" : ""}`}>{hint}</span>}
     </label>
+  );
+}
+
+/** Toggle row (`Sí` / `No`) del sistema de diseño LUFT Jóvenes para gastos hormiga e ingresos recurrentes. */
+export function YesNoToggle({ title, helper, value, onChange }: { title: string; helper?: string; value: boolean; onChange: (value: boolean) => void }) {
+  return (
+    <div className="l-toggle-row">
+      <div className="l-grow">
+        <strong>{title}</strong>
+        {helper && <small>{helper}</small>}
+      </div>
+      <div className="l-yn" role="group" aria-label={title}>
+        <button type="button" aria-pressed={value} onClick={() => onChange(true)}>Sí</button>
+        <button type="button" aria-pressed={!value} onClick={() => onChange(false)}>No</button>
+      </div>
+    </div>
   );
 }
 

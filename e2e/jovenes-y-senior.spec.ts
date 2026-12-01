@@ -58,7 +58,7 @@ test("LUFT Jóvenes: inicio muestra resumen inicial y accesos rápidos", async (
 
   await page.goto("/app");
   await expect(page.getByText("Iniciemos tu primer resumen")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Armar mi resumen" })).toHaveAttribute("href", "/app/plata");
+  await expect(page.getByRole("link", { name: "Agregar mi plata del mes" })).toHaveAttribute("href", "/app/plata");
   await expect(page.getByRole("link", { name: "Ingresos" }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Gastos" }).first()).toBeVisible();
 });
@@ -67,7 +67,7 @@ test("LUFT Jóvenes: /app/plata arma el plan mensual y 3 gastos", async ({ page 
   await mockAuthAndDashboard(page);
   await page.route("**/api/luft/money/plan", (route) => route.fulfill(json({ ok: true })));
   await page.route("**/api/luft/money/entries", (route) =>
-    route.fulfill(json({ plan: { monthlyIncomeCOP: 900000, incomeCategory: "Mesada", cashOnHandCOP: 0, updatedAt: "2026-12-01T10:00:00.000Z" }, entries: [], summary: { month: "2026-12", incomeCOP: 900000, expenseCOP: 30000, todayExpenseCOP: 30000, todayCount: 3, byCategory: [] } }, 201)),
+    route.fulfill(json({ plan: { monthlyIncomeCOP: 900000, incomeCategory: "Mesada", cashOnHandCOP: 0, updatedAt: "2026-12-01T10:00:00.000Z" }, entries: [], summary: { month: "2026-12", incomeCOP: 900000, expenseCOP: 30000, todayExpenseCOP: 30000, todayCount: 3, byCategory: [{ category: "Comida", amountCOP: 30000 }] } }, 201)),
   );
 
   await page.goto("/app/plata");
@@ -75,14 +75,16 @@ test("LUFT Jóvenes: /app/plata arma el plan mensual y 3 gastos", async ({ page 
   await page.getByLabel("¿Cuánto te entra al mes?").fill("900000");
   await page.getByRole("button", { name: /Guardar y seguir/i }).click();
 
-  for (const label of ["Almuerzo", "Bus", "Café"]) {
+  for (const [idx, label] of ["Almuerzo", "Bus", "Café"].entries()) {
+    await expect(page.getByText(`Gasto ${idx + 1} de 3`)).toBeVisible();
     await expect(page.getByRole("heading", { name: "Nuevo gasto" })).toBeVisible();
     await page.getByLabel("¿Cuánto gastaste?").fill("10000");
-    await page.getByLabel("¿Qué fue?").fill(label);
-    await page.getByRole("button", { name: /Agregar gasto|Guardar y ver mi resumen/i }).click();
+    await page.getByLabel("¿En qué?").fill(label);
+    await page.getByRole("button", { name: idx < 2 ? /Guardar gasto y seguir/i : /^Guardar gasto$/i }).click();
   }
 
   await expect(page.getByText("Tu primer resumen está listo")).toBeVisible();
+  await expect(page.getByText("Así se reparte tu plata del mes")).toBeVisible();
   await expect(page.getByRole("heading", { name: /Te quedan/ })).toBeVisible();
 });
 
@@ -96,18 +98,59 @@ test("LUFT Jóvenes: /app/credito/recibir guarda preferencia sin simular giro", 
   await page.goto("/app/credito/recibir");
   await expect(page.getByRole("heading", { name: "Recibe tu dinero" })).toBeVisible();
   await page.getByLabel("Celular de la billetera").fill("3001234567");
-  await page.getByRole("button", { name: /Guardar y seguir/i }).click();
+  await page.getByRole("button", { name: /Recibir \$|Guardar preferencia/i }).click();
   await expect(page.getByText("Preferencia guardada")).toBeVisible();
 });
 
-test("LUFT Jóvenes: /app/recorrido navega las 6 láminas", async ({ page }) => {
+test("LUFT Jóvenes: /app/recorrido navega las 7 láminas", async ({ page }) => {
   await mockAuthAndDashboard(page);
   await page.goto("/app/recorrido");
-  await expect(page.getByRole("heading", { name: /Camila, esto es lo que llevas/ })).toBeVisible();
+  await expect(page.getByText("TU RECORRIDO LUFT")).toBeVisible();
+  await expect(page.getByText(/Camila, esto es lo que llevas/)).toBeVisible();
+  await page.getByRole("button", { name: "Toca para empezar" }).click();
   for (let i = 0; i < 5; i += 1) {
     await page.getByRole("button", { name: "Siguiente" }).click();
   }
+  await expect(page.getByText("TU MATCH BANCARIO")).toBeVisible();
   await expect(page.getByRole("link", { name: "Ver oportunidades" })).toHaveAttribute("href", "/app/oportunidades");
+});
+
+test("LUFT Jóvenes y Senior: notificaciones pill tabs, gastos de hoy y perfil accesos", async ({ page }) => {
+  const todayBogota = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const nowIso = new Date().toISOString();
+  await mockAuthAndDashboard(page);
+  await page.route("**/api/luft/money", (route) =>
+    route.fulfill(json({
+      plan: { monthlyIncomeCOP: 900000, incomeCategory: "Mesada", cashOnHandCOP: 0, updatedAt: nowIso },
+      entries: [
+        { id: "e1", direction: "EXPENSE", amountCOP: 14000, category: "Comida", label: "Almuerzo", ant: false, recurring: false, occurredOn: todayBogota, createdAt: nowIso },
+      ],
+      summary: { month: todayBogota.slice(0, 7), incomeCOP: 900000, expenseCOP: 14000, todayExpenseCOP: 14000, todayCount: 1, byCategory: [{ category: "Comida", amountCOP: 14000 }] },
+    })),
+  );
+  await page.route("**/api/luft/notifications", (route) =>
+    route.fulfill(json({
+      unread: 1,
+      items: [
+        { id: "n1", kind: "PAYMENT", title: "Cuota próxima", body: "Vence en 3 días", href: "/app/pagar", createdAt: nowIso, readAt: null },
+      ],
+    })),
+  );
+
+  await page.goto("/app");
+  await expect(page.getByText("Tus gastos de hoy")).toBeVisible();
+  await expect(page.getByText("Almuerzo")).toBeVisible();
+
+  await page.goto("/app/notificaciones");
+  await expect(page.getByRole("button", { name: "Todas" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pagos" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Marcar como leídas/i })).toBeVisible();
+
+  await page.goto("/app/perfil");
+  const quick = page.getByLabel("Accesos rápidos de perfil");
+  await expect(quick.getByRole("link", { name: "Mis finanzas" })).toHaveAttribute("href", "/app/finanzas");
+  await expect(quick.getByRole("link", { name: "Mis proyectos" })).toHaveAttribute("href", "/app/proyectos");
+  await expect(quick.getByRole("link", { name: "Mi crédito" })).toHaveAttribute("href", "/app/credito");
 });
 
 test("LUFT Senior: pantallas rediseñadas cargan sin errores con sesión", async ({ page }) => {

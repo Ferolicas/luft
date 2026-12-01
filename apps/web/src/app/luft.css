@@ -142,13 +142,16 @@
 .l-input input::placeholder, .l-input textarea::placeholder { color: var(--l-n-400); }
 .l-input input:focus, .l-input select:focus, .l-input textarea:focus { border-color: var(--l-blue-500); }
 .l-input.valid input, .l-input.valid select { border-color: var(--l-green-300); padding-right: 48px; }
+.l-input.invalid input, .l-input.invalid select { border-color: var(--l-red-400); padding-right: 48px; }
 .l-input.has-trailing input, .l-input.has-trailing select { padding-right: 48px; }
 .l-input .trailing { position: absolute; right: 14px; display: grid; place-items: center; color: var(--l-n-500); }
 .l-input .trailing button { width: 44px; height: 44px; margin-right: -12px; display: grid; place-items: center; border-radius: 999px; }
 .l-input.valid .trailing { color: var(--l-green-300); }
+.l-input.invalid .trailing { color: var(--l-red-400); }
 .l-input.money input { text-align: left; font-variant-numeric: tabular-nums; }
 .l-input.compact input { min-height: 44px; border-radius: 14px; text-align: right; font-size: 14px; padding: 0 12px; }
 .l-hint { font-size: 12px; font-weight: 400; color: var(--l-n-500); }
+.l-hint.error { color: var(--l-red-500); }
 .l-strength { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 6px; align-items: center; font-size: 12px; color: var(--l-n-500); }
 .l-strength i { height: 4px; border-radius: 999px; background: var(--l-n-200); }
 .l-strength i.on { background: var(--l-green-300); }
@@ -369,8 +372,9 @@
 /* Campos: "Opcional" junto a la etiqueta y prefijo fijo del celular. */
 .l-field > span:first-child { display: flex; align-items: baseline; gap: 6px; }
 .l-cat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.l-cat-grid button { min-height: 40px; padding: 8px 6px; border-radius: 14px; border: var(--l-stroke) solid var(--l-n-200); background: #fff; font-size: 12px; line-height: 15px; font-weight: 500; color: var(--l-n-700); text-align: center; overflow-wrap: anywhere; }
-.l-cat-grid button[aria-pressed="true"] { border-color: var(--l-blue-500); background: var(--l-blue-50); color: var(--l-blue-500); }
+.l-cat-grid button { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 66px; padding: 8px 4px; border-radius: 16px; border: 1.5px solid var(--l-n-100); background: #fff; font-size: 12px; line-height: 15px; font-weight: 400; color: var(--l-n-900); text-align: center; overflow-wrap: anywhere; transition: border-color .15s ease, background .15s ease; }
+.l-cat-grid button .l-cat-ico { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; }
+.l-cat-grid button[aria-pressed="true"] { border: 2px solid var(--l-blue-400); background: var(--l-blue-50); color: var(--l-blue-600); font-weight: 500; }
 @media (max-width: 359px) { .l-cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .l-optional { font-size: 12px; font-weight: 400; font-style: normal; color: var(--l-n-500); }
 .l-phone { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
@@ -564,3 +568,86 @@ a.l-card { color: inherit; transition: box-shadow .15s ease; }
 .l-doc-page i:first-child { width: 46%; height: 5px; margin-bottom: 4px; background: var(--l-blue-500); }
 .l-doc-page i:nth-child(4), .l-doc-page i:nth-child(7) { width: 70%; }
 .l-doc-actions > :disabled { background: var(--l-n-100); color: var(--l-n-400); cursor: not-allowed; }
+
+/* ───────── Componentes exactos de LUFT Jóvenes y Senior (.fig) ───────── */
+
+/* Selector desplegable con búsqueda (Sign Up / Studies) */
+.l-dropdown-menu { display: grid; gap: 2px; padding: 4px; border-radius: 16px; border: 1px solid var(--l-n-100); background: #fff; box-shadow: var(--l-shadow-raised); max-height: 258px; overflow-y: auto; }
+.l-dropdown-menu button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 12px; font-size: 13px; color: var(--l-n-900); text-align: left; }
+.l-dropdown-menu button[aria-selected="true"] { background: var(--l-blue-50); color: var(--l-blue-500); font-weight: 500; }
+
+/* Fila Toggle Sí / No (#e9eeff) y selector segmentado compacto */
+.l-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 16px; border-radius: 16px; background: var(--l-blue-50); }
+.l-toggle-row strong { display: block; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--l-n-900); }
+.l-toggle-row small { display: block; font-size: 12px; line-height: 16px; color: var(--l-n-600); }
+.l-yn { flex: none; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; min-width: 112px; padding: 3px; border-radius: 999px; background: var(--l-n-200); }
+.l-yn button { min-height: 34px; padding: 0 14px; border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--l-n-600); transition: background .15s ease, color .15s ease; }
+.l-yn button[aria-pressed="true"] { background: #202d43; color: #f8fafc; }
+
+/* Tarjeta monto grande en Nuevo gasto / Nuevo ingreso / Plata del mes */
+.l-money-pill-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--l-n-200); }
+.l-money-pill-tabs button { min-height: 34px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--l-n-600); }
+.l-money-pill-tabs button[aria-pressed="true"] { background: #fff; color: var(--l-n-900); box-shadow: var(--l-shadow-soft); }
+.l-money-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.l-money-hero .l-input.money input { min-height: 58px; font-size: 32px; line-height: 38px; font-weight: 700; }
+
+/* Barras apiladas multi-color y segmentos de cuotas */
+.l-stacked-bar { display: flex; gap: 2px; height: 12px; border-radius: 6px; overflow: hidden; background: var(--l-n-200); }
+.l-stacked-bar.sm { height: 8px; border-radius: 4px; }
+.l-stacked-bar > i { display: block; height: 100%; min-width: 4px; }
+.l-credit-segs { display: grid; gap: 3px; height: 12px; }
+.l-credit-segs > i { display: block; height: 100%; border-radius: 4px; background: var(--l-n-200); }
+.l-credit-segs > i.paid { background: var(--l-blue-500); }
+.l-credit-segs > i.now { background: var(--l-blue-300); }
+
+/* Carrusel de Inicio (2 tarjetas al mismo ancho que la columna) */
+.l-home-slide { width: min(343px, calc(100vw - 32px)); display: grid; gap: 14px; align-content: start; border-radius: 24px; padding: 20px; background: #fff; border: 1px solid var(--l-n-100); box-shadow: var(--l-shadow-card); }
+.l-legend-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; }
+.l-legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--l-n-900); min-width: 0; }
+.l-legend-item i { flex: none; width: 12px; height: 12px; border-radius: 999px; }
+.l-legend-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Filas de movimientos y notificaciones */
+.l-tx-list { display: grid; }
+.l-tx-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--l-n-200); text-align: left; }
+.l-tx-row:first-child { border-top: 0; padding-top: 0; }
+.l-tx-row:last-child { padding-bottom: 0; }
+.l-cat-badge { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; }
+.l-cat-badge.round { border-radius: 999px; }
+.l-tx-row strong { display: block; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--l-n-900); }
+.l-tx-row small { display: block; font-size: 12px; line-height: 16px; color: var(--l-n-500); }
+.l-breakdown-row { display: flex; align-items: center; gap: 12px; }
+.l-breakdown-row .l-icon-box { width: 32px; height: 32px; border-radius: 10px; }
+
+/* Botón flotante Agregar gasto / Agregar ingreso */
+.l-fab-wrap { position: sticky; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 25; display: flex; justify-content: flex-end; pointer-events: none; margin-top: 4px; }
+.l-fab { pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px 0 16px; border-radius: 999px; background: var(--l-blue-500); color: #fff; font-size: 14px; font-weight: 500; box-shadow: var(--l-shadow-brand); }
+
+/* Tu crédito + programa pilares lado a lado */
+.l-pillars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.l-pillar { display: grid; gap: 6px; padding: 12px; border-radius: 16px; background: var(--l-blue-50); text-align: left; }
+.l-pillar .head { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--l-n-900); }
+.l-pillar .head .ico { width: 28px; height: 28px; border-radius: 999px; background: #fff; color: var(--l-blue-500); display: grid; place-items: center; }
+.l-pillar small { font-size: 12px; line-height: 16px; color: var(--l-n-600); }
+
+/* Perfil: 3 accesos rápidos + Mi ruta destacada */
+.l-quick3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.l-quick3 a { display: grid; justify-items: center; align-content: center; gap: 10px; padding: 18px 8px; border-radius: 20px; background: #fff; border: 1px solid var(--l-n-100); box-shadow: var(--l-shadow-soft); font-size: 13px; line-height: 17px; font-weight: 500; color: var(--l-n-900); text-align: center; }
+.l-quick3 .ico { width: 48px; height: 48px; border-radius: 16px; background: var(--l-blue-50); color: var(--l-blue-500); display: grid; place-items: center; }
+
+/* Wrapped v3 (7 láminas sin amarillo) */
+.l-wrapped-screen { flex: 1; display: flex; flex-direction: column; padding: calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); position: relative; overflow: hidden; color: #fff; }
+.l-wrapped-screen.navy { background: #00124b; }
+.l-wrapped-screen.cobalt { background: #1342d3; }
+.l-wrapped-screen.violet { background: #7657f5; }
+.l-wrapped-screen::before { content: ""; position: absolute; right: -220px; top: 14%; width: 700px; height: 320px; background: url(/luft/logo-mark.svg) center / contain no-repeat; opacity: .08; pointer-events: none; }
+.l-wrapped-screen > * { position: relative; }
+.l-wrapped-num { font-size: 92px; line-height: .95; font-weight: 700; letter-spacing: -.03em; }
+.l-wrapped-unit { font-size: 44px; line-height: 1; font-weight: 700; color: var(--l-violet-100); }
+.l-wrapped-steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; align-items: end; height: 180px; margin-top: 12px; }
+.l-wrapped-step { display: grid; justify-items: center; align-content: space-between; padding: 10px 4px; border-radius: 14px 14px 4px 4px; font-size: 12px; font-weight: 500; }
+.l-wrapped-stickers { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.l-wrapped-sticker { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px 8px 10px; border-radius: 999px; font-size: 14px; font-weight: 700; }
+.l-wrapped-traits { display: grid; }
+.l-wrapped-traits > div { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-top: 1px solid rgba(255, 255, 255, .18); }
+.l-wrapped-traits strong { flex: none; font-size: 28px; font-weight: 700; color: var(--l-violet-100); }

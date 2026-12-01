@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useLuft } from "@/components/luft/shell";
-import { Alert, Bar, Button, Card, Chip, Field, Header, Icon, OptionCard, Screen, Sheet, Tip } from "@/components/luft/ui";
+import { Alert, Button, Card, Chip, Field, Header, Icon, OptionCard, Screen, Sheet, Tip } from "@/components/luft/ui";
 import { V2_LINKS } from "@/components/luft/v2";
 import { Empty, Fold, PageState, SectionTitle, SheetHead, StatusChip } from "@/components/luft/v2/kit";
 import { EXPERIENCE, GOALS } from "@/lib/classification";
@@ -45,12 +45,21 @@ const EVIDENCE_STATUS = { VERIFIED: ["green", "Verificada"], DECLARED: ["blue", 
 const STAGE_STATUS = { DONE: ["green", "Completada"], CURRENT: ["blue", "En curso"], PENDING: ["", "Pendiente"] } as const;
 const ORIGIN: Record<string, string> = { INITIAL: "Ruta inicial", LIFE_STAGE: "Nueva etapa de vida", PROJECT: "Ruta por proyecto" };
 
+const ROUTE_TOOLS: Array<{ href: string; icon: "account_balance" | "account_balance_wallet" | "group" | "bookmark" | "trending_up" | "verified_user"; label: string }> = [
+  { href: "/app/formalizacion", icon: "account_balance", label: "Formalización" },
+  { href: "/app/finanzas", icon: "account_balance_wallet", label: "Mis finanzas" },
+  { href: "/app/familia", icon: "group", label: "LUFT Familia" },
+  { href: "/app/proyectos", icon: "bookmark", label: "Mis proyectos" },
+  { href: "/app/oportunidades", icon: "trending_up", label: "Oportunidades" },
+  { href: "/app/perfil/privacidad", icon: "verified_user", label: "Privacidad" },
+];
+
 export default function RoutePage() {
   const { reload: reloadDashboard, notify } = useLuft();
   const route = useResource<RouteOverview>("/luft/route");
   const evidence = useResource<EvidenceList>("/luft/evidence");
   const archetypes = useResource<ArchetypeHistory>("/luft/route/archetypes");
-  const [sheet, setSheet] = useState<"" | "classify" | "category" | "new-route">("");
+  const [sheet, setSheet] = useState<"" | "classify" | "category" | "new-route" | "meaning">("");
   const data = route.data;
   if (!data) return <PageState title="Mi ruta" back="/app" failure={route.failure} onRetry={route.reload} label="Trazando tu ruta…" />;
 
@@ -59,50 +68,124 @@ export default function RoutePage() {
     void archetypes.reload(); void evidence.reload(); void reloadDashboard();
   };
   const { category, archetype, nextStep } = data;
-  const current = data.stages.find((stage) => stage.status === "CURRENT");
+  const currentIdx = Math.max(0, data.stages.findIndex((stage) => stage.status === "CURRENT"));
+  const current = data.stages[currentIdx] ?? data.stages[0];
+  const waitingItem = current?.items.find((item) => item.waiting);
   const pastArchetypes = (archetypes.data?.items ?? []).filter((item) => !item.current);
 
   return (
     <Screen className="v2-wide">
-      <Header back="/app" title="Mi ruta" subtitle={category.messages.nextStep}>
-        <div className="v2-header-chips" style={{ marginTop: 0, marginBottom: 14 }}><Chip>{ORIGIN[data.route.origin] ?? "Ruta"}{data.route.title ? ` · ${data.route.title}` : ""}</Chip></div>
+      <Header back="/app" title="Mi ruta" subtitle="Tu camino hacia tu primer crédito bancario.">
+        <div className="v2-header-chips" style={{ marginTop: 0, marginBottom: 14 }}>
+          <Chip>{ORIGIN[data.route.origin] ?? "Ruta"}{data.route.title ? ` · ${data.route.title}` : ""}</Chip>
+        </div>
       </Header>
       <div className="l-body">
         <div className="v2-cols">
-          <div className="v2-main">
+          <div className="v2-main" id="identidad">
             <Card>
-              <div className="v2-identity" id="identidad">
+              <div className="l-row between" style={{ alignItems: "flex-start" }}>
                 <div>
-                  <span className="l-overline"><Icon name="school" size={14} />Categoría</span>
-                  <strong>{category.brand}</strong>
-                  <small>{category.label} · {category.chosenByUser ? "elegida por ti" : "sugerida por tus respuestas"}</small>
+                  <span className="l-small">Estás en la etapa {currentIdx + 1} de {data.stages.length}</span>
+                  <h2 style={{ fontSize: 24, lineHeight: "30px", fontWeight: 700, marginTop: 2 }}>{current?.title ?? data.route.stageLabel}</h2>
                 </div>
-                <div className="archetype">
-                  <span className="l-overline"><Icon name="diamond_fill" size={14} />Arquetipo</span>
-                  <strong>{archetype?.name ?? "Por definir"}</strong>
-                  <small>{archetype ? `Versión ${archetype.version} · desde el ${fmtDate(archetype.assignedAt)}` : "Se asigna con tu clasificación"}</small>
+                <div style={{ textAlign: "right" }}>
+                  <strong style={{ display: "block", fontSize: 20, lineHeight: "24px", color: "var(--l-blue-500)" }}>{data.route.progressPercent}%</strong>
+                  <span className="l-small">de tu ruta</span>
                 </div>
               </div>
-              <div className="l-stack" style={{ gap: 6 }}>
-                <div className="l-row between"><span className="l-small" style={{ fontWeight: 500 }}>Etapa {current?.title ?? data.route.stageLabel}</span><strong style={{ fontSize: 14 }}>{data.route.progressPercent}%</strong></div>
-                <Bar value={data.route.progressPercent} label="Avance de tu ruta" />
+
+              <div style={{ display: "grid", gridTemplateColumns: `repeat(${data.stages.length}, minmax(0, 1fr))`, gap: 6 }}>
+                {data.stages.map((stage, idx) => {
+                  const fill = stage.status === "DONE" ? 100 : stage.status === "CURRENT" ? Math.max(12, Math.min(100, data.route.progressPercent)) : 0;
+                  return (
+                    <div key={stage.key} className="l-stack" style={{ gap: 8 }}>
+                      <div className={`seg ${stage.status === "CURRENT" ? "active" : ""}`} style={{ height: 8, borderRadius: 999, background: stage.status === "CURRENT" ? "var(--l-blue-100)" : "var(--l-n-200)", overflow: "hidden" }}>
+                        <i style={{ display: "block", height: "100%", width: `${fill}%`, borderRadius: 999, background: "var(--l-blue-500)" }} />
+                      </div>
+                      <span style={{ fontSize: 11, lineHeight: "14px", color: idx === currentIdx ? "var(--l-blue-500)" : "var(--l-n-600)", fontWeight: idx === currentIdx ? 600 : 400 }}>{stage.title}</span>
+                    </div>
+                  );
+                })}
               </div>
-              <p className="v2-lead">{category.description} La categoría define tu servicio; el arquetipo personaliza tu ruta y puede cambiar con nuevas evidencias.</p>
-              {data.route.categoryLocked
-                ? <span className="v2-private"><Icon name="lock" size={16} />Tu categoría quedó fija al iniciar tu primer crédito de esta ruta.</span>
-                : <div className="v2-actions"><button type="button" className="v2-mini" onClick={() => setSheet("category")}><Icon name="sync" size={16} />Cambiar categoría</button></div>}
+
+              {waitingItem && (
+                <>
+                  <div style={{ height: 1, background: "var(--l-n-100)" }} />
+                  <div className="l-row" style={{ gap: 12, alignItems: "flex-start" }}>
+                    <span className="l-icon-box amber" style={{ width: 32, height: 32, borderRadius: 999 }}><Icon name="schedule" size={16} /></span>
+                    <div className="l-grow">
+                      <strong style={{ display: "block", fontSize: 14 }}>{waitingItem.label}</strong>
+                      <small className="l-small">{waitingItem.detail || `Es parte de ${current.title}. Te avisamos cuando esté lista; no tienes que hacer nada.`}</small>
+                    </div>
+                  </div>
+                </>
+              )}
             </Card>
 
+            <SectionTitle>Herramientas de tu ruta</SectionTitle>
+            <nav className="v2-tools3" aria-label="Herramientas de tu ruta">
+              {ROUTE_TOOLS.map((tool) => (
+                <Link key={tool.href} href={tool.href}>
+                  <span className="ico"><Icon name={tool.icon} size={18} /></span>
+                  <span>{tool.label}</span>
+                </Link>
+              ))}
+            </nav>
+
+            <SectionTitle>Tu siguiente paso</SectionTitle>
             {nextStep ? (
-              <Card className="v2-next">
-                <span className="l-overline">Tu siguiente paso</span>
-                <h3>{nextStep.title}</h3>
-                <p>{nextStep.description}</p>
+              <Card>
+                <div className="l-row" style={{ gap: 12, alignItems: "flex-start" }}>
+                  <span className="l-icon-box" style={{ width: 44, height: 44, borderRadius: 12 }}><Icon name="work" size={22} /></span>
+                  <h3 style={{ fontSize: 18, lineHeight: "24px", fontWeight: 600 }}>{nextStep.title}</h3>
+                </div>
+                <p className="l-muted">{nextStep.description}</p>
                 {nextStep.key === "classification"
-                  ? <Button variant="white" arrow onClick={() => setSheet("classify")}>Responder dos preguntas</Button>
-                  : <Button variant="white" arrow href={nextStep.href}>Continuar</Button>}
+                  ? <Button arrow onClick={() => setSheet("classify")}>Responder dos preguntas</Button>
+                  : <Button arrow href={nextStep.href}>Empezar</Button>}
               </Card>
             ) : <Tip tone="green" icon="check_circle" title="Vas al día con tu ruta">No tienes pasos pendientes en este momento. Tu ruta sigue activa: cada proyecto abre un nuevo ciclo.</Tip>}
+
+            <div className="l-section-title">
+              <h2>Tu perfil en la ruta</h2>
+              <button type="button" className="l-link-button" onClick={() => setSheet("meaning")}>¿Qué significa?</button>
+            </div>
+            <div className="l-grid2">
+              <div className="l-card" style={{ padding: 16, gap: 12 }}>
+                <div className="l-row between">
+                  <span className="l-icon-box" style={{ width: 32, height: 32, borderRadius: 999 }}><Icon name="workspace_premium" size={16} /></span>
+                  <button type="button" className="l-link-button" aria-label="Ver detalle de tu categoría" onClick={() => setSheet(data.route.categoryLocked ? "meaning" : "category")} style={{ width: "auto", color: "var(--l-n-600)" }}>
+                    <Icon name="chevron_right" size={20} />
+                  </button>
+                </div>
+                <div>
+                  <span className="l-small">Categoría</span>
+                  <strong style={{ display: "block", fontSize: 14, fontWeight: 700, marginTop: 2 }}>{category.brand}</strong>
+                </div>
+                {data.route.categoryLocked ? (
+                  <Chip icon="lock">Fija</Chip>
+                ) : (
+                  <button type="button" className="v2-mini" onClick={() => setSheet("category")} style={{ justifySelf: "start" }}>
+                    <Icon name="sync" size={14} />Cambiar
+                  </button>
+                )}
+              </div>
+
+              <div className="l-card" style={{ padding: 16, gap: 12 }}>
+                <div className="l-row between">
+                  <span className="l-icon-box" style={{ width: 32, height: 32, borderRadius: 999 }}><Icon name="person" size={16} /></span>
+                  <button type="button" className="l-link-button" aria-label="Ver detalle de tu arquetipo" onClick={() => setSheet("meaning")} style={{ width: "auto", color: "var(--l-n-600)" }}>
+                    <Icon name="chevron_right" size={20} />
+                  </button>
+                </div>
+                <div>
+                  <span className="l-small">Arquetipo</span>
+                  <strong style={{ display: "block", fontSize: 14, fontWeight: 700, marginTop: 2 }}>{archetype?.name ?? "Por definir"}</strong>
+                </div>
+                <Chip tone="violet" icon="sync">Dinámico</Chip>
+              </div>
+            </div>
 
             <SectionTitle>Las 5 etapas</SectionTitle>
             {data.stages.map((stage, index) => <StageCard key={stage.key} stage={stage} index={index} onClassify={() => setSheet("classify")} />)}
@@ -157,6 +240,22 @@ export default function RoutePage() {
                 ? <Button variant="secondary" small icon="add" onClick={() => setSheet("new-route")}>Iniciar nueva ruta</Button>
                 : <span className="l-small">Podrás abrir una nueva ruta cuando esta llegue a tu perfil final.</span>}
             </Card>
+
+            <SectionTitle>Preguntas frecuentes</SectionTitle>
+            <Card className="flush v2-faq">
+              <details open>
+                <summary>¿En qué se diferencian categoría y arquetipo?<Icon name="keyboard_arrow_down" size={20} /></summary>
+                <p>La categoría es tu plan y no cambia en esta ruta. El arquetipo es cómo lo recorres y evoluciona con tus evidencias.</p>
+              </details>
+              <details>
+                <summary>¿Por qué tengo este arquetipo?<Icon name="keyboard_arrow_down" size={20} /></summary>
+                <p>{archetype ? `${archetype.summary} ${BASIS[archetype.basis]}` : "Se asigna automáticamente al completar tus dos preguntas de clasificación y se ajusta con nuevas evidencias."}</p>
+              </details>
+              <details>
+                <summary>¿Quién puede ver mis evidencias?<Icon name="keyboard_arrow_down" size={20} /></summary>
+                <p>Solo tú decides qué compartes y con qué entidad financiera en Privacidad. LUFT no entrega tus soportes sin autorización explícita.</p>
+              </details>
+            </Card>
           </aside>
         </div>
 
@@ -169,6 +268,37 @@ export default function RoutePage() {
       {sheet === "classify" && <ClassifySheet onClose={() => setSheet("")} onDone={async () => { const next = await route.reload(); if (next) applied(next, "Listo: ya tienes categoría y arquetipo."); else setSheet(""); }} />}
       {sheet === "category" && <CategorySheet mode="change" current={category.code} onClose={() => setSheet("")} onDone={(next) => applied(next, `Tu categoría ahora es ${next.category.brand}.`)} />}
       {sheet === "new-route" && <CategorySheet mode="new" current={category.code} onClose={() => setSheet("")} onDone={(next) => applied(next, "Abriste una nueva ruta.")} />}
+      {sheet === "meaning" && (
+        <Sheet title="Tu perfil en la ruta" onClose={() => setSheet("")}>
+          <SheetHead title="Quién eres hoy y qué lo puede cambiar">{category.description}</SheetHead>
+          <Card>
+            <div className="l-row" style={{ gap: 12 }}>
+              <span className="l-icon-box" style={{ width: 40, height: 40, borderRadius: 12 }}><Icon name="person" size={20} /></span>
+              <div>
+                <span className="l-small">Tu arquetipo</span>
+                <strong style={{ display: "block", fontSize: 18 }}>{archetype?.name ?? "Por definir"}</strong>
+              </div>
+            </div>
+            {archetype && <span className="l-small">Desde el {fmtDate(archetype.assignedAt)}</span>}
+            <p className="l-muted">{archetype?.description ?? "Responde las dos preguntas de clasificación para asignarte un arquetipo inicial."}</p>
+            <Tip icon="sync">Cambia conforme conozcamos más de ti</Tip>
+          </Card>
+          <Card>
+            <div className="l-row" style={{ gap: 12 }}>
+              <span className="l-icon-box" style={{ width: 40, height: 40, borderRadius: 12 }}><Icon name="workspace_premium" size={20} /></span>
+              <div>
+                <span className="l-small">Tu categoría</span>
+                <strong style={{ display: "block", fontSize: 18 }}>{category.brand}</strong>
+              </div>
+            </div>
+            <p className="l-muted">Define el servicio que recibes. Te la sugerimos según tus respuestas: {category.label.toLowerCase()}.</p>
+            <Tip icon={data.route.categoryLocked ? "lock" : "sync"}>
+              {data.route.categoryLocked ? "Quedó fija al iniciar tu primer crédito" : "Puedes cambiar tu categoría antes de tomar un crédito"}
+            </Tip>
+          </Card>
+          <Button href="/app/perfil/financiero" arrow onClick={() => setSheet("")}>Sumar evidencias a mi perfil</Button>
+        </Sheet>
+      )}
     </Screen>
   );
 }
