@@ -5,8 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { pendingInvitation } from "@/lib/v2/api";
 import type { DashboardRoute, StageKey } from "@/lib/v2/types";
-import { Card, Icon, Tip, type IconName } from "../ui";
-import { Ring, Steps } from "./kit";
+import { Button, Card, Icon, Tip, type IconName } from "../ui";
 
 /**
  * Accesos a las secciones V2. Sirven para el hub de Perfil, la barra lateral de
@@ -31,13 +30,13 @@ export const STAGE_ORDER: Array<{ key: StageKey; label: string }> = [
 ];
 
 /**
- * Resumen de la ruta para el inicio: categoría y arquetipo por separado, etapa, avance y
- * siguiente paso. Recibe `dashboard.route` tal cual lo entrega `GET /luft/dashboard`.
+ * Resumen de la ruta para el inicio (Home · Mi ruta · Variante B): etapa actual N de 5,
+ * barra segmentada de 5 etapas, siguiente etapa y siguiente paso accionable.
  */
 export function RouteSummaryCard({ route }: { route: DashboardRoute | null | undefined }) {
   if (!route) return null;
-  const position = STAGE_ORDER.findIndex((stage) => stage.key === route.visibleStage.key);
-  const steps = STAGE_ORDER.map((stage, index) => ({ ...stage, status: index < position ? ("DONE" as const) : index === position ? ("CURRENT" as const) : ("PENDING" as const) }));
+  const pos = Math.max(0, STAGE_ORDER.findIndex((stage) => stage.key === route.visibleStage.key));
+  const nextStage = STAGE_ORDER[pos + 1];
   const next = route.nextStep;
   return (
     <Card className="v2-route-card">
@@ -45,20 +44,32 @@ export function RouteSummaryCard({ route }: { route: DashboardRoute | null | und
         <span className="l-row" style={{ gap: 8, fontSize: 14, fontWeight: 500, color: "var(--l-n-600)" }}><span className="l-icon-box sm"><Icon name="flag" size={16} /></span>Mi ruta</span>
         <Link href="/app/ruta" className="l-link" style={{ fontSize: 14 }}>Ver ruta</Link>
       </div>
-      <div className="top">
-        <Ring value={route.progressPercent} label="Avance de tu ruta" />
-        <div className="who">
-          <div><span className="l-overline">Categoría</span><strong>{route.categoryBrand}</strong></div>
-          <div><span className="l-overline" style={{ color: "var(--l-violet-600)" }}>Arquetipo</span><strong>{route.archetype?.name ?? "Por definir"}</strong></div>
+      <div className="stage-head">
+        <div>
+          <span className="l-small">Etapa {pos + 1} de {STAGE_ORDER.length}</span>
+          <strong>{route.visibleStage.title}</strong>
         </div>
+        <span className="pct">{route.progressPercent}%</span>
       </div>
-      <span className="l-small" style={{ fontWeight: 500 }}>Etapa {route.visibleStage.title} · {route.progressPercent}% de tu ruta{route.archetype ? "" : " · responde dos preguntas para conocer tu arquetipo"}</span>
-      <Steps items={steps} label="Etapas de tu ruta" />
+      <div className="v2-route-segs" role="progressbar" aria-label={`Etapa ${pos + 1} de ${STAGE_ORDER.length}: ${route.visibleStage.title}`} aria-valuenow={route.progressPercent} aria-valuemin={0} aria-valuemax={100}>
+        {STAGE_ORDER.map((stage, index) => {
+          const fill = index < pos ? 100 : index === pos ? Math.max(8, Math.min(100, route.progressPercent)) : 0;
+          return <span key={stage.key} className={index <= pos ? "seg active" : "seg"}><i style={{ width: `${fill}%` }} /></span>;
+        })}
+      </div>
+      <span className="l-small">
+        {nextStage ? `Siguiente etapa: ${nextStage.label}` : "Última etapa de tu ruta"}
+        {route.categoryBrand ? ` · ${route.categoryBrand}` : ""}
+        {route.archetype?.name ? ` · ${route.archetype.name}` : ""}
+      </span>
       {next && (
-        <Link href={next.href} className="next">
-          <span className="l-grow"><small>Tu siguiente paso</small><strong>{next.title}</strong></span>
-          <Icon name="arrow_forward" />
-        </Link>
+        <div className="next-box">
+          <div className="l-row" style={{ gap: 10 }}>
+            <span className="l-icon-box sm"><Icon name="flag" size={16} /></span>
+            <span className="l-grow"><small>Tu siguiente paso</small><strong>{next.title}</strong></span>
+          </div>
+          <Button href={next.href} arrow>Continuar</Button>
+        </div>
       )}
     </Card>
   );

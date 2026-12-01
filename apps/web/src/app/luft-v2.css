@@ -170,14 +170,16 @@
 
 /* Tarjeta resumen de la ruta para el inicio */
 .v2-route-card { gap: 14px; }
-.v2-route-card .top { display: flex; align-items: center; gap: 14px; }
-.v2-route-card .who { flex: 1; min-width: 0; display: grid; gap: 8px; }
-.v2-route-card .who > div { display: grid; gap: 1px; }
-.v2-route-card .who strong { font-size: 17px; line-height: 22px; font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
-.v2-route-card .next { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: var(--l-blue-50); }
-.v2-route-card .next strong { display: block; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--l-n-900); }
-.v2-route-card .next small { display: block; font-size: 12px; line-height: 16px; color: var(--l-blue-500); font-weight: 500; }
-.v2-route-card .next > .l-icon { flex: none; color: var(--l-blue-500); }
+.v2-route-card .stage-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.v2-route-card .stage-head strong { display: block; font-size: 20px; line-height: 25px; font-weight: 700; letter-spacing: -.015em; color: var(--l-n-900); }
+.v2-route-card .stage-head .pct { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--l-blue-500); }
+.v2-route-segs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.v2-route-segs .seg { height: 8px; border-radius: 999px; background: var(--l-n-200); overflow: hidden; }
+.v2-route-segs .seg.active { background: var(--l-blue-100); }
+.v2-route-segs .seg > i { display: block; height: 100%; border-radius: 999px; background: var(--l-blue-500); transition: width .25s ease; }
+.v2-route-card .next-box { display: grid; gap: 12px; padding: 14px; border-radius: 16px; background: var(--l-blue-50); }
+.v2-route-card .next-box strong { display: block; font-size: 14px; line-height: 18px; font-weight: 600; color: var(--l-n-900); }
+.v2-route-card .next-box small { display: block; font-size: 12px; line-height: 16px; color: var(--l-blue-500); font-weight: 500; }
 
 /* ───────── Formalización ───────── */
 .v2-criteria { display: grid; gap: 14px; }
