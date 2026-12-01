@@ -132,3 +132,25 @@ test("LUFT Senior: pantallas rediseñadas cargan sin errores con sesión", async
     await expect(page).toHaveURL(new RegExp(`${path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`));
   }
 });
+
+test("LUFT Senior: inicio muestra tarjeta Mi ruta rediseñada (5 segmentos)", async ({ page }) => {
+  const seniorDashboard = {
+    ...youthDashboard,
+    profile: { ...youthDashboard.profile, classificationGoal: "IMPROVE_SCORE", lifeMoment: null },
+    journey: { ...youthDashboard.journey, classification: { goal: "IMPROVE_SCORE", experience: "NONE", lifeMoment: null } },
+    route: {
+      categoryCode: "AVANZA",
+      categoryBrand: "LUFT Avanza",
+      archetype: { name: "Reinicio financiero" },
+      visibleStage: { key: "CONOCETE", title: "Conócete" },
+      progressPercent: 60,
+      nextStep: { title: "Carga los soportes de tu categoría", href: "/app/perfil/financiero/documentos" },
+    },
+  };
+  await mockAuthAndDashboard(page, seniorDashboard);
+  await page.goto("/app");
+  await expect(page.getByText("Etapa 1 de 5")).toBeVisible();
+  await expect(page.getByText("Siguiente etapa: Formalízate · LUFT Avanza · Reinicio financiero")).toBeVisible();
+  await expect(page.locator(".v2-route-segs .seg")).toHaveCount(5);
+  await expect(page.getByText("Carga los soportes de tu categoría")).toBeVisible();
+});
