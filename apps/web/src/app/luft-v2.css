@@ -366,3 +366,47 @@
 .v2-faq summary::-webkit-details-marker { display: none; }
 .v2-faq details[open] summary .l-icon { transform: rotate(180deg); }
 .v2-faq p { margin-top: 8px; font-size: 12px; line-height: 17px; color: var(--l-n-600); }
+
+
+/* ───────── Correcciones Senior Entrega 2 (Figma) ───────── */
+.v2-pill-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-top: 16px; border-radius: 999px; background: #fff; box-shadow: var(--l-shadow-soft); }
+.v2-pill-tabs button { min-height: 40px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--l-n-600); transition: background .15s ease, color .15s ease; }
+.v2-pill-tabs button[aria-selected="true"] { background: var(--l-blue-500); color: #fff; }
+
+.v2-cc-visual { border-radius: 20px; padding: 20px; background: linear-gradient(135deg, #1b2434 0%, #0d1424 100%); color: #fff; display: grid; gap: 14px; box-shadow: var(--l-shadow-raised); }
+.v2-cc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+.v2-cc-top strong { font-weight: 700; }
+.v2-cc-top span { font-size: 11px; color: rgba(255, 255, 255, .72); }
+.v2-cc-chip { width: 34px; height: 24px; border-radius: 6px; background: linear-gradient(135deg, #f7d154, #d99b1e); }
+.v2-cc-num { font-size: 14px; letter-spacing: .12em; color: rgba(255, 255, 255, .86); }
+.v2-cc-alias { font-size: 18px; font-weight: 700; margin-top: -6px; }
+.v2-cc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; letter-spacing: .04em; color: rgba(255, 255, 255, .75); }
+
+.v2-of-tiles3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.v2-of-tiles3 > div { display: grid; justify-items: center; gap: 8px; padding: 14px 8px; border-radius: 16px; background: var(--l-n-50); text-align: center; }
+.v2-of-tiles3 strong { font-size: 12px; line-height: 15px; font-weight: 600; color: var(--l-n-900); }
+
+.v2-step-list { display: grid; gap: 16px; }
+.v2-step-list > div { display: flex; align-items: flex-start; gap: 12px; }
+.v2-step-list .num { flex: none; width: 28px; height: 28px; border-radius: 999px; background: var(--l-blue-50); color: var(--l-blue-500); font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+.v2-step-list strong { display: block; font-size: 14px; line-height: 19px; font-weight: 600; color: var(--l-n-900); }
+
+.v2-of-banks { display: grid; gap: 8px; }
+.v2-of-bank { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--l-n-200); background: #fff; font-size: 14px; font-weight: 500; color: var(--l-n-900); text-align: left; }
+.v2-of-bank .radio { width: 18px; height: 18px; border-radius: 999px; border: 2px solid var(--l-n-300); flex: none; position: relative; }
+.v2-of-bank.on { border-color: var(--l-blue-500); background: var(--l-blue-50); }
+.v2-of-bank.on .radio { border-color: var(--l-blue-500); }
+.v2-of-bank.on .radio::after { content: ""; position: absolute; inset: 3px; border-radius: 999px; background: var(--l-blue-500); }
+
+.v2-of-scope { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; border: 1.5px solid var(--l-n-200); background: var(--l-n-50); font-size: 12px; line-height: 16px; font-weight: 500; color: var(--l-n-900); text-align: left; }
+.v2-of-scope.on { border-color: var(--l-blue-500); background: var(--l-blue-50); color: var(--l-blue-600); }
+
+.v2-of-done { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 20px; padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); color: #fff; }
+.v2-of-glass { width: 100%; border-radius: 22px; padding: 20px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .2); display: grid; gap: 16px; }
+.v2-of-tl { display: grid; gap: 16px; }
+.v2-of-tl > div { display: flex; align-items: flex-start; gap: 12px; }
+.v2-of-tl .dot { flex: none; width: 26px; height: 26px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, .4); display: grid; place-items: center; color: #fff; }
+.v2-of-tl .dot.done { background: rgba(255, 255, 255, .24); border-color: transparent; }
+.v2-of-tl .dot.wait { border-color: #fff; }
+.v2-of-tl strong { display: block; font-size: 14px; font-weight: 600; color: #fff; }
+.v2-of-tl small { display: block; font-size: 12px; color: var(--l-blue-100); margin-top: 2px; }

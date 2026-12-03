@@ -43,13 +43,13 @@
 .l-screen.blue .l-sheet .l-link-button { color: var(--l-blue-500); }
 
 /* Encabezado azul */
-.l-header { position: relative; padding: calc(20px + env(safe-area-inset-top)) 16px 76px; margin-bottom: -56px; background: var(--l-gradient); border-radius: 0 0 24px 24px; color: #fff; text-align: center; overflow: hidden; }
+.l-header { position: relative; padding: calc(20px + env(safe-area-inset-top)) 16px 96px; margin-bottom: -76px; background: var(--l-gradient); border-radius: 0 0 28px 28px; color: #fff; text-align: center; overflow: hidden; }
 .l-header.flat { margin-bottom: 0; padding-bottom: 28px; }
 .l-header::before { content: ""; position: absolute; right: -150px; top: 30px; width: 373px; height: 168px; background: url(/luft/logo-mark.svg) center / contain no-repeat; opacity: .14; transform: rotate(-56deg); pointer-events: none; }
 .l-header > * { position: relative; }
 .l-header-top { display: flex; align-items: center; gap: 16px; min-height: 40px; margin-bottom: 22px; }
 .l-header-top .l-step { margin-left: auto; font-size: 12px; font-weight: 500; white-space: nowrap; }
-.l-header-top .l-top-title { flex: 1; font-size: 14px; font-weight: 500; text-align: center; }
+.l-header-top .l-top-title { flex: 1; font-size: 18px; line-height: 24px; font-weight: 600; text-align: center; }
 .l-round { position: relative; flex: none; width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; background: rgba(255, 255, 255, .16); color: #fff; }
 .l-round::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; }
 .l-round.light { background: var(--l-blue-50); color: var(--l-blue-500); }
@@ -269,10 +269,19 @@
 .l-poscard .art img { height: 120px; width: auto; }
 .l-poscard .copy { padding: 14px 18px 18px; display: grid; gap: 4px; }
 .l-poscard h3 { font-size: 18px; font-weight: 500; }
-.l-stats { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
-.l-stats > div { display: grid; justify-items: center; gap: 4px; padding: 4px; border-left: 1px solid var(--l-n-200); }
+.l-stats { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; padding: 4px 0; }
+.l-stats > div { display: grid; justify-items: center; gap: 6px; padding: 6px 4px; border-left: 1px solid var(--l-n-200); }
 .l-stats > div:first-child { border-left: 0; }
-.l-stats strong { font-size: 20px; font-weight: 500; } .l-stats small { font-size: 12px; color: var(--l-n-600); }
+.l-stats strong { font-size: 24px; line-height: 28px; font-weight: 700; color: var(--l-n-900); }
+.l-stats small { font-size: 13px; color: var(--l-n-600); }
+.l-icon-box.round { width: 42px; height: 42px; border-radius: 999px; }
+.l-mission-row { align-items: center !important; padding: 14px 16px !important; }
+.l-card-list { display: grid; gap: 10px; }
+.l-card-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; background: #fff; box-shadow: var(--l-shadow-soft); border: 1px solid var(--l-n-100); color: inherit; text-decoration: none; transition: box-shadow .15s ease; }
+.l-card-row:hover { box-shadow: var(--l-shadow-card); }
+.l-card-row strong { display: block; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--l-n-900); }
+.l-card-row small { display: block; font-size: 12px; line-height: 16px; color: var(--l-n-600); margin-top: 2px; }
+.l-card-row > .l-icon { color: var(--l-n-500); flex: none; }
 .l-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .l-tiles > * { background: #fff; border-radius: 20px; padding: 16px; box-shadow: var(--l-shadow-card); display: grid; gap: 8px; font-size: 12px; color: var(--l-n-600); text-align: left; }
 .l-tiles strong { font-size: 20px; font-weight: 500; color: var(--l-n-900); }
@@ -371,10 +380,10 @@
 
 /* Campos: "Opcional" junto a la etiqueta y prefijo fijo del celular. */
 .l-field > span:first-child { display: flex; align-items: baseline; gap: 6px; }
-.l-cat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.l-cat-grid button { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 66px; padding: 8px 4px; border-radius: 16px; border: 1.5px solid var(--l-n-100); background: #fff; font-size: 12px; line-height: 15px; font-weight: 400; color: var(--l-n-900); text-align: center; overflow-wrap: anywhere; transition: border-color .15s ease, background .15s ease; }
-.l-cat-grid button .l-cat-ico { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; }
-.l-cat-grid button[aria-pressed="true"] { border: 2px solid var(--l-blue-400); background: var(--l-blue-50); color: var(--l-blue-600); font-weight: 500; }
+.l-cat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.l-cat-grid button { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 78px; padding: 10px 4px; border-radius: 16px; border: 1.5px solid var(--l-n-100); background: #fff; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--l-n-900); text-align: center; overflow-wrap: anywhere; transition: border-color .15s ease, background .15s ease; }
+.l-cat-grid button .l-cat-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; }
+.l-cat-grid button[aria-pressed="true"] { border: 2px solid var(--l-blue-400); background: var(--l-blue-50); color: var(--l-blue-600); font-weight: 600; }
 @media (max-width: 359px) { .l-cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .l-optional { font-size: 12px; font-weight: 400; font-style: normal; color: var(--l-n-500); }
 .l-phone { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
@@ -577,19 +586,20 @@ a.l-card { color: inherit; transition: box-shadow .15s ease; }
 .l-dropdown-menu button[aria-selected="true"] { background: var(--l-blue-50); color: var(--l-blue-500); font-weight: 500; }
 
 /* Fila Toggle Sí / No (#e9eeff) y selector segmentado compacto */
-.l-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 16px; border-radius: 16px; background: var(--l-blue-50); }
-.l-toggle-row strong { display: block; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--l-n-900); }
-.l-toggle-row small { display: block; font-size: 12px; line-height: 16px; color: var(--l-n-600); }
-.l-yn { flex: none; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; min-width: 112px; padding: 3px; border-radius: 999px; background: var(--l-n-200); }
-.l-yn button { min-height: 34px; padding: 0 14px; border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--l-n-600); transition: background .15s ease, color .15s ease; }
+.l-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 14px 14px 18px; border-radius: 18px; background: var(--l-blue-50); }
+.l-toggle-row strong { display: block; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--l-n-900); }
+.l-toggle-row small { display: block; font-size: 13px; line-height: 17px; color: var(--l-n-600); }
+.l-yn { flex: none; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; min-width: 118px; padding: 3px; border-radius: 999px; background: var(--l-n-200); }
+.l-yn button { min-height: 36px; padding: 0 16px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--l-n-600); transition: background .15s ease, color .15s ease; }
 .l-yn button[aria-pressed="true"] { background: #202d43; color: #f8fafc; }
 
 /* Tarjeta monto grande en Nuevo gasto / Nuevo ingreso / Plata del mes */
 .l-money-pill-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--l-n-200); }
-.l-money-pill-tabs button { min-height: 34px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--l-n-600); }
+.l-money-pill-tabs button { min-height: 36px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--l-n-600); }
 .l-money-pill-tabs button[aria-pressed="true"] { background: #fff; color: var(--l-n-900); box-shadow: var(--l-shadow-soft); }
 .l-money-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.l-money-hero .l-input.money input { min-height: 58px; font-size: 32px; line-height: 38px; font-weight: 700; }
+.l-money-hero .l-input.money input { min-height: 64px; font-size: 36px; line-height: 42px; font-weight: 700; }
+.l-input.money.centered input { text-align: center; padding-left: 16px; padding-right: 16px; }
 
 /* Barras apiladas multi-color y segmentos de cuotas */
 .l-stacked-bar { display: flex; gap: 2px; height: 12px; border-radius: 6px; overflow: hidden; background: var(--l-n-200); }

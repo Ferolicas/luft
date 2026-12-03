@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { io, type Socket } from "socket.io-client";
 import { homeFor } from "@/lib/admin/nav";
 import { api, ApiError, errorMessage } from "@/lib/api";
+import { isYouthGoal } from "@/lib/experience";
 import type { DashboardData } from "@/lib/types";
 import type { SessionUser } from "../app-shell";
 import { DesktopNav } from "./desktop";
@@ -82,10 +83,11 @@ export function LuftShell({ children }: { children: React.ReactNode }) {
   }, [user, reload, notify]);
   const logout = async () => { await api("/auth/logout", { method: "POST" }).catch(() => undefined); router.push("/login"); };
   if (!user || !data) return <div className="l-shell l-shell-loading"><Screen>{failure ? <div className="l-body" style={{ paddingTop: 48 }}><Alert>{failure}</Alert><button className="l-link-button" onClick={() => window.location.reload()}>Reintentar</button></div> : <Loading label="Abriendo tu camino…" />}</Screen></div>;
+  const isYouth = isYouthGoal(data.journey.classification?.goal) || data.route?.categoryCode === "JOVEN";
   return (
     <Context.Provider value={{ user, data, reload, notify, notificationTick }}>
       <div className="l-shell">
-        <DesktopNav name={user.fullName} initials={initials(user.fullName)} username={user.username} openPqr={data.openPqr} onLogout={logout} />
+        <DesktopNav name={user.fullName} initials={initials(user.fullName)} username={user.username} openPqr={data.openPqr} isYouth={isYouth} onLogout={logout} />
         {toast && <div className="l-toast" role="status">{toast}</div>}
         {children}
         {TABS.some((tab) => tab.href === pathname) && <div className="l-app" style={{ minHeight: 0 }}><TabBar /></div>}

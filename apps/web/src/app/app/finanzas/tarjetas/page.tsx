@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { useLuft } from "@/components/luft/shell";
 import { Alert, Button, Card, Checkbox, Chip, Header, Icon, MoneyInput, Screen, Sheet, Tip } from "@/components/luft/ui";
-import { CardSheet, GuidanceCard, GuidanceHistoryRow, PurchaseSheet, cardName } from "@/components/luft/v2/cards";
+import { CardSheet, GuidanceCard, GuidanceHistoryRow, PurchaseSheet, VisualCreditCard, cardName } from "@/components/luft/v2/cards";
 import { BAND_LABEL, bandTone, ConfirmSheet, Empty, Facts, Fold, Meter, PageState, SectionTitle } from "@/components/luft/v2/kit";
 import { cop, fmtDate, fmtShort, inDays, plural, send, useAction, useResource } from "@/lib/v2/api";
 import type { CardSimulation, CardsOverview, CardView, Guidance } from "@/lib/v2/types";
@@ -24,13 +25,24 @@ const SEVERITY_ORDER: Record<Guidance["severity"], number> = { ALERT: 0, WARNING
 const SIM_TERMS = [1, 3, 6, 12, 18, 24];
 const COMPARE_TERMS = [3, 6, 12];
 
-export default function CardsPage() {
-  const { notify } = useLuft();
+function CardsPageInner() {
+  const router = useRouter();
+  const search = useSearchParams();
+  const requestedCardId = search.get("card");
+  const { user, notify } = useLuft();
   const overview = useResource<CardsOverview>("/luft/cards/overview");
-  const [view, setView] = useState<View>({ kind: "overview" });
+  const [view, setView] = useState<View>(() => (requestedCardId ? { kind: "detail", cardId: requestedCardId } : { kind: "overview" }));
   const [modal, setModal] = useState<SheetModal>(null);
   const action = useAction();
   const data = overview.data;
+
+  useEffect(() => {
+    if (!data || data.cards.length === 0) return;
+    if (view.kind === "overview") {
+      const target = requestedCardId && data.cards.some((c) => c.id === requestedCardId) ? requestedCardId : data.cards[0].id;
+      setView({ kind: "detail", cardId: target });
+    }
+  }, [data, requestedCardId, view.kind]);
 
   if (!data) {
     return <PageState title="Orientador de tarjetas" back="/app/finanzas" failure={overview.failure} onRetry={overview.reload} label="Revisando tus tarjetas…" />;
@@ -189,17 +201,18 @@ export default function CardsPage() {
       <Screen className="v2-wide">
         <Header
           back
-          onBack={() => setView({ kind: "overview" })}
-          title={cardName(activeCard)}
+          onBack={() => router.push("/app/finanzas")}
+          title={activeCard.alias || activeCard.issuer}
           subtitle={`${activeCard.issuer}${activeCard.last4 ? ` · •••• ${activeCard.last4}` : ""}`}
         />
         <div className="l-body">
           <div className="v2-cols">
             <div className="v2-main">
+              <VisualCreditCard card={activeCard} holder={user.fullName} />
               <Card>
                 <div className="v2-card-head">
                   <div>
-                    <span className="l-overline">Disponible para usar</span>
+                    <span className="l-small">Disponible para usar</span>
                     <div className="v2-big">
                       <strong>{cop(activeCard.summary.availableCOP)}</strong>
                     </div>
@@ -213,11 +226,15 @@ export default function CardsPage() {
                 />
                 <div className="l-row between">
                   <span className="l-small">
-                    Usado {cop(activeCard.usedBalanceCOP)} · {activeCard.summary.utilizationPercent}%
+                    Usado {cop(activeCard.usedBalanceCOP)}
                   </span>
                   <span className="l-small">Cupo {cop(activeCard.creditLimitCOP)}</span>
                 </div>
-                <p className="l-small">La línea marca el 30 %: un uso moderado.</p>
+                {activeCard.summary.utilizationPercent > 30 && (
+                  <div style={{ padding: "10px 14px", borderRadius: 12, background: "var(--l-amber-50)", color: "var(--l-amber-500)", fontSize: 13, fontWeight: 500 }}>
+                    Has usado más del {activeCard.summary.utilizationPercent >= 60 ? "60%" : "30%"} de tu cupo máximo
+                  </div>
+                )}
                 <div className="v2-dates">
                   <div>
                     <Icon name="calendar_today" />
@@ -234,11 +251,11 @@ export default function CardsPage() {
                     </span>
                   </div>
                 </div>
-                <Button icon="calculate" onClick={() => setView({ kind: "simulate", cardId: activeCard.id, from: "detail" })}>
-                  Simular una compra
-                </Button>
-                <Button variant="secondary" icon="add" onClick={() => setModal({ kind: "purchase", card: activeCard })}>
+                <Button icon="receipt_long" onClick={() => setModal({ kind: "purchase", card: activeCard })}>
                   Registrar compra
+                </Button>
+                <Button variant="secondary" icon="calculate" onClick={() => setView({ kind: "simulate", cardId: activeCard.id, from: "detail" })}>
+                  Simular una compra
                 </Button>
               </Card>
 
@@ -748,5 +765,13 @@ function SimulatorView({
         </Sheet>
       )}
     </Screen>
+  );
+}
+
+export default function CardsPage() {
+  return (
+    <Suspense fallback={<PageState title="Orientador de tarjetas" back="/app/finanzas" failure="" onRetry={() => undefined} label="Revisando tus tarjetas…" />}>
+      <CardsPageInner />
+    </Suspense>
   );
 }

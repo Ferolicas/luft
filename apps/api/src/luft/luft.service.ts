@@ -158,12 +158,22 @@ export class LuftService {
         ...goal,
         targetCOP: goal.targetCOP?.toString(),
       })),
-      learning: modules.map((module) => ({
-        ...module,
-        completedLessons: [...completedLessons].filter((key) =>
-          key.startsWith(module.id),
-        ).length,
-      })),
+      learning: modules.map((module) => {
+        const modProgress = progress.filter(
+          (item) => item.moduleId === module.id && item.completedAt,
+        );
+        const lessonKeys = modProgress
+          .filter((item) => item.lessonKey !== 'quiz')
+          .map((item) => item.lessonKey);
+        const quizEntry = modProgress.find((item) => item.lessonKey === 'quiz');
+        return {
+          ...module,
+          completedLessons: lessonKeys.length,
+          completedKeys: lessonKeys,
+          quizPassed: Boolean(quizEntry && (quizEntry.score ?? 0) >= 80),
+          quizScore: quizEntry?.score ?? null,
+        };
+      }),
       scoreHistory: scoreInquiries,
       credit: application ? this.serializeCredit(application) : null,
       route,
@@ -394,20 +404,39 @@ export class LuftService {
   async completeLesson(user: AuthenticatedUser, body: unknown) {
     const input = z
       .object({
-        moduleId: z.string().uuid(),
+        moduleId: z.string().uuid().optional(),
+        moduleSlug: z.string().trim().min(1).max(80).optional(),
         lessonKey: z.string().trim().min(1).max(80),
         score: z.coerce.number().int().min(0).max(100).optional(),
       })
+      .refine((v) => Boolean(v.moduleId || v.moduleSlug), {
+        message: 'moduleId o moduleSlug es requerido.',
+      })
       .parse(body);
+    let resolvedModuleId = input.moduleId;
+    if (!resolvedModuleId && input.moduleSlug) {
+      const mod = await this.db.luft.educationModule.findUnique({
+        where: { slug: input.moduleSlug },
+        select: { id: true },
+      });
+      if (!mod) throw new BadRequestException('Módulo no encontrado.');
+      resolvedModuleId = mod.id;
+    }
     const progress = await this.db.luft.lessonProgress.upsert({
       where: {
         userId_moduleId_lessonKey: {
           userId: user.id,
-          moduleId: input.moduleId,
+          moduleId: resolvedModuleId!,
           lessonKey: input.lessonKey,
         },
       },
-      create: { ...input, userId: user.id, completedAt: new Date() },
+      create: {
+        moduleId: resolvedModuleId!,
+        lessonKey: input.lessonKey,
+        score: input.score,
+        userId: user.id,
+        completedAt: new Date(),
+      },
       update: { score: input.score, completedAt: new Date() },
     });
     await this.routes.syncQuietly(user.id, 'lesson_completed');

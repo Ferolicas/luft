@@ -85,9 +85,9 @@ export function MoneyLedger({ direction }: { direction: "INCOME" | "EXPENSE" }) 
       <div className="l-body">
         {failure && <Alert>{failure}</Alert>}
 
-        <Card>
-          <span className="l-small">{isIncome ? `Te entró en ${monthName}` : `Gastaste en ${monthName}`}</span>
-          <div className="l-big-number">{money(monthTotal)}</div>
+        <Card className="l-center" style={{ gap: 10, padding: "24px 20px" }}>
+          <span className="l-muted" style={{ fontSize: 14 }}>{isIncome ? `Te entró en ${monthName}` : `Gastaste en ${monthName}`}</span>
+          <div className="l-big-number" style={{ fontSize: 40, lineHeight: "46px" }}>{money(monthTotal)}</div>
           <div>
             {isIncome ? (
               <Chip tone={remaining >= 0 ? "green" : "amber"} icon="check_circle">
@@ -120,9 +120,9 @@ export function MoneyLedger({ direction }: { direction: "INCOME" | "EXPENSE" }) 
                 return (
                   <div key={b.category} className="l-breakdown-row">
                     <span className="l-icon-box" style={{ background: meta.bg, color: meta.ink }}><Icon name={meta.icon} size={18} /></span>
-                    <strong className="l-grow" style={{ fontSize: 14, fontWeight: 500 }}>{b.category}</strong>
-                    <span className="l-small" style={{ fontWeight: 500 }}>{pct}%</span>
-                    <strong style={{ fontSize: 14, fontWeight: 500, minWidth: 82, textAlign: "right" }}>{money(b.amountCOP)}</strong>
+                    <strong className="l-grow" style={{ fontSize: 15, fontWeight: 500 }}>{b.category}</strong>
+                    <span className="l-muted" style={{ fontSize: 14, fontWeight: 500 }}>{pct}%</span>
+                    <strong style={{ fontSize: 15, fontWeight: 600, minWidth: 88, textAlign: "right" }}>{money(b.amountCOP)}</strong>
                   </div>
                 );
               })}

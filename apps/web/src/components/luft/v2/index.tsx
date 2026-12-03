@@ -39,39 +39,39 @@ export function RouteSummaryCard({ route }: { route: DashboardRoute | null | und
   const nextStage = STAGE_ORDER[pos + 1];
   const next = route.nextStep;
   return (
-    <Card className="v2-route-card">
-      <div className="l-row between">
-        <span className="l-row" style={{ gap: 8, fontSize: 14, fontWeight: 500, color: "var(--l-n-600)" }}><span className="l-icon-box sm"><Icon name="flag" size={16} /></span>Mi ruta</span>
-        <Link href="/app/ruta" className="l-link" style={{ fontSize: 14 }}>Ver toda mi ruta</Link>
+    <section className="l-stack">
+      <div className="l-section-title">
+        <h2>Mi ruta</h2>
+        <Link href="/app/ruta">Ver toda mi ruta</Link>
       </div>
-      <div className="stage-head">
-        <div>
-          <span className="l-small">Etapa {pos + 1} de {STAGE_ORDER.length}</span>
-          <strong>{route.visibleStage.title}</strong>
-        </div>
-        <span className="pct">{route.progressPercent}%</span>
-      </div>
-      <div className="v2-route-segs" role="progressbar" aria-label={`Etapa ${pos + 1} de ${STAGE_ORDER.length}: ${route.visibleStage.title}`} aria-valuenow={route.progressPercent} aria-valuemin={0} aria-valuemax={100}>
-        {STAGE_ORDER.map((stage, index) => {
-          const fill = index < pos ? 100 : index === pos ? Math.max(8, Math.min(100, route.progressPercent)) : 0;
-          return <span key={stage.key} className={index <= pos ? "seg active" : "seg"}><i style={{ width: `${fill}%` }} /></span>;
-        })}
-      </div>
-      <span className="l-small">
-        {nextStage ? `Siguiente etapa: ${nextStage.label}` : "Última etapa de tu ruta"}
-        {route.categoryBrand ? ` · ${route.categoryBrand}` : ""}
-        {route.archetype?.name ? ` · ${route.archetype.name}` : ""}
-      </span>
-      {next && (
-        <div className="next-box">
-          <div className="l-row" style={{ gap: 10 }}>
-            <span className="l-icon-box sm"><Icon name="flag" size={16} /></span>
-            <span className="l-grow"><small>Tu siguiente paso</small><strong>{next.title}</strong></span>
+      <Card className="v2-route-card">
+        <div className="stage-head">
+          <div>
+            <span className="l-small">Etapa {pos + 1} de {STAGE_ORDER.length}</span>
+            <strong>{route.visibleStage.title}</strong>
           </div>
-          <Button href={next.href} arrow>Continuar</Button>
+          <span className="pct">{route.progressPercent}%</span>
         </div>
-      )}
-    </Card>
+        <div className="v2-route-segs" role="progressbar" aria-label={`Etapa ${pos + 1} de ${STAGE_ORDER.length}: ${route.visibleStage.title}`} aria-valuenow={route.progressPercent} aria-valuemin={0} aria-valuemax={100}>
+          {STAGE_ORDER.map((stage, index) => {
+            const fill = index < pos ? 100 : index === pos ? Math.max(8, Math.min(100, route.progressPercent)) : 0;
+            return <span key={stage.key} className={index <= pos ? "seg active" : "seg"}><i style={{ width: `${fill}%` }} /></span>;
+          })}
+        </div>
+        <span className="l-small" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          {nextStage ? `Siguiente etapa: ${nextStage.label}` : "Última etapa de tu ruta"}
+        </span>
+        {next && (
+          <div className="next-box">
+            <div className="l-row" style={{ gap: 10 }}>
+              <span className="l-icon-box sm"><Icon name="flag" size={16} /></span>
+              <span className="l-grow"><small>Tu siguiente paso</small><strong>{next.title}</strong></span>
+            </div>
+            <Button href={next.href} arrow>Continuar</Button>
+          </div>
+        )}
+      </Card>
+    </section>
   );
 }
 

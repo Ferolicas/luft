@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useLuft } from "@/components/luft/shell";
-import { Alert, Button, Card, Celebration, Checkbox, Chip, Field, Header, Icon, Screen, Tip } from "@/components/luft/ui";
+import { Alert, Button, Card, Checkbox, Chip, Field, Header, Icon, Lufty, Screen, Spark } from "@/components/luft/ui";
 import { ConfirmSheet, ConsentBox, Facts, PageState, StatusChip } from "@/components/luft/v2/kit";
 import { ApiError } from "@/lib/api";
 import { errorCode, fmtDate, send, useAction, useResource } from "@/lib/v2/api";
 import { CONNECTION, CONNECTION_OPEN as OPEN } from "@/lib/v2/labels";
 import type { OpenFinanceConnection, OpenFinanceView } from "@/lib/v2/types";
 
-const QUICK_BANKS = ["Bancolombia", "Nequi", "Davivienda", "Banco de Bogotá", "Nu"];
+const QUICK_BANKS = ["Bancolombia", "Davivienda", "BBVA", "Banco de Bogotá", "Nequi"];
 
 type Step = "status" | "step1" | "step2" | "done";
 
@@ -22,6 +22,7 @@ export default function ConnectionsPage() {
   const [institution, setInstitution] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [showFullConsent, setShowFullConsent] = useState(false);
+  const [showOtherBank, setShowOtherBank] = useState(false);
   const [revoking, setRevoking] = useState<OpenFinanceConnection | null>(null);
   const [savedEntity, setSavedEntity] = useState("");
   const [doneExpiresAt, setDoneExpiresAt] = useState("");
@@ -74,28 +75,69 @@ export default function ConnectionsPage() {
 
   if (step === "done") {
     return (
-      <Celebration
-        badge="Autorización registrada"
-        title="¡Autorización lista!"
-        text={`Guardamos tu autorización con ${savedEntity}. ${
-          data.available
-            ? "Ya puedes continuar con la lectura de tus cuentas."
-            : "No leeremos ninguna cuenta hasta que la conexión esté habilitada."
-        }`}
-        stats={[
-          { label: "Datos", value: `${selected.length} tipos · solo lectura`, icon: "visibility" },
-          { label: "Vigencia", value: `Hasta ${fmtDate(doneExpiresAt)}`, icon: "calendar_today" },
-        ]}
-        next={{
-          label: "Primera lectura de tus datos",
-          text: "Solo después de habilitarla. Puedes revocarla cuando quieras en Privacidad.",
-          icon: "lock",
-        }}
-      >
-        <Button variant="white" onClick={() => setStep("status")}>
-          Entendido
-        </Button>
-      </Celebration>
+      <Screen blue>
+        <div className="v2-of-done">
+          <div style={{ position: "relative", display: "grid", placeItems: "center", paddingTop: 12 }}>
+            <Lufty mood="wink" tone="white" width={128} motion="cheer" />
+            <Spark size={18} style={{ position: "absolute", left: "16%", top: 18, color: "var(--l-amber-300)" }} />
+            <Spark size={16} style={{ position: "absolute", right: "14%", top: 24, color: "var(--l-amber-300)" }} />
+            <Spark size={12} style={{ position: "absolute", right: "18%", bottom: 10, color: "var(--l-amber-300)" }} />
+          </div>
+          <div className="l-center l-stack" style={{ gap: 8 }}>
+            <h1 style={{ fontSize: 28, lineHeight: "34px", fontWeight: 700 }}>¡Autorización lista!</h1>
+            <p style={{ fontSize: 15, lineHeight: "21px", color: "var(--l-blue-50)", maxWidth: 320 }}>
+              Guardamos tu autorización con {savedEntity}.{" "}
+              {data.available
+                ? "Ya puedes continuar con la lectura de tus cuentas."
+                : "No leeremos ninguna cuenta hasta que la conexión esté habilitada."}
+            </p>
+          </div>
+          <div className="v2-of-glass">
+            <div className="v2-of-tl">
+              <div>
+                <span className="dot done"><Icon name="check" size={14} /></span>
+                <div>
+                  <strong>Autorización registrada</strong>
+                  <small>Hoy · {data.consent.days} días, revocable</small>
+                </div>
+              </div>
+              <div>
+                <span className="dot wait"><Icon name="schedule" size={14} /></span>
+                <div>
+                  <strong>Habilitamos la conexión</strong>
+                  <small>{data.available ? "Conexión habilitada." : "Te avisaremos cuando esté lista."}</small>
+                </div>
+              </div>
+              <div>
+                <span className="dot" />
+                <div>
+                  <strong>Primera lectura de tus datos</strong>
+                  <small>Solo después de habilitarla.</small>
+                </div>
+              </div>
+            </div>
+            <hr style={{ border: 0, height: 1, background: "rgba(255,255,255,.16)", margin: "4px 0" }} />
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <div>
+                <small style={{ display: "block", fontSize: 12, color: "var(--l-blue-100)" }}>Datos</small>
+                <strong style={{ fontSize: 14, fontWeight: 600 }}>{selected.length} tipos · solo lectura</strong>
+              </div>
+              <div>
+                <small style={{ display: "block", fontSize: 12, color: "var(--l-blue-100)" }}>Vigencia</small>
+                <strong style={{ fontSize: 14, fontWeight: 600 }}>Hasta {fmtDate(doneExpiresAt)}</strong>
+              </div>
+            </div>
+          </div>
+          <div className="l-stack" style={{ gap: 12, marginTop: "auto", width: "100%" }}>
+            <Button variant="white" onClick={() => setStep("status")}>
+              Volver a Open Finance
+            </Button>
+            <p style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, fontSize: 12, color: "var(--l-blue-100)" }}>
+              <Icon name="lock" size={14} />Puedes revocarla cuando quieras en Privacidad
+            </p>
+          </div>
+        </div>
+      </Screen>
     );
   }
 
@@ -105,62 +147,79 @@ export default function ConnectionsPage() {
         <Header
           back
           onBack={() => setStep("status")}
-          progress={50}
-          step="Paso 1 de 2 · Elige tu entidad"
           title="Autorizar una conexión"
-          subtitle="Autorizarás en el sitio seguro de tu entidad."
+          subtitle="Paso 1 de 2 · Elige tu entidad"
         />
         <div className="l-body">
           <Card>
-            <div className="l-stack" style={{ gap: 8 }}>
-              <strong style={{ fontWeight: 500 }}>¿Dónde tienes tus cuentas?</strong>
-              <div className="v2-wrap">
-                {QUICK_BANKS.map((bank) => (
+            <div className="l-stack" style={{ gap: 6 }}>
+              <strong style={{ fontSize: 16, fontWeight: 600 }}>¿Dónde tienes tus cuentas?</strong>
+              <span className="l-small l-row" style={{ gap: 6 }}><Icon name="lock" size={14} />Autorizarás en el sitio seguro de tu entidad.</span>
+            </div>
+            <div className="v2-of-banks" role="radiogroup" aria-label="Entidad financiera">
+              {QUICK_BANKS.map((bank) => {
+                const isSel = institution === bank;
+                return (
                   <button
                     key={bank}
                     type="button"
-                    className={`l-choice ${institution === bank ? "on" : ""}`}
-                    onClick={() => setInstitution(bank)}
+                    role="radio"
+                    aria-checked={isSel}
+                    className={`v2-of-bank ${isSel ? "on" : ""}`}
+                    onClick={() => { setInstitution(bank); setShowOtherBank(false); }}
                   >
-                    {bank}
+                    <span className="radio" aria-hidden="true" />
+                    <span>{bank}</span>
                   </button>
-                ))}
-              </div>
+                );
+              })}
+            </div>
+            {!showOtherBank ? (
+              <button type="button" className="l-row" style={{ gap: 6, color: "var(--l-blue-500)", fontSize: 14, fontWeight: 500, justifySelf: "start" }} onClick={() => setShowOtherBank(true)}>
+                <Icon name="search" size={16} />Buscar otra entidad
+              </button>
+            ) : (
               <Field label="Buscar otra entidad">
                 <input
                   value={institution}
                   maxLength={120}
                   placeholder="Ej.: Banco de Occidente, Lulo Bank…"
                   onChange={(event) => setInstitution(event.target.value)}
+                  autoFocus
                 />
               </Field>
-            </div>
+            )}
           </Card>
 
           <Card>
             <fieldset className="v2-group">
               <legend>Qué podrá leer LUFT</legend>
-              <p className="l-small">Elige explícitamente qué información autorizas. Ninguna opción viene marcada por defecto.</p>
-              <div className="l-stack" style={{ gap: 10 }}>
-                {data.scopes.map((scope) => (
-                  <Checkbox
-                    key={scope.code}
-                    row
-                    checked={selected.includes(scope.code)}
-                    onChange={() => toggle(scope.code)}
-                  >
-                    {scope.label}
-                  </Checkbox>
-                ))}
+              <p className="l-small">Elige explícitamente qué información autorizas.</p>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                {data.scopes.map((scope) => {
+                  const checked = selected.includes(scope.code);
+                  return (
+                    <button
+                      key={scope.code}
+                      type="button"
+                      aria-pressed={checked}
+                      onClick={() => toggle(scope.code)}
+                      className={`v2-of-scope ${checked ? "on" : ""}`}
+                    >
+                      <span className="l-icon-box sm"><Icon name={checked ? "check_circle" : "account_balance"} size={16} /></span>
+                      <span>{scope.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </fieldset>
-            <Tip icon="lock" title="Solo lectura">
-              LUFT no puede mover tu dinero ni hacer pagos desde tus cuentas.
-            </Tip>
+            <div style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "10px 12px", borderRadius: 12, background: "var(--l-n-100)", fontSize: 12, color: "var(--l-n-600)" }}>
+              <Icon name="lock" size={16} />
+              <span>Solo lectura: LUFT no puede mover tu dinero ni hacer pagos.</span>
+            </div>
           </Card>
 
           <Button
-            arrow
             disabled={selected.length === 0 || institution.trim().length < 2}
             onClick={() => setStep("step2")}
           >
@@ -178,33 +237,34 @@ export default function ConnectionsPage() {
         <Header
           back
           onBack={() => setStep("step1")}
-          progress={100}
-          step="Paso 2 de 2 · Confirma y autoriza"
           title="Revisa y autoriza"
-          subtitle="Tu información, bajo tu control."
+          subtitle="Paso 2 de 2 · Confirma y autoriza"
         />
         <div className="l-body">
           <Card>
             <div className="l-row between">
-              <div>
-                <strong>{institution.trim()}</strong>
-                <p className="l-small">Por {data.consent.days} días · revocable</p>
+              <div className="l-row" style={{ gap: 12 }}>
+                <span className="l-icon-box"><Icon name="account_balance" size={20} /></span>
+                <div>
+                  <strong style={{ display: "block", fontSize: 16 }}>{institution.trim()}</strong>
+                  <p className="l-small">Por {data.consent.days} días · revocable</p>
+                </div>
               </div>
               <button type="button" className="l-link-button" onClick={() => setStep("step1")}>
                 Cambiar
               </button>
             </div>
             <hr className="l-divider" />
-            <div className="l-stack" style={{ gap: 8 }}>
-              <span className="l-overline">LUFT podrá leer</span>
-              <ul className="l-checks">
+            <div className="l-stack" style={{ gap: 10 }}>
+              <strong style={{ fontSize: 14 }}>LUFT podrá leer</strong>
+              <div className="l-stack" style={{ gap: 8 }}>
                 {selectedScopes.map((scope) => (
-                  <li key={scope.code}>
-                    <Icon name="check_circle" />
-                    {scope.label}
-                  </li>
+                  <div key={scope.code} className="l-row" style={{ gap: 10, padding: "10px 12px", borderRadius: 14, background: "var(--l-n-50)" }}>
+                    <span className="l-icon-box sm"><Icon name="check_circle" size={16} /></span>
+                    <span style={{ fontSize: 14, fontWeight: 500 }}>{scope.label}</span>
+                  </div>
                 ))}
-              </ul>
+              </div>
               <p className="l-small">No podemos mover tu dinero ni hacer pagos desde tus cuentas.</p>
             </div>
           </Card>
@@ -225,13 +285,17 @@ export default function ConnectionsPage() {
             <button
               type="button"
               className="l-link-button"
+              style={{ justifySelf: "start", paddingLeft: 0 }}
               onClick={() => setShowFullConsent((prev) => !prev)}
             >
               {showFullConsent ? "Ocultar texto completo" : "Leer texto completo"}
             </button>
-            <hr className="l-divider" />
+          </Card>
+
+          <Card style={accepted ? { border: "1.5px solid var(--l-blue-400)", background: "var(--l-blue-50)" } : undefined}>
             <Checkbox checked={accepted} onChange={setAccepted}>
-              Leí y acepto esta autorización (versión {data.consent.version}).
+              <strong style={{ display: "block", fontSize: 14, marginBottom: 2 }}>Acepto la autorización</strong>
+              <span className="l-small">Autorizo a LUFT a leer mis datos de {institution.trim()} durante {data.consent.days} días. Puedo revocarla cuando quiera.</span>
             </Checkbox>
           </Card>
 
@@ -320,68 +384,66 @@ export default function ConnectionsPage() {
             </Button>
           </div>
         ) : (
-          <div className="v2-cols even">
-            <div className="v2-main">
-              <Card>
-                <div className="v2-card-head">
-                  <div className="l-row">
-                    <span className="l-icon-box violet"><Icon name="sync" /></span>
-                    <div>
-                      <h3>Conecta tus cuentas</h3>
-                      <p className="l-small">Lectura autorizada con proveedor regulado</p>
-                    </div>
-                  </div>
+          <div className="l-stack" style={{ gap: 20 }}>
+            <Card>
+              <div className="l-row" style={{ gap: 12 }}>
+                <span className="l-icon-box" style={{ width: 44, height: 44, borderRadius: 14 }}><Icon name="sync" size={22} /></span>
+                <div className="l-grow">
+                  <strong style={{ display: "block", fontSize: 17, fontWeight: 700 }}>Conecta tus cuentas</strong>
                   <Chip tone={data.available ? "green" : ""}>{data.available ? "Disponible" : "Próximamente"}</Chip>
                 </div>
-                <p className="l-muted">
-                  Con tu permiso y a través de un proveedor regulado, LUFT entiende mejor tu realidad financiera para ofrecerte opciones a tu medida.
-                </p>
-                <div className="v2-wrap">
-                  <Chip>Tus ingresos</Chip>
-                  <Chip>Pagos recurrentes</Chip>
-                  <Chip>Capacidad de pago</Chip>
+              </div>
+              <p className="l-muted" style={{ lineHeight: "20px" }}>
+                Con tu permiso y a través de un proveedor regulado, LUFT entiende mejor tu realidad financiera para ofrecerte opciones a tu medida.
+              </p>
+              <div className="v2-of-tiles3">
+                <div><span className="l-icon-box sm"><Icon name="payments" size={16} /></span><strong>Tus ingresos</strong></div>
+                <div><span className="l-icon-box sm"><Icon name="receipt_long" size={16} /></span><strong>Pagos recurrentes</strong></div>
+                <div><span className="l-icon-box sm"><Icon name="balance" size={16} /></span><strong>Capacidad de pago</strong></div>
+              </div>
+              {!data.available && (
+                <div style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "12px 14px", borderRadius: 14, background: "var(--l-blue-50)", color: "var(--l-blue-600)", fontSize: 13 }}>
+                  <Icon name="info" size={16} />
+                  <span>Puedes dejar tu autorización lista hoy. No leeremos ninguna cuenta hasta que la conexión esté habilitada.</span>
                 </div>
-                {!data.available && (
-                  <p className="l-small">
-                    Puedes dejar tu autorización lista hoy. No leeremos ninguna cuenta hasta que la conexión esté habilitada.
-                  </p>
-                )}
-                <Button arrow onClick={() => { setSelected([]); setInstitution(""); setAccepted(false); setStep("step1"); }}>
-                  Autorizar una conexión
-                </Button>
-              </Card>
-            </div>
+              )}
+            </Card>
 
-            <aside className="v2-side">
+            <section className="l-stack">
+              <div className="l-section-title"><h2>Así funciona</h2></div>
               <Card>
-                <div className="v2-card-head">
-                  <h3>Así funciona</h3>
-                </div>
-                <div className="l-stack">
-                  <div className="l-row">
-                    <span className="v2-credit-row" style={{ padding: 0 }}><span className="n">1</span></span>
+                <div className="v2-step-list">
+                  <div>
+                    <span className="num">1</span>
                     <div>
-                      <strong style={{ fontSize: 14 }}>Eliges tu entidad y revisas qué compartes</strong>
+                      <strong>Eliges tu entidad y revisas qué compartes</strong>
                       <p className="l-small">LUFT solo recibe la información que autorices.</p>
                     </div>
                   </div>
-                  <div className="l-row">
-                    <span className="v2-credit-row" style={{ padding: 0 }}><span className="n">2</span></span>
+                  <div>
+                    <span className="num">2</span>
                     <div>
-                      <strong style={{ fontSize: 14 }}>Autorizas en el sitio de tu entidad</strong>
+                      <strong>Autorizas en el sitio de tu entidad</strong>
                       <p className="l-small">Nunca te pediremos tus claves bancarias.</p>
                     </div>
                   </div>
-                  <div className="l-row">
-                    <span className="v2-credit-row" style={{ padding: 0 }}><span className="n">3</span></span>
+                  <div>
+                    <span className="num">3</span>
                     <div>
-                      <strong style={{ fontSize: 14 }}>La autorización dura {data.consent.days} días</strong>
+                      <strong>La autorización dura {data.consent.days} días</strong>
                       <p className="l-small">Puedes revocarla antes, cuando quieras, desde Privacidad.</p>
                     </div>
                   </div>
                 </div>
               </Card>
-            </aside>
+            </section>
+
+            <p className="l-fine">
+              Gestiona todas tus autorizaciones en <Link className="l-link" href="/app/perfil/privacidad">Privacidad</Link>.
+            </p>
+            <Button onClick={() => { setSelected([]); setInstitution(""); setAccepted(false); setStep("step1"); }}>
+              Autorizar una conexión
+            </Button>
           </div>
         )}
 

@@ -6,7 +6,18 @@ export interface DashboardData {
   profile: { currentScore: number | null; archetype: string | null; completionPercent: number; existingHistory?: boolean | null };
   streak: { currentDays: number; longestDays: number };
   goals: Array<{ id: string; title: string; kind: string; targetCOP?: string; progress: number }>;
-  learning: Array<{ id: string; slug: string; title: string; description: string; durationMin: number; lessons: Array<{ key: string; title: string }>; completedLessons: number }>;
+  learning: Array<{
+    id: string;
+    slug: string;
+    title: string;
+    description: string;
+    durationMin: number;
+    lessons: Array<{ key: string; title: string }>;
+    completedLessons: number;
+    completedKeys?: string[];
+    quizPassed?: boolean;
+    quizScore?: number | null;
+  }>;
   scoreHistory: Array<{ id: string; status: string; score: number | null; requestedAt: string }>;
   /** The loan with unpaid installments when there is one; otherwise the most recent application. */
   credit: CreditData | null;

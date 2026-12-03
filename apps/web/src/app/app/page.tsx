@@ -52,7 +52,7 @@ export default function HomePage() {
         </div>
       </Header>
       <div className="l-body tabbed" style={{ gap: 28 }}>
-        <div className="l-stack" style={{ gap: 28 }}>
+        <div className="l-stack" style={{ gap: 20 }}>
         <Card>
           <div className="l-credit-head">
             <span className="title"><Icon name="account_balance_wallet" />Tu crédito LUFT</span>
@@ -79,9 +79,6 @@ export default function HomePage() {
             <div className="l-row" style={{ gap: 10 }}><Button variant="secondary" href="/app/puntaje">Mi puntaje</Button><Button href="/app/credito">Conocerlo</Button></div>
           </>}
         </Card>
-          <RouteSummaryCard route={data.route} />
-          <PendingInvitation />
-        </div>
 
         <nav className="l-shortcuts" aria-label="Accesos rápidos">
           <Link href={next ? "/app/pagar" : "/app/credito"}><span><Icon name="account_balance_wallet" size={24} /></span>{next ? "Pagar" : "Crédito"}</Link>
@@ -89,6 +86,10 @@ export default function HomePage() {
           <Link href="/app/aprender"><span><Icon name="school" size={24} /></span>Aprender</Link>
           <Link href="/app/perfil"><span><Icon name="person" size={24} /></span>Mi perfil</Link>
         </nav>
+
+        <RouteSummaryCard route={data.route} />
+        <PendingInvitation />
+        </div>
 
         <section className="l-stack">
           <div className="l-section-title"><h2>Tu progreso</h2><Link href="/app/progreso">Ver todo</Link></div>

@@ -546,29 +546,23 @@ export default function ProjectsPage() {
           <div className="l-stack">
             {active.length > 0 && (
               <Card>
-                <div className="v2-card-head">
-                  <div>
-                    <span className="l-overline">Llevas ahorrado</span>
-                    <div className="v2-big">
-                      <strong>{cop(totalSaved)}</strong>
-                      <span>de {cop(totalTarget)}</span>
-                    </div>
-                  </div>
-                  <Chip tone="green">{totalPct}%</Chip>
+                <span className="l-small">Llevas ahorrado</span>
+                <div className="l-row" style={{ gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
+                  <strong style={{ fontSize: 30, lineHeight: "36px", fontWeight: 700 }}>{cop(totalSaved)}</strong>
+                  <span className="l-small">de {cop(totalTarget)}</span>
                 </div>
-                <Bar value={totalPct} tone="green" label="Ahorro total de proyectos activos" />
+                <Bar value={totalPct} tone="blue" label="Ahorro total de proyectos activos" />
                 <p className="l-small">{totalPct}% de tus proyectos activos</p>
               </Card>
             )}
 
-            <div className="l-row between">
-              <strong style={{ fontSize: 16 }}>Activos</strong>
+            <div className="l-section-title">
+              <h2>Activos</h2>
               <button
                 type="button"
-                className="v2-mini"
                 onClick={() => setView({ kind: "create", initialKind: null })}
               >
-                <Icon name="add" size={16} />Nuevo
+                + Nuevo
               </button>
             </div>
 
@@ -605,7 +599,7 @@ export default function ProjectsPage() {
 
             {done.length > 0 && (
               <>
-                <strong style={{ fontSize: 16, marginTop: 8 }}>Cumplidos</strong>
+                <div className="l-section-title" style={{ marginTop: 8 }}><h2>Cumplidos</h2></div>
                 <div className="v2-grid2">
                   {done.map((project) => (
                     <ProjectSummaryCard
@@ -617,6 +611,12 @@ export default function ProjectsPage() {
                 </div>
               </>
             )}
+
+            <div style={{ marginTop: 8 }}>
+              <Button icon="add" onClick={() => setView({ kind: "create", initialKind: null })}>
+                Crear un proyecto
+              </Button>
+            </div>
           </div>
         )}
       </div>
@@ -628,35 +628,53 @@ export default function ProjectsPage() {
 function ProjectSummaryCard({ project, onOpen }: { project: LifeProject; onOpen: () => void }) {
   const badge = planStatus(project);
   const completed = project.status === "COMPLETED";
+  if (completed) {
+    return (
+      <button type="button" className="l-card-row" style={{ width: "100%", textAlign: "left" }} onClick={onOpen}>
+        <span className="l-icon-box round green"><Icon name="check_circle" size={20} /></span>
+        <span className="l-grow">
+          <strong>{project.title}</strong>
+          <small>{cop(project.targetCOP)} · cumplido{project.completedAt ? ` el ${fmtDate(project.completedAt)}` : ""}</small>
+        </span>
+        <Icon name="chevron_right" size={18} />
+      </button>
+    );
+  }
   return (
     <button
       type="button"
       className="l-card"
-      style={{ textAlign: "left", cursor: "pointer", width: "100%" }}
+      style={{ textAlign: "left", cursor: "pointer", width: "100%", gap: 12 }}
       onClick={onOpen}
     >
       <div className="v2-project-head">
-        <span className="l-icon-box"><Icon name={KIND_ICON[project.kind] ?? "flag"} size={22} /></span>
+        <span className="l-icon-box"><Icon name={KIND_ICON[project.kind] ?? "flag"} size={20} /></span>
         <div className="l-grow">
           <h3>{project.title}</h3>
           <p className="l-small">
-            {project.kindLabel} · {completed && project.completedAt ? `cumplido el ${fmtDate(project.completedAt)}` : fmtMonth(project.targetDate)}
+            {project.kindLabel} · {fmtMonth(project.targetDate)}
           </p>
         </div>
         <StatusChip tone={badge.tone}>{badge.label}</StatusChip>
       </div>
       <div className="v2-goal">
-        <div className="amounts">
-          <strong>{cop(project.savedCOP)}</strong>
-          <span>de {cop(project.targetCOP)} · {project.plan.progressPercent}%</span>
+        <div className="l-row between">
+          <div className="l-row" style={{ gap: 6, alignItems: "baseline" }}>
+            <strong style={{ fontSize: 18, fontWeight: 700 }}>{cop(project.savedCOP)}</strong>
+            <span className="l-small">de {cop(project.targetCOP)}</span>
+          </div>
+          <strong style={{ fontSize: 14, fontWeight: 700 }}>{project.plan.progressPercent}%</strong>
         </div>
-        <Bar value={project.plan.progressPercent} tone={project.status === "PAUSED" ? "amber" : "green"} label={project.title} />
+        <Bar value={project.plan.progressPercent} tone={project.status === "PAUSED" ? "amber" : "blue"} label={project.title} />
       </div>
-      {!completed && (
-        <p className="l-small">
-          {project.plan.feasible === false
-            ? `Necesitas ${cop(project.plan.requiredMonthlySavingCOP)} al mes · revisa tu plan`
-            : `${cop(project.plan.requiredMonthlySavingCOP)} al mes${project.plan.feasible === true ? " · tu capacidad lo cubre" : ""}`}
+      {project.status === "ACTIVE" && (
+        <p className="l-small l-row" style={{ gap: 6, color: project.plan.feasible === false ? "var(--l-amber-500)" : "var(--l-green-500)", fontWeight: 500 }}>
+          <Icon name={project.plan.feasible === false ? "warning" : "check_circle"} size={15} />
+          <span>
+            {project.plan.feasible === false
+              ? `Necesitas ${cop(project.plan.requiredMonthlySavingCOP)} al mes · revisa tu plan`
+              : `${cop(project.plan.requiredMonthlySavingCOP)} al mes${project.plan.feasible === true ? " · tu capacidad lo cubre" : ""}`}
+          </span>
         </p>
       )}
     </button>

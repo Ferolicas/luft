@@ -1,66 +1,180 @@
 "use client";
 
+import "@/app/academia.css";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useLuft } from "@/components/luft/shell";
-import { Button, Card, Chip, Header, Icon, Screen, Segments, Tip } from "@/components/luft/ui";
-import { MODULE_XP, lessonContent, lessonXp, moduleMeta } from "@/lib/lessons";
+import { Bar, Button, Card, Chip, Header, Icon, Lufty, Screen } from "@/components/luft/ui";
+import { getModuleBySlug, getModuleProgress } from "@/lib/academia";
 
-export default function ModulePage() {
+export default function ModuleDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const { data } = useLuft();
-  const index = data.learning.findIndex((item) => item.slug === slug);
-  const learningModule = data.learning[index];
-  if (!learningModule) return <Screen><Header back="/app/aprender" title="Módulo no encontrado" /><div className="l-body"><Tip lufty>No encontramos este módulo.</Tip></div></Screen>;
-  const locked = index > 0 && data.learning[index - 1].completedLessons < data.learning[index - 1].lessons.length;
-  const total = learningModule.lessons.length; const done = learningModule.completedLessons;
-  const next = learningModule.lessons[Math.min(done, total - 1)];
-  const meta = moduleMeta(learningModule.slug);
-  const xp = lessonXp(data.progress);
-  const minutes = Math.max(1, Math.round(learningModule.durationMin / Math.max(1, total)));
-  const finished = done >= total;
+  const mod = getModuleBySlug(slug);
+
+  if (!mod) {
+    return (
+      <Screen>
+        <Header back="/app/aprender" title="Módulo no encontrado" />
+        <div className="l-body">
+          <Card>
+            <p className="l-muted">No encontramos este módulo en la Academia LUFT.</p>
+            <Button href="/app/aprender">Volver a Aprender</Button>
+          </Card>
+        </div>
+      </Screen>
+    );
+  }
+
+  const prog = getModuleProgress(mod, data.learning);
+  const pct = Math.round((prog.completedCount / Math.max(1, prog.totalLessons)) * 100);
+  const nextLesson = mod.lessons.find((l) => !prog.completedKeys.has(l.id)) ?? mod.lessons[0];
+
   return (
     <Screen>
-      <Header back="/app/aprender" title={learningModule.title} meta={(
-        <div className="l-meta-row">
-          <span><Icon name="play_arrow_fill" size={14} />{total} {total === 1 ? "lección" : "lecciones"}</span>
-          <span><Icon name="schedule" size={14} />{learningModule.durationMin} min</span>
-          {meta && <span><Icon name="eco" size={14} />{meta.level}</span>}
-        </div>
-      )}>
+      <Header back="/app/aprender" title={mod.title}>
         <div className="l-module-hero">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/luft/modulo-score.svg" alt="" width={218} height={124} />
-          <span className="l-pill-dark">Módulo {index + 1}{meta ? ` · ${meta.topic}` : ""}</span>
+          <img src="/luft/modulo-score.svg" alt="" />
+          <span className="l-pill-dark">
+            MÓDULO {mod.number} · NIVEL {mod.level}{mod.senda ? ` · SENDA ${mod.senda}` : ""}
+          </span>
+        </div>
+        <div className="l-meta-row">
+          <span><Icon name="play_arrow_fill" size={15} />{mod.lessons.length} lecciones</span>
+          <span><Icon name="schedule" size={15} />{mod.durationMin} min</span>
+          <span><Icon name="school" size={15} />Nivel {mod.level}</span>
         </div>
       </Header>
-      <div className="l-body">
+
+      <div className="l-body" style={{ gap: 18 }}>
+        {/* Tarjeta de progreso y medalla */}
         <Card>
-          <div className="l-row"><span className="l-ring">{done}/{total}</span><div className="l-grow l-stack" style={{ gap: 6 }}><strong style={{ fontSize: 18, fontWeight: 500 }}>{done === 0 ? "Aún no empiezas" : finished ? "Módulo completado" : "Vas avanzando"}</strong><span className="l-small">{done} de {total} lecciones · {learningModule.durationMin} min en total</span><Segments total={total} done={done} /></div></div>
+          <div className="l-row" style={{ gap: 14 }}>
+            <span className="l-ring">{prog.completedCount}/{prog.totalLessons}</span>
+            <div className="l-grow l-stack" style={{ gap: 6 }}>
+              <strong style={{ fontSize: 16 }}>
+                {prog.completed
+                  ? "Módulo completado"
+                  : prog.allLessonsDone
+                    ? "Listo para el reto final"
+                    : prog.completedCount > 0
+                      ? "En progreso"
+                      : "Aún no empiezas"}
+              </strong>
+              <span className="l-small">
+                {prog.completedCount} de {prog.totalLessons} lecciones · {mod.durationMin} min en total
+              </span>
+              <Bar value={pct} tone={prog.completed ? "green" : "blue"} label="Progreso del módulo" />
+            </div>
+          </div>
+
           <hr className="l-divider" />
+
           <div className="l-reward">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/luft/medal-${finished ? "violet" : "locked"}.svg`} alt={finished ? "Insignia obtenida" : "Insignia por desbloquear"} width={52} height={42} />
-            <div className="l-grow"><span className="l-overline" style={{ color: "var(--l-amber-500)" }}>Recompensa</span><div style={{ fontWeight: 500 }}>Insignia Estudioso</div><span className="l-small">Al terminar las {total} lecciones</span></div>
-            <Chip tone="violet" large icon="diamond_fill">+{total * xp + MODULE_XP}</Chip>
+            <img src={`/luft/medal-${prog.completed ? "blue" : "locked"}.svg`} alt="" />
+            <div className="l-grow">
+              <span className="l-overline" style={{ color: "var(--l-amber-500)" }}>MEDALLA DEL MÓDULO</span>
+              <strong style={{ display: "block", fontSize: 15 }}>Insignia {mod.medal}</strong>
+              <small className="l-small">Al aprobar el reto final (8 de 10)</small>
+            </div>
+            <Chip tone="violet" icon="diamond_fill">+30 XP</Chip>
           </div>
         </Card>
-        <section className="l-stack">
-          <div className="l-section-title"><h2>Sobre este módulo</h2></div>
-          <p className="l-muted">{learningModule.description}</p>
-          {locked ? <Button variant="secondary" href="/app/aprender">Termina primero el módulo anterior</Button> : <Button arrow href={`/app/aprender/${learningModule.slug}/${next.key}`}>{finished ? "Repasar una lección" : done === 0 ? "Empezar lección 1" : `Continuar lección ${done + 1}`}</Button>}
-        </section>
-        <Card className="flush"><div className="l-list">{learningModule.lessons.map((lesson, lessonIndex) => {
-          const complete = lessonIndex < done; const open = !locked && lessonIndex <= done; const current = open && !complete;
-          const questions = lessonContent(lesson.key)?.quiz.length ?? 0;
-          const detail = current && questions ? `Quiz de ${questions} pregunta${questions === 1 ? "" : "s"}` : `+${xp} XP`;
-          const inner = <>
-            <span className={`l-lesson-num ${complete ? "done" : ""}`}>{complete ? <Icon name="check" size={16} /> : lessonIndex + 1}</span>
-            <span className="l-grow"><strong>{lesson.title}</strong><small>Lectura de {minutes} min · {detail}</small></span>
-            {current ? <span className="l-play"><Icon name="play_arrow_fill" size={22} /></span> : <Icon name={open ? "chevron_right" : "lock"} />}
-          </>;
-          return open ? <Link key={lesson.key} href={`/app/aprender/${learningModule.slug}/${lesson.key}`} className={current ? "now" : ""}>{inner}</Link> : <div key={lesson.key} className="locked">{inner}</div>;
-        })}</div></Card>
+
+        {/* Mensaje de apertura de Lufty */}
+        {mod.openingMessage && (
+          <div className="ac-chat-bubble">
+            <Lufty mood="happy" tone="blue" width={48} />
+            <div className="l-grow">
+              <strong style={{ display: "block", fontSize: 12, color: "var(--l-blue-500)", marginBottom: 4 }}>Sobre este módulo</strong>
+              <span>{mod.openingMessage}</span>
+            </div>
+          </div>
+        )}
+
+        {/* CTA principal */}
+        <Button
+          href={
+            prog.allLessonsDone
+              ? `/app/aprender/${mod.slug}/reto`
+              : `/app/aprender/${mod.slug}/${nextLesson.id}`
+          }
+          arrow
+        >
+          {prog.completed
+            ? "Repasar el reto final"
+            : prog.allLessonsDone
+              ? "Empezar reto final (10 preguntas)"
+              : prog.completedCount > 0
+                ? `Continuar lección ${nextLesson.id}`
+                : `Empezar lección ${mod.lessons[0].id}`}
+        </Button>
+
+        {/* Lista de lecciones + Reto final */}
+        <Card className="flush">
+          <div className="l-list">
+            {mod.lessons.map((lesson, idx) => {
+              const done = prog.completedKeys.has(lesson.id);
+              const prevDone = idx === 0 || prog.completedKeys.has(mod.lessons[idx - 1].id);
+              const unlocked = done || prevDone;
+              const isNext = !done && unlocked;
+
+              const inner = (
+                <>
+                  <span className={`l-icon-box sm round ${done ? "green" : ""}`}>
+                    {done ? <Icon name="check_circle" size={18} /> : <strong>{idx + 1}</strong>}
+                  </span>
+                  <span className="l-grow">
+                    <strong>{lesson.title}</strong>
+                    <small>Video · 3 actividades · {lesson.durationMin} min</small>
+                  </span>
+                  {unlocked ? (
+                    <span className={isNext ? "l-play" : ""}>
+                      <Icon name={isNext ? "play_arrow_fill" : "chevron_right"} size={isNext ? 22 : 18} />
+                    </span>
+                  ) : (
+                    <Icon name="lock" size={18} />
+                  )}
+                </>
+              );
+
+              return unlocked ? (
+                <Link key={lesson.id} href={`/app/aprender/${mod.slug}/${lesson.id}`} className={isNext ? "now" : ""}>
+                  {inner}
+                </Link>
+              ) : (
+                <div key={lesson.id} className="locked" aria-disabled="true">
+                  {inner}
+                </div>
+              );
+            })}
+
+            {/* Fila del Reto final del módulo */}
+            {prog.allLessonsDone ? (
+              <Link href={`/app/aprender/${mod.slug}/reto`} className={!prog.quizPassed ? "now" : ""}>
+                <span className={`l-icon-box sm round ${prog.quizPassed ? "green" : "amber"}`}>
+                  <Icon name="workspace_premium" size={18} />
+                </span>
+                <span className="l-grow">
+                  <strong>Reto final del módulo</strong>
+                  <small>10 preguntas (incluye {mod.p10.title}) · Medalla {mod.medal}</small>
+                </span>
+                <Icon name="chevron_right" size={18} />
+              </Link>
+            ) : (
+              <div className="locked" aria-disabled="true">
+                <span className="l-icon-box sm round amber"><Icon name="workspace_premium" size={18} /></span>
+                <span className="l-grow">
+                  <strong>Reto final del módulo</strong>
+                  <small>10 preguntas · Completa las {mod.lessons.length} lecciones para abrirlo</small>
+                </span>
+                <Icon name="lock" size={18} />
+              </div>
+            )}
+          </div>
+        </Card>
       </div>
     </Screen>
   );

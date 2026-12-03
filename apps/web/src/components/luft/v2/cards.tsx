@@ -8,6 +8,38 @@ import { Labeled } from "./household";
 import { BAND_LABEL, bandTone, Facts, Meter, SheetHead } from "./kit";
 
 export const cardName = (card: Pick<CardView, "issuer" | "alias" | "last4">) => `${card.alias || card.issuer}${card.last4 ? ` •••• ${card.last4}` : ""}`;
+
+export function VisualCreditCard({
+  card,
+  holder,
+  onClick,
+}: {
+  card: Pick<CardView, "issuer" | "alias" | "last4">;
+  holder?: string;
+  onClick?: () => void;
+}) {
+  const inner = (
+    <div className="v2-cc-visual">
+      <div className="v2-cc-top">
+        <strong>{card.issuer}</strong>
+        <span>Declarada por ti</span>
+      </div>
+      <div className="v2-cc-chip" aria-hidden="true" />
+      <div className="v2-cc-num">{card.last4 ? `•••• ${card.last4}` : "•••• ••••"}</div>
+      <div className="v2-cc-alias">{card.alias || card.issuer}</div>
+      <div className="v2-cc-foot">
+        <span>{(holder ?? "TITULAR").toUpperCase()}</span>
+        <span>Tarjeta de crédito</span>
+      </div>
+    </div>
+  );
+  if (!onClick) return inner;
+  return (
+    <button type="button" onClick={onClick} style={{ display: "block", width: "100%", textAlign: "left" }}>
+      {inner}
+    </button>
+  );
+}
 const TERMS = [1, 3, 6, 12, 24, 36];
 const IMPACT = { FAVORABLE: ["green", "check_circle", "Compra manejable"], NEUTRAL: ["amber", "info", "Revisa antes de comprar"], RISK: ["red", "warning", "Compra de riesgo"] } as const;
 const numberOr = (value: string) => (value.trim() === "" ? null : Number(value.replace(",", ".")));

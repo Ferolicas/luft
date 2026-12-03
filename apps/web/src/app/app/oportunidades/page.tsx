@@ -440,49 +440,52 @@ export default function OpportunitiesPage() {
                 <div>Ciudad<strong>{declared.city ?? "Sin declarar"}</strong></div>
                 <div>Inicio de tu actividad<strong>{fmtDate(declared.activityStartDate) || "Sin declarar"}</strong></div>
               </div>
-              <Button variant="secondary" small href="/app/oportunidades/datos">
+              <Button variant="secondary" href="/app/oportunidades/datos">
                 {declaredCount ? "Actualizar mis datos" : "Completar mis datos"}
               </Button>
             </Card>
 
-            <Card>
-              <div className="l-list" style={{ margin: "0 -16px" }}>
-                <button
-                  type="button"
-                  style={{ width: "100%", textAlign: "left", background: "transparent", border: 0, cursor: "pointer" }}
-                  onClick={() => setSubView("presentations")}
-                >
-                  <span className="l-icon-box"><Icon name="ios_share" size={20} /></span>
-                  <span className="l-grow">
-                    <strong>Mis presentaciones</strong>
-                    <small>
-                      {tracked.length === 0
-                        ? "Aún no has presentado tu perfil a ninguna entidad"
-                        : `${plural(tracked.length, "presentación", "presentaciones")}`}
-                    </small>
-                  </span>
-                  <Icon name="chevron_right" size={18} />
-                </button>
-                <button
-                  type="button"
-                  style={{ width: "100%", textAlign: "left", background: "transparent", border: 0, cursor: "pointer" }}
-                  onClick={() => setSubView("history")}
-                >
-                  <span className="l-icon-box violet"><Icon name="schedule" size={20} /></span>
-                  <span className="l-grow">
-                    <strong>Historial de búsquedas</strong>
-                    <small>
-                      {historyItems.length === 0
-                        ? "Aquí quedarán tus búsquedas"
-                        : `${plural(history.data?.total ?? historyItems.length, "búsqueda", "búsquedas")} · la más reciente el ${fmtDate(historyItems[0].createdAt)}`}
-                    </small>
-                  </span>
-                  <Icon name="chevron_right" size={18} />
-                </button>
-              </div>
-            </Card>
+            <section className="l-stack">
+              <div className="l-section-title"><h2 style={{ fontSize: 16 }}>Tu actividad</h2></div>
+              <Card>
+                <div className="l-list" style={{ margin: "0 -16px" }}>
+                  <button
+                    type="button"
+                    style={{ width: "100%", textAlign: "left", background: "transparent", border: 0, cursor: "pointer" }}
+                    onClick={() => setSubView("presentations")}
+                  >
+                    <span className="l-icon-box"><Icon name="description" size={20} /></span>
+                    <span className="l-grow">
+                      <strong>Mis presentaciones</strong>
+                      <small>
+                        {tracked.length === 0
+                          ? "Aún no has presentado tu perfil a ninguna entidad"
+                          : `${plural(tracked.length, "presentación", "presentaciones")}`}
+                      </small>
+                    </span>
+                    <Icon name="chevron_right" size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    style={{ width: "100%", textAlign: "left", background: "transparent", border: 0, cursor: "pointer" }}
+                    onClick={() => setSubView("history")}
+                  >
+                    <span className="l-icon-box violet"><Icon name="schedule" size={20} /></span>
+                    <span className="l-grow">
+                      <strong>Historial de búsquedas</strong>
+                      <small>
+                        {historyItems.length === 0
+                          ? "Aquí quedarán tus búsquedas"
+                          : `${plural(history.data?.total ?? historyItems.length, "búsqueda", "búsquedas")} · la más reciente el ${fmtDate(historyItems[0].createdAt)}`}
+                      </small>
+                    </span>
+                    <Icon name="chevron_right" size={18} />
+                  </button>
+                </div>
+              </Card>
+            </section>
 
-            <Tip icon="info" title="Sin promesas de aprobación">
+            <Tip icon="verified_user" title="Sin promesas de aprobación">
               Comparamos tu perfil con los criterios que cada entidad publicó. No es una oferta ni una aprobación: la decisión final es de la entidad.
             </Tip>
           </aside>

@@ -1,116 +1,191 @@
 "use client";
 
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import "@/app/academia.css";
+import { useParams } from "next/navigation";
 import { useState } from "react";
-import { firstName, useLuft } from "@/components/luft/shell";
-import { Alert, BackButton, Button, Celebration, Chip, Header, Icon, Lufty, OptionCard, Screen, Segments, Sheet, Tip } from "@/components/luft/ui";
+import { ExerciseRunner } from "@/components/luft/academia/templates";
+import { useLuft } from "@/components/luft/shell";
+import { Alert, Button, Card, Celebration, Chip, Header, Icon, Lufty, Screen } from "@/components/luft/ui";
+import { exerciseLabel, getLessonById, getModuleBySlug } from "@/lib/academia";
 import { api, errorMessage } from "@/lib/api";
-import { lessonContent, lessonXp } from "@/lib/lessons";
 
-type Phase = "story" | "ready" | "quiz" | "done";
+type Phase = "video" | "practice" | "done";
 
 export default function LessonPage() {
-  const { lesson } = useParams<{ lesson: string }>();
-  return <LessonFlow key={lesson} />;
-}
+  const { slug, lesson: lessonId } = useParams<{ slug: string; lesson: string }>();
+  const { data, reload } = useLuft();
+  const mod = getModuleBySlug(slug);
+  const lesson = mod ? getLessonById(mod, decodeURIComponent(lessonId)) : null;
 
-function LessonFlow() {
-  const { slug, lesson: lessonKey } = useParams<{ slug: string; lesson: string }>();
-  const router = useRouter();
-  const { user, data, reload } = useLuft();
-  const learningModule = data.learning.find((item) => item.slug === slug);
-  const lessonIndex = learningModule?.lessons.findIndex((item) => item.key === lessonKey) ?? -1;
-  const lesson = learningModule?.lessons[lessonIndex];
-  const content = lessonContent(lessonKey);
-  const [phase, setPhase] = useState<Phase>("story");
-  const [slide, setSlide] = useState(0);
-  const [question, setQuestion] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [checked, setChecked] = useState(false);
-  const [correct, setCorrect] = useState(0);
-  const [hearts, setHearts] = useState(3);
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState("");
-  const [streak, setStreak] = useState<number | null>(null);
-  const back = `/app/aprender/${slug}`;
+  const [phase, setPhase] = useState<Phase>("video");
+  const [videoWatched, setVideoWatched] = useState(false);
+  const [exIdx, setExIdx] = useState(0);
+  const [firstTryHits, setFirstTryHits] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
-  if (!learningModule || !lesson) return <Screen><Header back="/app/aprender" title="Lección no encontrada" /><div className="l-body"><Tip lufty>No encontramos esta lección.</Tip></div></Screen>;
-  const quiz = content?.quiz ?? [];
-  const xp = lessonXp(data.progress);
-
-  async function finish(hits: number) {
-    setBusy(true); setFailure("");
-    try {
-      const result = await api<{ streak: { currentDays: number } }>("/luft/learning/complete", { method: "POST", body: JSON.stringify({ moduleId: learningModule!.id, lessonKey, score: quiz.length ? Math.round((hits / quiz.length) * 100) : 100 }) });
-      setStreak(result.streak.currentDays); await reload(); setPhase("done");
-    } catch (cause) { setFailure(errorMessage(cause)); } finally { setBusy(false); }
-  }
-
-  if (phase === "story" || phase === "ready") {
-    const slides = content?.slides ?? [{ title: lesson.title, text: learningModule.description }];
-    const current = slides[slide]; const last = slide === slides.length - 1;
-    return (
-      <Screen blue>
-        <div className="l-story">
-          <div className="l-row"><BackButton href={back} icon="close" label="Cerrar lección" /><div className="l-grow"><Segments total={slides.length} done={slide + 1} /></div></div>
-          <div className="stage" key={slide}><Lufty mood={slide % 2 ? "wink" : "happy"} tone="white" width={150} /><h2>{current.title}</h2><p>{current.text}</p></div>
-          <div className="meta"><span className="l-avatar" style={{ background: "#fff" }}><Lufty mood="neutral" width={30} /></span><span><strong>LUFT</strong>Lección {lessonIndex + 1} de {learningModule.lessons.length} · {lesson.title}</span></div>
-          <div className="controls">{slide > 0 && <Button variant="secondary" onClick={() => setSlide(slide - 1)}>Atrás</Button>}<Button variant="white" arrow onClick={() => (last ? setPhase(quiz.length ? "ready" : "quiz") : setSlide(slide + 1))}>{last ? "Terminar" : "Siguiente"}</Button></div>
-        </div>
-        {phase === "ready" && (
-          <Sheet title="Lección vista" onClose={() => setPhase("story")}>
-            <div className="l-ready-head"><span className="mark"><Icon name="check_circle" size={30} /></span><div><h2>¡Lección vista!</h2><p>Ahora demuestra lo que aprendiste.</p></div></div>
-            <div className="l-learned"><span className="l-overline">Lo que aprendiste</span><ul className="l-checks">{content!.learned.map((item) => <li key={item}><Icon name="check_circle" />{item}</li>)}</ul></div>
-            <div className="l-row between"><span className="l-muted">{quiz.length} pregunta{quiz.length === 1 ? "" : "s"} para ganar</span><Chip tone="violet" large icon="diamond_fill">+{xp}</Chip></div>
-            <Button arrow onClick={() => setPhase("quiz")}>Empezar quiz</Button>
-            <button type="button" className="l-link-button" onClick={() => { setSlide(0); setPhase("story"); }}>Ver la lección de nuevo</button>
-          </Sheet>
-        )}
-      </Screen>
-    );
-  }
-
-  if (phase === "quiz") {
-    if (!quiz.length) return (
-      <Screen><Header back={back} title={lesson.title} subtitle="Marca la lección como completada para sumar a tu racha." /><div className="l-body">{failure && <Alert>{failure}</Alert>}</div><div className="l-footer"><Button onClick={() => finish(0)} disabled={busy}>{busy ? "Guardando…" : "Completar lección"}</Button></div></Screen>
-    );
-    const item = quiz[question]; const right = selected === item.correct; const lastQuestion = question === quiz.length - 1;
-    const advance = () => { if (lastQuestion) return void finish(correct); setQuestion(question + 1); setSelected(null); setChecked(false); };
-    const check = () => { setChecked(true); if (right) setCorrect(correct + 1); else setHearts(Math.max(0, hearts - 1)); };
+  if (!mod || !lesson) {
     return (
       <Screen>
-        <div className="l-quiz-top"><BackButton href={back} light icon="close" label="Salir del quiz" /><Segments total={quiz.length} done={question + (checked ? 1 : 0)} /><span className="l-hearts"><Icon name="favorite_fill" />{hearts}</span></div>
-        <div className="l-body l-quiz" style={{ paddingTop: 24 }}>
-          <span className="l-overline">Pregunta {question + 1} de {quiz.length}</span>
-          <h1>{item.prompt}</h1>
-          <div className="l-stack" role="radiogroup" aria-label="Respuestas">{item.options.map((option, index) => (
-            <OptionCard key={option.title} icon={option.icon} title={option.title} description={option.text} selected={selected === index} disabled={checked} onSelect={() => setSelected(index)}
-              state={!checked ? undefined : index === item.correct ? "correct" : index === selected ? "wrong" : "dim"} />
-          ))}</div>
-          {!checked && <Tip lufty title="Pista de Lufty">{item.hint}</Tip>}
-          {failure && <Alert>{failure}</Alert>}
-          {checked && <div className={`l-feedback ${right ? "" : "bad"}`} role="status">
-            <div className="l-row"><span className="mark"><Icon name={right ? "check" : "close"} size={24} /></span><div className="l-grow"><h2>{right ? "¡Correcto!" : "Casi…"}</h2><span className="l-small">{right ? `Así se hace, ${firstName(user.fullName)}` : `La respuesta correcta es la ${"ABC"[item.correct]}`}</span></div></div>
-            <p style={{ fontSize: 14, lineHeight: "18px" }}>{item.explain}</p>
-            <Button arrow={right} onClick={advance} disabled={busy}>{busy ? "Guardando…" : right ? "Continuar" : "Entendido"}</Button>
-          </div>}
+        <Header back="/app/aprender" title="Lección no encontrada" />
+        <div className="l-body">
+          <Card>
+            <p className="l-muted">No encontramos esta lección en la Academia LUFT.</p>
+            <Button href="/app/aprender">Volver a Aprender</Button>
+          </Card>
         </div>
-        {!checked && <div className="l-footer"><Button onClick={check} disabled={selected == null}>Comprobar</Button></div>}
       </Screen>
     );
   }
 
-  const fresh = data.learning.find((item) => item.slug === slug) ?? learningModule;
-  const nextLesson = fresh.lessons[lessonIndex + 1];
+  const dbMod = data.learning.find((m) => m.slug === mod.slug);
+  const lessonIndex = mod.lessons.findIndex((l) => l.id === lesson.id);
+  const nextLesson = mod.lessons[lessonIndex + 1] ?? null;
+
+  async function finishLesson(totalHits: number) {
+    setSaving(true);
+    setSaveError("");
+    const scorePct = Math.round((totalHits / Math.max(1, lesson!.exercises.length)) * 100);
+    try {
+      await api("/luft/lessons/complete", {
+        method: "POST",
+        body: JSON.stringify({
+          ...(dbMod ? { moduleId: dbMod.id } : { moduleSlug: mod!.slug }),
+          lessonKey: lesson!.id,
+          score: scorePct,
+        }),
+      });
+      await reload();
+    } catch (cause) {
+      setSaveError(errorMessage(cause));
+    } finally {
+      setSaving(false);
+      setPhase("done");
+    }
+  }
+
+  function handleExerciseDone(firstTryCorrect: boolean) {
+    const updatedHits = firstTryHits + (firstTryCorrect ? 1 : 0);
+    setFirstTryHits(updatedHits);
+    if (exIdx + 1 < lesson!.exercises.length) {
+      setExIdx((i) => i + 1);
+    } else {
+      void finishLesson(updatedHits);
+    }
+  }
+
+  if (phase === "done") {
+    return (
+      <Celebration
+        badge="¡Lección completada!"
+        title={lesson.cardTitle}
+        text={lesson.closingQuote || lesson.singleIdea}
+        stats={[
+          { label: "Aciertos", value: `${firstTryHits}/${lesson.exercises.length}`, icon: "check_circle" },
+          { label: "Nivel", value: String(mod.level), icon: "school" },
+        ]}
+        next={{
+          label: nextLesson ? `Siguiente · Lección ${nextLesson.id}` : "Siguiente paso",
+          text: nextLesson ? nextLesson.title : `Reto final del Módulo ${mod.number} (10 preguntas)`,
+          icon: nextLesson ? "play_arrow_fill" : "workspace_premium",
+        }}
+      >
+        {saveError && <Alert>{saveError}</Alert>}
+        <Button
+          variant="white"
+          href={nextLesson ? `/app/aprender/${mod.slug}/${nextLesson.id}` : `/app/aprender/${mod.slug}/reto`}
+          arrow
+        >
+          {nextLesson ? `Ir a lección ${nextLesson.id}` : "Ir al reto final"}
+        </Button>
+        <Button variant="secondary" href={`/app/aprender/${mod.slug}`}>
+          Volver al módulo
+        </Button>
+      </Celebration>
+    );
+  }
+
+  if (phase === "video") {
+    return (
+      <Screen>
+        <Header
+          back={`/app/aprender/${mod.slug}`}
+          step={`Lección ${lesson.id} · ${lesson.durationMin} min`}
+          progress={25}
+          title={lesson.title}
+          subtitle={`Módulo ${mod.number} · ${mod.title}`}
+        />
+        <div className="l-body" style={{ gap: 18 }}>
+          <div className="ac-video-box">
+            <span className="ac-video-pill">
+              <Icon name={videoWatched ? "check_circle" : "play_arrow_fill"} size={15} />
+              {videoWatched ? "Concepto revisado" : `Video de lección · ${lesson.durationMin} min`}
+            </span>
+            <div className="l-row" style={{ gap: 14 }}>
+              <Lufty mood="happy" tone="white" width={72} />
+              <div className="l-grow">
+                <strong style={{ display: "block", fontSize: 20, lineHeight: "26px" }}>{lesson.cardTitle}</strong>
+                <span style={{ fontSize: 13, color: "var(--l-blue-50)" }}>Lufty · Academia LUFT</span>
+              </div>
+            </div>
+            <p style={{ fontSize: 15, lineHeight: "22px", color: "#fff" }}>{lesson.singleIdea}</p>
+            {!videoWatched && (
+              <Button variant="white" onClick={() => setVideoWatched(true)}>
+                Marcar video como visto
+              </Button>
+            )}
+          </div>
+
+          <Card>
+            <span className="l-overline">OBJETIVO DE LA LECCIÓN</span>
+            <p style={{ fontSize: 15, lineHeight: "22px", color: "var(--l-n-900)" }}>{lesson.objective}</p>
+            <hr className="l-divider" />
+            <span className="l-overline">ACTIVIDADES AL FINALIZAR ({lesson.exercises.length})</span>
+            <div className="l-stack" style={{ gap: 8 }}>
+              {lesson.exercises.map((ex, idx) => (
+                <div key={ex.id} className="l-row" style={{ gap: 10 }}>
+                  <span className="l-icon-box sm">{idx + 1}</span>
+                  <span style={{ fontSize: 14, fontWeight: 500 }}>{exerciseLabel(ex)}</span>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          <Button arrow onClick={() => { setVideoWatched(true); setPhase("practice"); }}>
+            Empezar las 3 actividades
+          </Button>
+        </div>
+      </Screen>
+    );
+  }
+
+  const currentExercise = lesson.exercises[exIdx];
+  const progressPct = Math.round(((exIdx + 1) / Math.max(1, lesson.exercises.length)) * 100);
+
   return (
-    <Celebration badge={fresh.completedLessons >= fresh.lessons.length ? "Módulo completado" : "Lección completada"} title="¡Lección completada!" text={quiz.length ? `Respondiste ${correct} de ${quiz.length} bien${streak ? ` y tu racha va en ${streak} día${streak === 1 ? "" : "s"}` : ""}. ¡Vas con toda!` : "Sumaste un paso más a tu racha."}
-      stats={[{ label: "Total XP", value: `+${xp}`, icon: "diamond_fill" }, { label: "Nivel", value: data.progress.level, icon: "verified_user_fill" }, { label: "Aciertos", value: quiz.length ? `${correct}/${quiz.length}` : "—", icon: "check_circle" }]}
-      barLabel={fresh.title} barText={`${fresh.completedLessons} / ${fresh.lessons.length} lecciones`} barValue={(fresh.completedLessons / fresh.lessons.length) * 100}
-      next={nextLesson ? { label: "Siguiente lección", text: nextLesson.title, icon: "trending_up" } : undefined}>
-      {/* Un solo botón: la segunda acción es un enlace de texto. */}
-      {nextLesson ? <Button variant="white" arrow onClick={() => { router.push(`/app/aprender/${slug}/${nextLesson.key}`); }}>Siguiente lección</Button> : <Button variant="white" arrow href="/app/aprender">Volver a Aprender</Button>}
-      <Link className="l-link-button" href={back}>Volver al módulo</Link>
-    </Celebration>
+    <Screen>
+      <Header
+        back
+        onBack={() => (exIdx === 0 ? setPhase("video") : setExIdx((i) => i - 1))}
+        step={`Actividad ${exIdx + 1} de ${lesson.exercises.length}`}
+        progress={progressPct}
+        title={lesson.cardTitle}
+        subtitle={`PRÁCTICA · ${exerciseLabel(currentExercise).toUpperCase()}`}
+      />
+      <div className="l-body" style={{ gap: 16 }}>
+        <div className="l-row between">
+          <Chip tone="blue">Lección {lesson.id}</Chip>
+          <span className="l-small">Sin vidas · intenta las veces que quieras</span>
+        </div>
+        {saving ? (
+          <Card className="l-center" style={{ padding: 32 }}>
+            <Lufty mood="happy" tone="blue" width={72} motion="hop" />
+            <strong>Guardando tu progreso…</strong>
+          </Card>
+        ) : (
+          <ExerciseRunner exercise={currentExercise} onComplete={handleExerciseDone} />
+        )}
+      </div>
+    </Screen>
   );
 }

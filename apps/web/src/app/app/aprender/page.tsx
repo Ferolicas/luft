@@ -1,47 +1,269 @@
 "use client";
 
+import "@/app/academia.css";
 import Link from "next/link";
+import { useState } from "react";
 import { firstName, useLuft } from "@/components/luft/shell";
-import { Bar, Button, Card, Chip, Header, Icon, Lufty, Screen, type IconName } from "@/components/luft/ui";
-import { lessonXp } from "@/lib/lessons";
-
-const ICONS: IconName[] = ["trending_up", "verified_user", "paid", "balance", "calculate"];
+import { Bar, Button, Card, Chip, Header, Icon, Lufty, Screen, Sheet } from "@/components/luft/ui";
+import {
+  ACADEMIA_LEVELS,
+  ACADEMIA_MODULES,
+  getModuleProgress,
+  isLevelCompleted,
+  isLevelUnlocked,
+  isModuleUnlocked,
+  isSendaCompleted,
+  readSendaPrefs,
+  saveSendaPref,
+  type LevelInfo,
+} from "@/lib/academia";
 
 export default function LearnPage() {
   const { user, data } = useLuft();
-  const modules = data.learning;
-  const done = (index: number) => modules[index].completedLessons >= modules[index].lessons.length;
-  const unlocked = (index: number) => index === 0 || done(index - 1);
-  const currentIndex = modules.findIndex((_, index) => !done(index));
-  const current = currentIndex >= 0 ? modules[currentIndex] : null;
-  const lesson = current?.lessons[current.completedLessons];
-  const completed = modules.filter((_, index) => done(index)).length;
-  const xp = lessonXp(data.progress);
+  const [filterLevel, setFilterLevel] = useState<number>(0);
+  const [sendaPrefs, setSendaPrefs] = useState<Record<number, "A" | "B">>(() => readSendaPrefs());
+  const [pickingLevel, setPickingLevel] = useState<LevelInfo | null>(null);
+
+  const learning = data.learning;
+  const totalMedals = ACADEMIA_MODULES.filter((m) => getModuleProgress(m, learning).completed).length;
+
+  // Encuentra el próximo módulo / lección recomendada para el card de acceso rápido
+  const nextModule =
+    ACADEMIA_MODULES.find((m) => {
+      const unlocked = isModuleUnlocked(m, learning, sendaPrefs);
+      const prog = getModuleProgress(m, learning);
+      return unlocked && !prog.completed;
+    }) ?? ACADEMIA_MODULES[0];
+  const nextProg = getModuleProgress(nextModule, learning);
+  const nextLesson =
+    nextModule.lessons.find((l) => !nextProg.completedKeys.has(l.id)) ?? nextModule.lessons[0];
+
+  function chooseSenda(level: number, senda: "A" | "B") {
+    saveSendaPref(level, senda);
+    setSendaPrefs((prev) => ({ ...prev, [level]: senda }));
+    setPickingLevel(null);
+  }
+
+  const visibleLevels = filterLevel === 0 ? ACADEMIA_LEVELS : ACADEMIA_LEVELS.filter((l) => l.level === filterLevel);
+
   return (
     <Screen className="d-learn">
-      <Header title={<span style={{ fontSize: 24 }}>Aprender</span>} subtitle="Escuela LUFT · aprende a tu ritmo" />
-      <div className="l-body tabbed">
-        <Card className="tight"><div className="l-row"><span className="l-avatar lg"><Lufty mood="neutral" width={40} /></span><div className="l-grow l-stack" style={{ gap: 6 }}><strong style={{ fontWeight: 500 }}>{data.streak.currentDays > 0 ? `¡Vas muy bien, ${firstName(user.fullName)}!` : `Empecemos, ${firstName(user.fullName)}`}</strong><span className="l-small">{data.streak.currentDays} día{data.streak.currentDays === 1 ? "" : "s"} de racha · {data.progress.xp} XP</span><Bar value={Math.min(100, data.streak.currentDays * 20)} tone="amber" label="Racha" /></div></div></Card>
+      <Header title="Aprender" subtitle="Academia LUFT · aprende haciendo">
+        <div className="l-row between" style={{ marginTop: 14, padding: "12px 14px", borderRadius: 16, background: "rgba(255,255,255,.14)", textAlign: "left" }}>
+          <div className="l-row" style={{ gap: 10 }}>
+            <Lufty mood="happy" tone="white" width={46} />
+            <div>
+              <strong style={{ display: "block", fontSize: 15 }}>¡Arranquemos, {firstName(user.fullName)}!</strong>
+              <span style={{ fontSize: 12, color: "var(--l-blue-50)" }}>
+                {data.progress.xp} XP · {totalMedals} de {ACADEMIA_MODULES.length} medallas
+              </span>
+            </div>
+          </div>
+          <Chip tone="amber" icon="local_fire_department_fill">{data.progress.streakDays}</Chip>
+        </div>
+      </Header>
 
-        {current && lesson && <Card>
-          <div className="l-row between"><span className="l-small">{current.title} · Lección {current.completedLessons + 1}</span><span className="l-small" style={{ color: "var(--l-blue-500)", fontWeight: 500 }}>{current.completedLessons} de {current.lessons.length}</span></div>
-          <Bar value={(current.completedLessons / current.lessons.length) * 100} label="Avance del módulo" />
-          <div className="l-tip" style={{ alignItems: "center" }}><span className="l-icon-box" style={{ background: "var(--l-gradient)", color: "#fff", width: 60, height: 60 }}><Icon name="play_arrow_fill" size={28} /></span><div><span className="l-overline">Lección {current.completedLessons + 1} · +{xp} XP</span><div style={{ fontSize: 16, fontWeight: 500, color: "var(--l-n-900)" }}>{lesson.title}</div></div></div>
-          <Button href={`/app/aprender/${current.slug}/${lesson.key}`} arrow>{current.completedLessons ? "Continuar lección" : "Empezar lección"}</Button>
-        </Card>}
+      <div className="l-body tabbed" style={{ gap: 20 }}>
+        {/* Tarjeta de continuar */}
+        <Card>
+          <div className="l-row between">
+            <span className="l-overline">
+              NIVEL {nextModule.level} · MÓDULO {nextModule.number}
+            </span>
+            <span className="l-small">
+              {nextProg.completedCount} de {nextProg.totalLessons}
+            </span>
+          </div>
+          <div>
+            <span className="l-small" style={{ display: "block", textTransform: "uppercase", fontWeight: 600, color: "var(--l-blue-500)" }}>
+              {nextProg.allLessonsDone ? "RETO FINAL · 10 PREGUNTAS" : `LECCIÓN ${nextLesson.id} · ${nextLesson.durationMin} MIN`}
+            </span>
+            <strong style={{ display: "block", fontSize: 19, lineHeight: "24px", fontWeight: 700, marginTop: 2 }}>
+              {nextProg.allLessonsDone ? `Reto final: ${nextModule.title}` : nextLesson.title}
+            </strong>
+          </div>
+          <Bar value={(nextProg.completedCount / Math.max(1, nextProg.totalLessons)) * 100} tone="blue" label="Avance del módulo actual" />
+          <Button
+            href={nextProg.allLessonsDone ? `/app/aprender/${nextModule.slug}/reto` : `/app/aprender/${nextModule.slug}/${nextLesson.id}`}
+            arrow
+          >
+            {nextProg.allLessonsDone ? "Hacer reto final" : nextProg.completedCount > 0 ? "Continuar lección" : "Empezar ahora"}
+          </Button>
+        </Card>
 
-        <div className="l-section-title" style={{ marginTop: 8 }}><h2>Tus módulos</h2><Chip tone="green">{completed} de {modules.length} completados</Chip></div>
-        {modules.length === 0 && <div className="l-empty">Los módulos se cargarán pronto.</div>}
-        {modules.map((module, index) => unlocked(index) ? (
-          <Link key={module.id} href={`/app/aprender/${module.slug}`} className={`l-module ${index === currentIndex ? "current" : ""}`}>
-            <span className={`thumb`} style={done(index) ? { background: "var(--l-green-50)", color: "var(--l-green-400)" } : undefined}><Icon name={done(index) ? "check_circle" : ICONS[index % ICONS.length]} size={28} /></span>
-            <span className="l-grow l-stack" style={{ gap: 6 }}><h3>{module.title}</h3><span className="l-small">{module.lessons.length} lecciones · {module.durationMin} min</span><Bar value={(module.completedLessons / Math.max(1, module.lessons.length)) * 100} label="Avance" /></span>
-            <Chip tone="violet" large icon="diamond_fill">+{module.lessons.length * xp}</Chip>
-          </Link>
-        ) : (
-          <div key={module.id} className="l-module locked"><span className="thumb" style={{ background: "var(--l-n-100)", color: "var(--l-n-500)" }}><Icon name="lock" size={28} /></span><span className="l-grow"><h3>{module.title}</h3><span className="l-small">Se desbloquea al terminar «{modules[index - 1].title}»</span></span></div>
-        ))}
+        {/* Filtros por nivel */}
+        <div className="l-pills" role="group" aria-label="Filtrar por nivel">
+          <button type="button" aria-pressed={filterLevel === 0} onClick={() => setFilterLevel(0)}>Todos</button>
+          {ACADEMIA_LEVELS.map((lvl) => (
+            <button key={lvl.level} type="button" aria-pressed={filterLevel === lvl.level} onClick={() => setFilterLevel(lvl.level)}>
+              Nivel {lvl.level}
+            </button>
+          ))}
+        </div>
+
+        {/* Niveles, Sendas y Módulos */}
+        {visibleLevels.map((lvl) => {
+          const unlocked = isLevelUnlocked(lvl.level, learning);
+          const completed = isLevelCompleted(lvl.level, learning);
+          const chosenSenda = sendaPrefs[lvl.level];
+          const sendaADone = lvl.sendas ? isSendaCompleted(lvl.level, "A", learning) : false;
+          const sendaBDone = lvl.sendas ? isSendaCompleted(lvl.level, "B", learning) : false;
+          const levelModules = ACADEMIA_MODULES.filter((m) => m.level === lvl.level);
+
+          // Ordena los módulos según la senda elegida (si eligió B, muestra B primero)
+          const orderedModules =
+            lvl.sendas && chosenSenda === "B"
+              ? [...levelModules.filter((m) => m.senda === "B"), ...levelModules.filter((m) => m.senda === "A")]
+              : levelModules;
+
+          return (
+            <section key={lvl.level} className="l-stack" style={{ gap: 12 }}>
+              <div className="ac-level-head">
+                <div>
+                  <h2>{lvl.name}</h2>
+                  <p className="ac-level-sub">{lvl.subtitle}</p>
+                </div>
+                {completed ? (
+                  <Chip tone="green" icon="check_circle">Completo</Chip>
+                ) : !unlocked ? (
+                  <Chip icon="lock">Bloqueado</Chip>
+                ) : lvl.optional ? (
+                  <Chip tone="violet">Opcional</Chip>
+                ) : null}
+              </div>
+
+              {/* Bloque de Elección de senda (Nivel 2 y Nivel 3) */}
+              {lvl.sendas && unlocked && !completed && (
+                <div className="ac-senda-banner">
+                  <div className="l-row between">
+                    <strong style={{ fontSize: 15 }}>
+                      {!chosenSenda
+                        ? "Elige por cuál senda empezar"
+                        : chosenSenda === "A" && sendaADone && !sendaBDone
+                          ? "¡Senda A completada! Ahora sigue con la Senda B"
+                          : chosenSenda === "B" && sendaBDone && !sendaADone
+                            ? "¡Senda B completada! Ahora sigue con la Senda A"
+                            : `Senda ${chosenSenda} en curso`}
+                    </strong>
+                    <button type="button" className="l-link" style={{ fontSize: 13 }} onClick={() => setPickingLevel(lvl)}>
+                      {chosenSenda ? "Cambiar orden" : "Elegir senda"}
+                    </button>
+                  </div>
+                  <div className="ac-senda-grid">
+                    {(["A", "B"] as const).map((key) => {
+                      const info = lvl.sendas![key];
+                      const done = key === "A" ? sendaADone : sendaBDone;
+                      const active = chosenSenda === key && !done;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          className={`ac-senda-card ${done ? "done" : active ? "active" : ""}`}
+                          onClick={() => chooseSenda(lvl.level, key)}
+                        >
+                          <div className="l-row between">
+                            <Chip tone={done ? "green" : active ? "blue" : ""}>Senda {key}</Chip>
+                            {done && <Icon name="check_circle" size={16} />}
+                          </div>
+                          <strong>{info.title.replace(/^Senda [AB] · /, "")}</strong>
+                          <small>{info.subtitle}</small>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="l-small">
+                    Al terminar una senda pasas automáticamente a la otra. Completa ambas para desbloquear el Nivel {lvl.level + 1}.
+                  </p>
+                </div>
+              )}
+
+              {/* Lista de módulos del nivel */}
+              <div className="l-stack" style={{ gap: 10 }}>
+                {orderedModules.map((mod) => {
+                  const prog = getModuleProgress(mod, learning);
+                  const modOpen = isModuleUnlocked(mod, learning, sendaPrefs);
+                  const isCurrent = mod.slug === nextModule.slug;
+                  const pct = Math.round((prog.completedCount / Math.max(1, prog.totalLessons)) * 100);
+
+                  const content = (
+                    <>
+                      <div className="l-row between">
+                        <div className="l-row" style={{ gap: 8 }}>
+                          <span className={`l-icon-box sm ${prog.completed ? "green" : ""}`}>
+                            <Icon name={prog.completed ? "check_circle" : modOpen ? "school" : "lock"} size={16} />
+                          </span>
+                          <span className="l-overline">
+                            MÓDULO {mod.number}{mod.senda ? ` · SENDA ${mod.senda}` : ""}
+                          </span>
+                        </div>
+                        {prog.completed ? (
+                          <Chip tone="green" icon="workspace_premium">{mod.medal}</Chip>
+                        ) : !modOpen ? (
+                          <Chip icon="lock">Bloqueado</Chip>
+                        ) : (
+                          <span className="l-small" style={{ fontWeight: 600, color: "var(--l-blue-500)" }}>
+                            {prog.completedCount}/{prog.totalLessons}
+                          </span>
+                        )}
+                      </div>
+
+                      <div>
+                        <strong style={{ display: "block", fontSize: 17, lineHeight: "22px", fontWeight: 700 }}>{mod.title}</strong>
+                        <p className="l-small" style={{ marginTop: 4 }}>
+                          {mod.lessons.length} lecciones · {mod.durationMin} min · Reto final: {mod.p10.title}
+                        </p>
+                      </div>
+
+                      {modOpen && <Bar value={prog.completed ? 100 : pct} tone={prog.completed ? "green" : "blue"} label={mod.title} />}
+                    </>
+                  );
+
+                  return modOpen ? (
+                    <Link key={mod.slug} href={`/app/aprender/${mod.slug}`} className={`ac-mod-card ${isCurrent ? "current" : ""}`}>
+                      {content}
+                    </Link>
+                  ) : (
+                    <div key={mod.slug} className="ac-mod-card locked" aria-disabled="true">
+                      {content}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
       </div>
+
+      {pickingLevel?.sendas && (
+        <Sheet title={`Elige tu senda · Nivel ${pickingLevel.level}`} onClose={() => setPickingLevel(null)}>
+          <div className="l-sheet-title">
+            <h2>Elige tu senda</h2>
+            <button type="button" className="l-round light" aria-label="Cerrar" onClick={() => setPickingLevel(null)}>
+              <Icon name="close" />
+            </button>
+          </div>
+          <p className="l-muted">
+            Tú decides en qué orden completar el Nivel {pickingLevel.level}. Al terminar una senda pasarás automáticamente a la siguiente.
+          </p>
+          <div className="l-stack" style={{ gap: 10 }}>
+            {(["A", "B"] as const).map((key) => {
+              const s = pickingLevel.sendas![key];
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className={`ac-senda-card ${sendaPrefs[pickingLevel.level] === key ? "active" : ""}`}
+                  onClick={() => chooseSenda(pickingLevel.level, key)}
+                >
+                  <Chip tone="blue">Senda {key}</Chip>
+                  <strong style={{ fontSize: 16 }}>{s.title}</strong>
+                  <small>{s.subtitle}</small>
+                </button>
+              );
+            })}
+          </div>
+        </Sheet>
+      )}
     </Screen>
   );
 }
