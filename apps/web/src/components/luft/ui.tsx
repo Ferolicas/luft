@@ -75,8 +75,8 @@ export function Button({ children, variant = "primary", arrow = false, icon, sma
   return <button className={className} type={type} disabled={disabled} onClick={onClick}>{content}</button>;
 }
 
-export function Card({ children, className = "", as: Tag = "section" }: { children: React.ReactNode; className?: string; as?: "section" | "div" | "article" | "form" }) {
-  return <Tag className={`l-card ${className}`}>{children}</Tag>;
+export function Card({ children, className = "", style, as: Tag = "section" }: { children: React.ReactNode; className?: string; style?: React.CSSProperties; as?: "section" | "div" | "article" | "form" }) {
+  return <Tag className={`l-card ${className}`} style={style}>{children}</Tag>;
 }
 
 /** Single choice inside a `role="radiogroup"`. */
@@ -106,9 +106,9 @@ export function Chip({ children, tone = "", dot = false, icon, large = false }: 
   return <span className={`l-chip ${tone} ${dot ? "dot" : ""} ${large ? "lg" : ""}`}>{icon && <Icon name={icon} size={large ? 18 : 14} />}{children}</span>;
 }
 
-export function Bar({ value, tone = "", label }: { value: number; tone?: "" | "violet" | "amber" | "green" | "on-blue"; label?: string }) {
+export function Bar({ value, tone = "", label }: { value: number; tone?: "" | "blue" | "violet" | "amber" | "green" | "on-blue"; label?: string }) {
   const percent = Math.max(0, Math.min(100, value));
-  return <div className={`l-bar ${tone}`} role="progressbar" aria-label={label} aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${percent}%` }} /></div>;
+  return <div className={`l-bar ${tone === "blue" ? "" : tone}`} role="progressbar" aria-label={label} aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${percent}%` }} /></div>;
 }
 
 export function Segments({ total, done }: { total: number; done: number }) {
@@ -157,11 +157,12 @@ export function ColombiaFlag() {
 const digits = (value: string) => value.replace(/\D/g, "").slice(0, 12);
 export const formatCOP = (value: number | string | null | undefined) => `$ ${new Intl.NumberFormat("es-CO").format(Number(value ?? 0))}`;
 
-export function MoneyInput({ value, onChange, placeholder = "Ingresa el valor", label, compact = false }: { value: number | null; onChange: (value: number | null) => void; placeholder?: string; label: string; compact?: boolean }) {
+export function MoneyInput({ value, onChange, placeholder = "Ingresa el valor", label, compact = false, centered = false }: { value: number | null; onChange: (value: number | null) => void; placeholder?: string; label: string; compact?: boolean; centered?: boolean }) {
+  const formatted = value == null ? "" : centered ? `$${new Intl.NumberFormat("es-CO").format(Number(value))}` : formatCOP(value);
   return (
-    <span className={`l-input money ${compact ? "compact" : ""} ${value ? "valid" : ""}`}>
-      <input inputMode="numeric" aria-label={label} placeholder={placeholder} value={value == null ? "" : formatCOP(value)} onChange={(event) => { const raw = digits(event.target.value); onChange(raw ? Number(raw) : null); }} />
-      {!compact && value ? <span className="trailing"><Icon name="check_circle_fill" size={24} /></span> : null}
+    <span className={`l-input money ${compact ? "compact" : ""} ${centered ? "centered" : ""} ${value ? "valid" : ""}`}>
+      <input inputMode="numeric" aria-label={label} placeholder={placeholder} value={formatted} onChange={(event) => { const raw = digits(event.target.value); onChange(raw ? Number(raw) : null); }} />
+      {!compact && !centered && value ? <span className="trailing"><Icon name="check_circle_fill" size={24} /></span> : null}
     </span>
   );
 }

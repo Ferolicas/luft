@@ -395,3 +395,24 @@ Operation panel and partner portals in `apps/web`. They keep the panel language 
 - A credit that pays out money (`TRANSFER`) becomes a loan only when finance registers the real transfer in `/admin/credito/desembolsos`.
 - A policy version is edited only in `BORRADOR`; the buttons shown are exactly `allowedTransitions`; returning to draft and suspending require a note; approval by the same person fails with `independent_approval_required` while another RISK/SUPERADMIN account exists.
 - Irreversible actions (decision, write-off, activation, disbursement, institution decision) go through a confirmation dialog.
+
+
+## Entrega 2026-12: Correcciones Jóvenes/Senior y Academia LUFT
+
+- **LUFT Jóvenes (`LUFT_Joven_-_PDF_Correcciones.pdf`)**:
+  - Registro paso 4 (`components/luft/auth.tsx`): omite el checkbox opcional de consulta en Datacrédito/TransUnion para usuarios Jóvenes y tras verificar teléfono navega a `/app` en lugar de `/app/puntaje`.
+  - Ingresos y gastos (`components/luft/money-form.tsx`, `money-ledger.tsx`, `components/luft/ui.tsx`): montos centrados en `MoneyInput`, tipografía y tarjetas ampliadas, eliminación del espacio vacío antes del CTA, tarjeta resumen centrada en `/app/ingresos`.
+  - Home Jóvenes (`components/luft/youth-home.tsx`): eliminación del badge "Te queda ..." en `Tu plata en <mes>` y ajuste de tipografía/espaciado en la tarjeta de crédito.
+  - Progreso (`/app/progreso`): flecha atrás en header, íconos circulares y tamaños ajustados en la tarjeta de estadísticas, barras de progreso y días restantes en misiones, ocultamiento de la misión de perfil financiero para Jóvenes.
+  - Perfil (`/app/perfil`) y navegación de escritorio (`components/luft/desktop.tsx`): separación estricta de secciones Senior (sin perfil financiero, puntaje, Mi ruta, Oportunidades, LUFT Familia, Renta ni Formalización para Jóvenes); tarjetas individuales espaciadas por ítem en Senior.
+  - Ilustración `public/luft/modulo-score.svg`: ojos de Lufty corregidos.
+- **LUFT Senior (`LUFT-CORRECCIONES-SENIOR-2.pdf`)**:
+  - Inicio (`/app` y `RouteSummaryCard`): accesos rápidos inmediatamente debajo de la tarjeta principal de crédito; encabezado `Mi ruta | Ver toda mi ruta` fuera y arriba de la tarjeta; `Siguiente etapa` en una sola línea; cabecera azul más profunda.
+  - Mi ruta (`/app/ruta`) y nuevas pantallas dedicadas `/app/ruta/perfil`, `/app/ruta/seguimiento` (pestañas `Historial` | `Evidencias`) y `/app/ruta/etapa/[stage]`.
+  - Mis finanzas (`/app/finanzas`) y Tarjetas (`/app/finanzas/tarjetas`): carrusel interactivo con ilustración de tarjeta (`VisualCreditCard`) que actualiza las métricas por tarjeta y abre directamente el detalle de la tarjeta seleccionada; en detalle, `Registrar compra` es acción primaria y `Simular una compra` secundaria.
+  - Open Finance (`/app/finanzas/conexiones`): rediseño de resumen (3 tarjetas de beneficios + pasos numerados), paso 1 con radio buttons de entidades, paso 2 con confirmación separada y pantalla de confirmación `¡Autorización lista!` con tarjeta glass y línea de tiempo.
+  - LUFT Familia (`/app/familia`), Mis proyectos (`/app/proyectos`) y Oportunidades (`/app/oportunidades`): alineados al diseño Figma (tabs pill `Hogar | Metas`, CTA `+ Invitar a mi familia`, tarjetas de proyectos con ícono de estado y CTA inferior, sección `Tu actividad`).
+- **Academia LUFT (`LUFT Academia.fig` + especificación 168 pp.)**:
+  - Catálogo completo en `apps/web/src/lib/academia-data.json` y `apps/web/src/lib/academia.ts` (4 niveles, 11 módulos, 54 lecciones, 162 ejercicios, 11 quizzes finales) más migración aditiva `apps/api/prisma/luft/migrations/202612030001_academia_luft_modules` y soporte `completedKeys`/`quizPassed`/`moduleSlug` en `apps/api/src/luft/luft.service.ts`.
+  - 7 plantillas reutilizables de minijuegos (`components/luft/academia/templates.tsx`: Completa la frase, Verdadero o falso, Ronda rápida con tiempo extendido ×2, Historia interactiva, Memoria 6 parejas, Sopa de letras 8×8 por toque, Adivina la palabra) + minijuegos finales P10 por módulo (`components/luft/academia/final-games.tsx`: Termómetro de Tranquilidad, Reto del Emprendedor, Máquina del Tiempo y escenarios P10).
+  - Rutas `/app/aprender` (mapa con elección de senda en Niveles 2 y 3 y desbloqueo secuencial al completar todas las sendas), `/app/aprender/[slug]`, `/app/aprender/[slug]/[lesson]` y `/app/aprender/[slug]/reto` (aprobación con 8/10, medalla y repaso de lecciones falladas).

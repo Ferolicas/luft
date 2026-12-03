@@ -9,7 +9,7 @@ import { Bar, Button, Carousel, Chip, Header, Icon, Lufty, Screen, Segments, Spa
 import { api, money } from "@/lib/api";
 import { installmentsLabel, isSettled, nextInstallment, planSteps } from "@/lib/credit";
 import { shortDate } from "@/lib/journey";
-import { expenseMeta, formatHourCO, leftAfter, monthLabelEs, todayISO, type MoneyView } from "@/lib/money";
+import { expenseMeta, formatHourCO, monthLabelEs, todayISO, type MoneyView } from "@/lib/money";
 import type { DashboardData } from "@/lib/types";
 
 const YOUTH_TIPS: Array<{ color: string; tint: string; mood: "wink" | "happy"; icon: IconName; label: string; title: string; body: string }> = [
@@ -46,7 +46,6 @@ export function YouthHome({ user: propUser, data: propData }: { user?: SessionUs
     todayByCategory.set(item.category, (todayByCategory.get(item.category) ?? 0) + item.amountCOP);
   }
   const monthTotalSpent = Math.max(1, (ledger?.summary.expenseCOP ?? 0) + installmentReserve);
-  const leftCOP = ledger ? leftAfter(ledger.summary, installmentReserve) : 0;
 
   return (
     <Screen className="d-home">
@@ -81,10 +80,9 @@ export function YouthHome({ user: propUser, data: propData }: { user?: SessionUs
               ) : (
                 <>
                   <div className="l-row between">
-                    <span className="l-row" style={{ gap: 8, fontSize: 14, fontWeight: 500, color: "var(--l-n-600)" }}>
-                      <Icon name="account_balance_wallet" size={18} />Tu plata en {currentMonth}
+                    <span className="l-row" style={{ gap: 8, fontSize: 15, fontWeight: 500, color: "var(--l-n-700)", whiteSpace: "nowrap" }}>
+                      <Icon name="account_balance_wallet" size={20} />Tu plata en {currentMonth}
                     </span>
-                    <Chip tone={leftCOP >= 0 ? "green" : "red"}>Te queda {money(leftCOP)}</Chip>
                   </div>
                   <div className="l-stack" style={{ gap: 2 }}>
                     <span className="l-small">Gastaste</span>
@@ -158,9 +156,9 @@ export function YouthHome({ user: propUser, data: propData }: { user?: SessionUs
                     <strong style={{ fontSize: 14, fontWeight: 500 }}>Tu plan de pagos</strong>
                     <Link href="/app/credito" className="l-link" style={{ fontSize: 13 }}>Ver plan</Link>
                   </div>
-                  <div className="l-row" style={{ gap: 28 }}>
-                    <div className="l-stack" style={{ gap: 2 }}><span className="l-small">Vence</span><strong style={{ fontSize: 16, fontWeight: 500 }}>{shortDate(next.dueDate)}</strong></div>
-                    <div className="l-stack" style={{ gap: 2 }}><span className="l-small">Pagadas</span><strong style={{ fontSize: 16, fontWeight: 500 }}>{paidCount} de {rows.length}</strong></div>
+                  <div className="l-row between">
+                    <div className="l-stack" style={{ gap: 2 }}><span className="l-small">Vence</span><strong style={{ fontSize: 16, fontWeight: 600 }}>{shortDate(next.dueDate)}</strong></div>
+                    <div className="l-stack" style={{ gap: 2, textAlign: "right" }}><span className="l-small">Pagadas</span><strong style={{ fontSize: 16, fontWeight: 600 }}>{paidCount} de {rows.length}</strong></div>
                   </div>
                   <Button href="/app/pagar">Pagar cuota</Button>
                 </>

@@ -1,0 +1,4575 @@
+[
+  {
+    "number": 1,
+    "slug": "domina-tu-caja-diaria",
+    "level": 1,
+    "levelTitle": "RECONOCER DÓNDE ESTOY PARADO",
+    "senda": null,
+    "title": "Domina tu caja diaria",
+    "openingMessage": "Todo viaje empieza por saber dónde estás. Antes de pensar en grande, miremos cuánta plata te entra, en qué se va y cuánta tienes hoy. Sin regaños: casi nadie nos enseñó esto».",
+    "closingMessage": "Ya sabes contar lo que entra, repartirlo, ver las fugas, saber lo que de verdad tienes y guardar para un imprevisto. Quien administra la plata en tu casa conoce ese esfuerzo; ahora tú también lo estás practicando».",
+    "medal": "Resiliencia",
+    "p10": {
+      "kind": "termometro",
+      "title": "El Termómetro de Tranquilidad",
+      "description": "«El Termómetro de Tranquilidad»: un simulador con dos deslizadores (gasto semanal básico y ahorro por semana) que calcula en cuántas semanas la persona llega a una meta, como un celular nuevo, sin pedir prestado. Al final puede crear el proyecto de ahorro en Mis proyectos. Es una referencia para su propio plan: no es un puntaje de crédito y nadie más lo ve. Pantallas en Figma: Academia / Lección 1.5 — Termómetro de Tranquilidad · Academia / Lección 1.5 — Precio del celular (hoja)"
+    },
+    "durationMin": 15,
+    "lessons": [
+      {
+        "id": "1.1",
+        "title": "Mide tu ingreso real (fijo vs. variable)",
+        "cardTitle": "¿Cuánto te entra?",
+        "objective": "Que sepas cuánta plata te entra al mes y qué parte es segura.",
+        "singleIdea": "Se planea con lo fijo; lo variable es un extra cuando ya está en el bolsillo.",
+        "closingQuote": "Primero lo seguro; lo demás, cuando llegue».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "1.1-E1",
+            "type": "question",
+            "prompt": "¿Cuál es un ingreso fijo?",
+            "options": [
+              "La venta de unos tenis usados",
+              "El apoyo de $300.000 que llega cada quincena",
+              "La propina de un turno"
+            ],
+            "correct": 1,
+            "explain": "Se conoce el monto y la fecha."
+          },
+          {
+            "id": "1.1-E2",
+            "template": 2,
+            "screenText": "¿Verdadero o falso?",
+            "explain": "Falso. Lo prometido no sirve para pagar el pasaje de hoy: no cuenta hasta que llegue.",
+            "wrongHint": "Una promesa no es plata en el bolsillo. Cuéntala el día que llegue».",
+            "type": "true_false",
+            "statement": "Un amigo te debe $80.000 y promete pagarte la otra semana. Ya puedes contar esa plata como disponible.",
+            "answer": false
+          },
+          {
+            "id": "1.1-E3",
+            "type": "question",
+            "prompt": "¿Con qué se arma el plan del mes?",
+            "options": [
+              "Con el ingreso fijo",
+              "Con el mejor mes de turnos",
+              "Con el cupo de una tarjeta"
+            ],
+            "correct": 0,
+            "explain": "Es la plata más segura; el cupo es plata prestada."
+          }
+        ]
+      },
+      {
+        "id": "1.2",
+        "title": "Arma tu mapa de gastos y presupuesto",
+        "cardTitle": "¿En qué se te va?",
+        "objective": "Que repartas tu ingreso fijo en pocas categorías antes de gastarlo.",
+        "singleIdea": "Presupuesto es decidir para dónde va la plata antes de que se vaya.",
+        "closingQuote": "Dale destino a tu plata antes de que ella lo escoja».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "1.2-E1",
+            "template": 1,
+            "screenText": "Completa la frase",
+            "explain": "«antes». El presupuesto decide el destino de la plata antes de que se vaya.",
+            "wrongHint": "Si ya la gastaste, eso es un registro. El presupuesto va primero",
+            "type": "fill_blank",
+            "sentence": "Un presupuesto es un reparto de la plata hecho ___ de gastarla.",
+            "bank": [
+              "antes",
+              "después",
+              "en vez",
+              "cerca"
+            ],
+            "answer": "antes"
+          },
+          {
+            "id": "1.2-E2",
+            "type": "question",
+            "prompt": "¿Cuál es un gasto que suele repetirse casi igual cada mes?",
+            "options": [
+              "El plan de celular",
+              "Un antojo en el centro comercial",
+              "Un regalo de cumpleaños"
+            ],
+            "correct": 0,
+            "explain": "Se cobra en fechas y montos parecidos."
+          },
+          {
+            "id": "1.2-E3",
+            "template": 4,
+            "screenText": "Historia · Escena 1 de 1",
+            "explain": "Lufty: «¡Eso! Primero se mira lo real y después se reparte».",
+            "wrongHint": "Con cifras inventadas o con más plata seguiría sin saber a dónde se va. Primero toca mirar lo real",
+            "type": "story_chat",
+            "luftyMessage": "José no sabe en qué se le va la plata y quiere armar sus sobres. ¿Qué le recomiendas primero?",
+            "options": [
+              "Inventar cifras para llenar los sobres",
+              "Pedir más plata en la casa",
+              "Registrar sus gastos durante 7 días"
+            ],
+            "correct": 2
+          }
+        ]
+      },
+      {
+        "id": "1.3",
+        "title": "Frena las fugas invisibles de tu bolsillo",
+        "cardTitle": "Los gastos hormiga",
+        "objective": "Que veas cuánto suman al mes tus gastos pequeños y decidas cuáles conservar.",
+        "singleIdea": "Un gasto pequeño que se repite deja de ser pequeño.",
+        "closingQuote": "La hormiga es pequeña; la fila, no tanto».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "1.3-E1",
+            "template": 7,
+            "screenText": "Adivina la palabra",
+            "explain": "Lo que lo define es que es pequeño y se repite.",
+            "wrongHint": "Piensa en un animal pequeñito que carga de a poquito",
+            "type": "guess_word",
+            "word": "HORMIGA",
+            "hint": "Gasto pequeño y frecuente que, sumado, pesa"
+          },
+          {
+            "id": "1.3-E2",
+            "type": "question",
+            "prompt": "Gastas $4.000 cinco días a la semana. ¿Cuánto es en cuatro semanas?",
+            "options": [
+              "$80.000",
+              "$20.000",
+              "$40.000"
+            ],
+            "correct": 0,
+            "explain": "$4.000 × 5 × 4 = $80.000."
+          },
+          {
+            "id": "1.3-E3",
+            "type": "question",
+            "prompt": "Después de sumar tus gastos hormiga, ¿qué sigue?",
+            "options": [
+              "Prohibirte todos los gustos",
+              "Decidir cuáles conservas y cuál reduces",
+              "Dejar de anotar para no preocuparte"
+            ],
+            "correct": 1,
+            "explain": "La idea es elegir con información, sin castigo."
+          }
+        ]
+      },
+      {
+        "id": "1.4",
+        "title": "Calcula tu saldo real disponible",
+        "cardTitle": "Lo que tienes de verdad",
+        "objective": "Que calcules cuánto puedes usar hoy sin contar plata prometida ni prestada.",
+        "singleIdea": "Saldo real es lo que tienes hoy menos lo que ya está comprometido.",
+        "closingQuote": "Cuenta lo que tienes, no lo que esperas».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "1.4-E1",
+            "template": 3,
+            "screenText": "Responde antes de que se acabe el tiempo",
+            "explain": "Suma la plata propia que puedes usar hoy; el cupo es prestado y lo prometido todavía no llega.",
+            "wrongHint": "Pregúntate: ¿es mía y la puedo usar hoy?",
+            "type": "rapid_round",
+            "fixedQuestion": "¿Suma a tu saldo real hoy?",
+            "items": [
+              {
+                "text": "El efectivo que tienes en el bolsillo",
+                "answer": true
+              },
+              {
+                "text": "El cupo de tu tarjeta de crédito",
+                "answer": false
+              },
+              {
+                "text": "Lo que un amigo promete pagarte",
+                "answer": false
+              },
+              {
+                "text": "El saldo de tu billetera digital",
+                "answer": true
+              },
+              {
+                "text": "La plata de tu cuenta de ahorros",
+                "answer": true
+              }
+            ]
+          },
+          {
+            "id": "1.4-E2",
+            "type": "question",
+            "prompt": "Tienes $120.000 y pendientes por $70.000. ¿Cuál es tu saldo real?",
+            "options": [
+              "$190.000",
+              "$50.000",
+              "$120.000"
+            ],
+            "correct": 1,
+            "explain": "$120.000 − $70.000 = $50.000."
+          },
+          {
+            "id": "1.4-E3",
+            "template": 5,
+            "screenText": "Encuentra las parejas",
+            "explain": "Cada término va con su definición. El cupo es plata prestada que hay que devolver.",
+            "wrongHint": "Voltea otra vez: cada palabra tiene una sola pareja",
+            "type": "memory",
+            "pairs": [
+              {
+                "term": "Cupo",
+                "definition": "Plata prestada"
+              },
+              {
+                "term": "Saldo real",
+                "definition": "Lo que tienes menos lo comprometido"
+              },
+              {
+                "term": "Pendiente",
+                "definition": "Pago ya comprometido"
+              },
+              {
+                "term": "Ingreso fijo",
+                "definition": "Monto y fecha conocidos"
+              },
+              {
+                "term": "Efectivo",
+                "definition": "Plata en el bolsillo"
+              },
+              {
+                "term": "Gasto hormiga",
+                "definition": "Pequeño y repetido"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "1.5",
+        "title": "Construye tu fondo de emergencia",
+        "cardTitle": "Tu colchón",
+        "objective": "Que definas una primera meta de plata para imprevistos y hagas el primer aporte.",
+        "singleIdea": "El colchón es plata apartada solo para imprevistos y se arma de a poco.",
+        "closingQuote": "El golpe no avisa; el colchón se prepara antes».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "1.5-E1",
+            "type": "question",
+            "prompt": "¿Para cuál de estas cosas es el colchón?",
+            "options": [
+              "Un daño inesperado del celular",
+              "Las boletas de un concierto",
+              "Unos tenis en descuento"
+            ],
+            "correct": 0,
+            "explain": "Es un imprevisto; lo demás son gustos o metas."
+          },
+          {
+            "id": "1.5-E2",
+            "type": "question",
+            "prompt": "Tu meta es $300.000 y apartas $20.000 por semana. ¿En cuántas semanas llegas?",
+            "options": [
+              "10",
+              "20",
+              "15"
+            ],
+            "correct": 2,
+            "explain": "$300.000 ÷ $20.000 = 15."
+          },
+          {
+            "id": "1.5-E3",
+            "template": 6,
+            "screenText": "Usaste el colchón en una urgencia. Encuentra 5 palabras de lo que sigue",
+            "explain": "Usarlo era el propósito; ahora se repone poco a poco, a tu ritmo, sin endeudarte.",
+            "wrongHint": "Usar el colchón no es fallar. Busca también en vertical",
+            "type": "word_search",
+            "words": [
+              "REPONER",
+              "COLCHON",
+              "POCO",
+              "RITMO",
+              "AHORRO"
+            ]
+          }
+        ]
+      }
+    ],
+    "quiz": [
+      {
+        "id": "Q1-P1",
+        "type": "question",
+        "prompt": "En los últimos tres meses tus turnos dieron $90.000, $0 y $150.000. ¿Cómo los usas al planear el mes?",
+        "options": [
+          "Planeo con su promedio, $80.000, como si fuera seguro",
+          "Planeo con lo fijo y uso los turnos como extra cuando lleguen",
+          "Planeo con el mejor mes, $150.000"
+        ],
+        "correct": 1,
+        "explain": "Un mes de turnos puede ser $0; lo variable se decide cuando ya está en el bolsillo.",
+        "lessonRef": "1.1"
+      },
+      {
+        "id": "Q1-P2",
+        "type": "question",
+        "prompt": "¿Qué dos preguntas te dicen si una entrada es fija?",
+        "options": [
+          "¿Es mucha plata? ¿Me la dio la familia?",
+          "¿Llega en efectivo? ¿La puedo gastar ya?",
+          "¿Sé cuánto llega? ¿Sé cuándo llega?"
+        ],
+        "correct": 2,
+        "explain": "Si una de las dos falla, todavía no es fijo.",
+        "lessonRef": "1.1"
+      },
+      {
+        "id": "Q1-P3",
+        "type": "question",
+        "prompt": "Recibes $500.000 fijos y tus sobres suman $540.000. ¿Qué haces?",
+        "options": [
+          "Ajusto un sobre que se pueda mover, antes de gastar",
+          "Gasto y a fin de mes miro qué faltó",
+          "Cubro los $40.000 con el cupo de la tarjeta"
+        ],
+        "correct": 0,
+        "explain": "Si la suma se pasa, se ajusta antes de gastar, no después.",
+        "lessonRef": "1.2"
+      },
+      {
+        "id": "Q1-P4",
+        "type": "question",
+        "prompt": "¿Cuál de estos es un gasto variable?",
+        "options": [
+          "El plan de celular",
+          "Una suscripción mensual",
+          "Los domicilios de la semana"
+        ],
+        "correct": 2,
+        "explain": "Cambia de una semana a otra; los otros dos se repiten casi igual.",
+        "lessonRef": "1.2"
+      },
+      {
+        "id": "Q1-P5",
+        "type": "question",
+        "prompt": "Compras un jugo de $3.000 cuatro veces por semana. ¿Cuánto es en cuatro semanas?",
+        "options": [
+          "$48.000",
+          "$12.000",
+          "$36.000"
+        ],
+        "correct": 0,
+        "explain": "$3.000 × 4 × 4 = $48.000.",
+        "lessonRef": "1.3"
+      },
+      {
+        "id": "Q1-P6",
+        "type": "question",
+        "prompt": "Pagas una suscripción de $20.000 al mes. Al proyectar tus gastos hormiga de cuatro semanas, ¿cómo la sumas?",
+        "options": [
+          "Cuatro veces: $80.000",
+          "Una sola vez: $20.000",
+          "No la sumo porque es pequeña"
+        ],
+        "correct": 1,
+        "explain": "Se cobra una vez al mes; lo semanal se multiplica por cuatro, la suscripción no.",
+        "lessonRef": "1.3"
+      },
+      {
+        "id": "Q1-P7",
+        "type": "question",
+        "prompt": "Tienes $30.000 en efectivo, $70.000 en la billetera y $50.000 en la cuenta. Esta semana pagas $60.000 de celular y pasajes, y un amigo te debe $40.000. ¿Cuál es tu saldo real?",
+        "options": [
+          "$90.000",
+          "$130.000",
+          "$150.000"
+        ],
+        "correct": 0,
+        "explain": "$150.000 − $60.000 = $90.000. Lo que te deben no cuenta hasta que llegue.",
+        "lessonRef": "1.4"
+      },
+      {
+        "id": "Q1-P8",
+        "type": "question",
+        "prompt": "Tu saldo real es $80.000 y faltan 8 días para que te llegue plata. ¿Cuánto tienes por día?",
+        "options": [
+          "$8.000",
+          "$640.000",
+          "$10.000"
+        ],
+        "correct": 2,
+        "explain": "$80.000 ÷ 8 = $10.000, y de ahí salen todos los gastos de esos días.",
+        "lessonRef": "1.4"
+      },
+      {
+        "id": "Q1-P9",
+        "type": "question",
+        "prompt": "Tu meta de colchón es $400.000 y ya tienes $100.000. Si apartas $20.000 por semana, ¿en cuántas semanas llegas?",
+        "options": [
+          "20",
+          "15",
+          "5"
+        ],
+        "correct": 1,
+        "explain": "($400.000 − $100.000) ÷ $20.000 = 15 semanas. MINIJUEGO FINAL (P10)",
+        "lessonRef": "1.5"
+      }
+    ]
+  },
+  {
+    "number": 2,
+    "slug": "habla-de-plata-en-casa",
+    "level": 1,
+    "levelTitle": "RECONOCER DÓNDE ESTOY PARADO",
+    "senda": null,
+    "title": "Habla de plata con criterio en casa",
+    "openingMessage": "En muchas casas de plata se habla poco, o solo cuando falta. Aquí vamos a hablarla con números, con calma y con respeto por quien la pone. El paso es grande: de “me dan” a “yo administro”».",
+    "closingMessage": "Ya traduces las palabras raras, sabes lo que cuesta tu vida, administras una parte, pides con plan y revisas qué queda a tu nombre. Gracias a quien aporta en tu casa, y a ti por hacerte cargo de tu parte».",
+    "medal": "Acuerdo Claro",
+    "p10": {
+      "kind": "pacto",
+      "title": "Pacto en Casa",
+      "description": "«El Pacto en Casa»: simulador de decisión familiar con generador de acuerdo. La persona decide si comparte el acuerdo; la familia puede ver metas y avance, nunca gastos, saldo ni puntaje. No tiene plantilla en Figma: se arma reutilizando los componentes de las plantillas de juegos y del quiz."
+    },
+    "durationMin": 15,
+    "lessons": [
+      {
+        "id": "2.1",
+        "title": "Traduce el lenguaje financiero a tu día a día",
+        "cardTitle": "El idioma de la plata",
+        "objective": "Que traduzcas una palabra financiera a lo que significa para tu bolsillo.",
+        "singleIdea": "Ante una palabra rara, pregunta cuánto cuesta, cuándo se paga y qué pasa si no.",
+        "closingQuote": "Antes de decir que sí, pregunta qué significa».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "2.1-E1",
+            "template": 5,
+            "screenText": "Encuentra las parejas",
+            "explain": "El extracto muestra qué pasó y cuánto se debe pagar; las demás parejas son el vocabulario del traductor de Lufty.",
+            "wrongHint": "Recuerda las tres preguntas: ¿cuánto cuesta?, ¿cuándo se paga?, ¿qué pasa si no?",
+            "type": "memory",
+            "pairs": [
+              {
+                "term": "Extracto",
+                "definition": "Resumen del periodo"
+              },
+              {
+                "term": "Mora",
+                "definition": "Pago atrasado"
+              },
+              {
+                "term": "Fecha límite",
+                "definition": "Último día sin atraso"
+              },
+              {
+                "term": "Pago mínimo",
+                "definition": "Lo menos para no atrasarte"
+              },
+              {
+                "term": "Cuota",
+                "definition": "Pago de cada periodo"
+              },
+              {
+                "term": "E.A.",
+                "definition": "Tasa de un año"
+              }
+            ]
+          },
+          {
+            "id": "2.1-E2",
+            "template": 7,
+            "screenText": "Adivina la palabra",
+            "explain": "Estar en mora es tener un atraso en el pago.",
+            "wrongHint": "Es una palabra corta, de cuatro letras, que nadie quiere ver en su extracto",
+            "type": "guess_word",
+            "word": "MORA",
+            "hint": "Lo que pasa cuando no pagas a tiempo"
+          },
+          {
+            "id": "2.1-E3",
+            "type": "question",
+            "prompt": "Una tasa de 2 % M.V. frente a 24 % en un año:",
+            "options": [
+              "Es exactamente 24 % E.A.",
+              "Es 2 % E.A.",
+              "Equivale a cerca de 26,8 % E.A., más que 24 %"
+            ],
+            "correct": 2,
+            "explain": "La efectiva anual cuenta interés sobre interés."
+          }
+        ]
+      },
+      {
+        "id": "2.2",
+        "title": "Calcula el costo real de tu estilo de vida",
+        "cardTitle": "¿Cuánto cuestas al mes?",
+        "objective": "Que sumes lo que cuesta tu vida cada mes y sepas quién pone cada parte.",
+        "singleIdea": "Tu vida tiene un costo mensual, aunque muchas cuentas no pasen por tus manos.",
+        "closingQuote": "Lo que no pagas tú, igual cuesta; míralo y agradece».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "2.2-E1",
+            "type": "question",
+            "prompt": "Pagan $600.000 cada semestre por un curso. ¿Cuánto es por mes?",
+            "options": [
+              "$600.000",
+              "$50.000",
+              "$100.000"
+            ],
+            "correct": 2,
+            "explain": "$600.000 ÷ 6 = $100.000."
+          },
+          {
+            "id": "2.2-E2",
+            "template": 2,
+            "screenText": "¿Verdadero o falso?",
+            "explain": "Falso. También entra lo que otra persona paga por ti: aunque no pase por tus manos, alguien lo paga.",
+            "wrongHint": "Piensa en el arriendo o en la matrícula que paga tu casa: también son parte de tu vida",
+            "type": "true_false",
+            "statement": "En el costo de tu vida solo cuenta lo que sale de tu billetera.",
+            "answer": false
+          },
+          {
+            "id": "2.2-E3",
+            "type": "question",
+            "prompt": "¿Para qué sirve hacer esta lista en casa?",
+            "options": [
+              "Para que te sientas en deuda",
+              "Para entender las decisiones de la casa y acordar tu parte",
+              "Para que tu familia vigile tu celular"
+            ],
+            "correct": 1,
+            "explain": "Es información para conversar, sin culpa ni vigilancia."
+          }
+        ]
+      },
+      {
+        "id": "2.3",
+        "title": "Asume la administración de tu presupuesto fijo",
+        "cardTitle": "De «me dan» a «administro»",
+        "objective": "Que acuerdes un monto fijo con fecha y te encargues de repartirlo.",
+        "singleIdea": "Administrar es recibir un monto fijo, repartirlo tú y responder por tus gastos.",
+        "closingQuote": "Que te den es un apoyo; repartirlo bien ya es tuyo».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "2.3-E1",
+            "type": "question",
+            "prompt": "¿Qué cambia al pasar a «yo administro»?",
+            "options": [
+              "Ya no necesitas llevar cuentas",
+              "La casa deja de apoyarte en todo",
+              "Recibes un monto acordado y respondes por su reparto"
+            ],
+            "correct": 2,
+            "explain": "El apoyo se organiza y tú te encargas de una parte."
+          },
+          {
+            "id": "2.3-E2",
+            "template": 4,
+            "screenText": "Historia · Escena 1 de 1",
+            "explain": "Lufty: «Muy bien. Con esos datos se ajusta el acuerdo».",
+            "wrongHint": "Abandonar u ocultar no arregla el sobre. El primer mes sirve justamente para ajustar",
+            "type": "story_chat",
+            "luftyMessage": "Es la primera semana de tu nuevo acuerdo y el sobre de almuerzos ya se acabó. ¿Qué haces?",
+            "options": [
+              "Revisar el reparto y conversarlo en casa",
+              "Abandonar el plan",
+              "Ocultarlo y pedir plata de afán"
+            ],
+            "correct": 0
+          },
+          {
+            "id": "2.3-E3",
+            "template": 1,
+            "screenText": "Completa la frase",
+            "explain": "«fecha». Así nadie tiene que adivinar. La clave no se comparte.",
+            "wrongHint": "¿Cuándo llega la plata? Eso también tiene que quedar escrito",
+            "type": "fill_blank",
+            "sentence": "El acuerdo debe decir el monto, la ___ y qué gastos asume cada quien.",
+            "bank": [
+              "fecha",
+              "clave",
+              "contraseña",
+              "cédula"
+            ],
+            "answer": "fecha"
+          }
+        ]
+      },
+      {
+        "id": "2.4",
+        "title": "Negocia acuerdos y préstamos familiares con plan",
+        "cardTitle": "Pedir y prestar con números",
+        "objective": "Que prepares una petición o un préstamo familiar que puedas cumplir.",
+        "singleIdea": "Antes de pedir o prestar en casa, deja claros cuánto, para qué y cómo se cumple.",
+        "closingQuote": "En casa la confianza también se paga a tiempo».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "2.4-E1",
+            "type": "question",
+            "prompt": "¿Cuál propuesta está más completa?",
+            "options": [
+              "«Préstame, después miramos»",
+              "«Son $100.000 para el curso; yo pongo $40.000 y te devuelvo $20.000 cada mes, tres meses, desde el día 1»",
+              "«Necesito plata urgente»"
+            ],
+            "correct": 1,
+            "explain": "Dice cuánto, para qué, el aporte propio y cómo devuelve: $60.000 en tres pagos."
+          },
+          {
+            "id": "2.4-E2",
+            "template": 3,
+            "screenText": "Responde antes de que se acabe el tiempo",
+            "explain": "Un préstamo se devuelve como se acordó, aunque sea en casa y no haya papel firmado.",
+            "wrongHint": "Que sea de la familia no lo vuelve regalo. ¿Hay que devolverlo?",
+            "type": "rapid_round",
+            "fixedQuestion": "¿Es una obligación que hay que devolver?",
+            "items": [
+              {
+                "text": "Un préstamo de tu tía",
+                "answer": true
+              },
+              {
+                "text": "Un regalo de cumpleaños",
+                "answer": false
+              },
+              {
+                "text": "Plata que te prestó tu hermano sin papel firmado",
+                "answer": true
+              },
+              {
+                "text": "La mesada acordada en casa",
+                "answer": false
+              },
+              {
+                "text": "El avance de tu tarjeta de crédito",
+                "answer": true
+              }
+            ]
+          },
+          {
+            "id": "2.4-E3",
+            "type": "question",
+            "prompt": "Ves que no vas a alcanzar a pagar la cuota. ¿Qué haces?",
+            "options": [
+              "Avisar antes de la fecha y proponer un ajuste",
+              "Evitar a tu familiar",
+              "Pedir en otro lado para taparlo"
+            ],
+            "correct": 0,
+            "explain": "Avisar cuida el acuerdo y evita una deuda sobre otra."
+          }
+        ]
+      },
+      {
+        "id": "2.5",
+        "title": "Construye visibilidad bancaria con pagos recurrentes",
+        "cardTitle": "¿Qué queda a tu nombre?",
+        "objective": "Que asumas un pago recurrente y verifiques si queda registrado a tu nombre.",
+        "singleIdea": "Para tu historial no basta con pagar: cuenta lo que está a tu nombre y la entidad reporta.",
+        "closingQuote": "Cumple, y después comprueba qué quedó a tu nombre».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "2.5-E1",
+            "template": 2,
+            "screenText": "¿Verdadero o falso?",
+            "explain": "Falso. Cuenta lo que está a tu nombre y la entidad reporta; pagar por sí solo no basta.",
+            "wrongHint": "Mira a nombre de quién está el servicio",
+            "type": "true_false",
+            "statement": "Si pagas desde tu cuenta un servicio que está a nombre de un familiar, eso crea tu historial.",
+            "answer": false
+          },
+          {
+            "id": "2.5-E2",
+            "template": 6,
+            "screenText": "Encuentra 5 palabras para saber qué aparece a tu nombre",
+            "explain": "Consultar gratis tu propia historia de crédito muestra lo que la central tiene reportado a tu nombre.",
+            "wrongHint": "Busca en todas las direcciones: también hay palabras en vertical",
+            "type": "word_search",
+            "words": [
+              "CONSULTA",
+              "GRATIS",
+              "REPORTE",
+              "NOMBRE",
+              "CENTRAL"
+            ]
+          },
+          {
+            "id": "2.5-E3",
+            "type": "question",
+            "prompt": "Un plan pasa a tu nombre. ¿Qué debes tener presente?",
+            "options": [
+              "Que solo se reportará lo bueno",
+              "Que un atraso también puede quedar registrado",
+              "Que te aprobarán un crédito"
+            ],
+            "correct": 1,
+            "explain": "Figurar como responsable trae las dos caras."
+          }
+        ]
+      }
+    ],
+    "quiz": [
+      {
+        "id": "Q2-P1",
+        "type": "question",
+        "prompt": "¿Cuáles son las tres preguntas del traductor de Lufty?",
+        "options": [
+          "¿Quién lo vende? ¿Es popular? ¿Trae premios?",
+          "¿Cuánto me cuesta? ¿Cuándo se paga? ¿Qué pasa si no pago?",
+          "¿Es nuevo? ¿Lo tiene mi familia? ¿Lo anuncian mucho?"
+        ],
+        "correct": 1,
+        "explain": "Con esas tres, casi cualquier palabra se vuelve algo que puedes decidir.",
+        "lessonRef": "2.1"
+      },
+      {
+        "id": "Q2-P2",
+        "type": "question",
+        "prompt": "¿Qué es la fecha límite de pago?",
+        "options": [
+          "El día en que te entregan el préstamo",
+          "El día en que llega el extracto",
+          "El último día para pagar sin atraso"
+        ],
+        "correct": 2,
+        "explain": "Pasada esa fecha, el pago queda en mora.",
+        "lessonRef": "2.1"
+      },
+      {
+        "id": "Q2-P3",
+        "type": "question",
+        "prompt": "Te muestran una tasa de 2 % M.V. y otra de 25 % E.A. ¿Qué haces antes de compararlas?",
+        "options": [
+          "Las paso a la misma unidad: 2 % M.V. equivale a cerca de 26,8 % E.A.",
+          "Escojo la de 2 %, porque el número es menor",
+          "Multiplico 2 % × 12 y digo que es 24 %"
+        ],
+        "correct": 0,
+        "explain": "En la misma unidad se ve que 2 % M.V. cuesta más que 25 % E.A.",
+        "lessonRef": "2.1"
+      },
+      {
+        "id": "Q2-P4",
+        "type": "question",
+        "prompt": "Un seguro estudiantil cuesta $240.000 al año. ¿Cuánto es por mes?",
+        "options": [
+          "$40.000",
+          "$240.000",
+          "$20.000"
+        ],
+        "correct": 2,
+        "explain": "$240.000 ÷ 12 = $20.000. Lo anual se reparte en doce meses.",
+        "lessonRef": "2.2"
+      },
+      {
+        "id": "Q2-P5",
+        "type": "question",
+        "prompt": "Tu vida cuesta $900.000 al mes y tú pones $180.000. ¿Qué parte pone tu casa?",
+        "options": [
+          "80 %",
+          "20 %",
+          "18 %"
+        ],
+        "correct": 0,
+        "explain": "($900.000 − $180.000) ÷ $900.000 = $720.000 ÷ $900.000 = 80 %.",
+        "lessonRef": "2.2"
+      },
+      {
+        "id": "Q2-P6",
+        "type": "question",
+        "prompt": "Acordaste $400.000 cada día 1, con $200.000 para almuerzos en 20 días de clase. ¿Cuánto tienes por almuerzo?",
+        "options": [
+          "$20.000",
+          "$10.000",
+          "$8.000"
+        ],
+        "correct": 1,
+        "explain": "$200.000 ÷ 20 = $10.000 por día.",
+        "lessonRef": "2.3"
+      },
+      {
+        "id": "Q2-P7",
+        "type": "question",
+        "prompt": "En tu acuerdo quedó escrito que la casa cubre la matrícula y las urgencias de salud. Llega una urgencia de salud. ¿Quién responde?",
+        "options": [
+          "La casa, porque así quedó escrito",
+          "Yo, con mi mesada",
+          "Nadie hasta el otro mes"
+        ],
+        "correct": 0,
+        "explain": "Un acuerdo claro dice qué cubre cada quién; así nadie tiene que adivinar.",
+        "lessonRef": "2.3"
+      },
+      {
+        "id": "Q2-P8",
+        "type": "question",
+        "prompt": "Un curso vale $200.000, tienes $80.000 y puedes apartar máximo $30.000 al mes. Tu tía te presta lo que falta. ¿Qué propuesta puedes cumplir?",
+        "options": [
+          "Devolver $120.000 en un mes",
+          "Devolver «cuando pueda»",
+          "Devolver $30.000 al mes durante 4 meses"
+        ],
+        "correct": 2,
+        "explain": "Faltan $200.000 − $80.000 = $120.000; $120.000 ÷ $30.000 = 4 cuotas que caben en lo que puedes apartar.",
+        "lessonRef": "2.4"
+      },
+      {
+        "id": "Q2-P9",
+        "type": "question",
+        "prompt": "¿Cuáles son las dos preguntas base para saber si un pago te deja huella en el historial?",
+        "options": [
+          "¿Lo pagué con débito? ¿Fue caro?",
+          "¿A nombre de quién está? ¿La entidad lo reporta?",
+          "¿Lo pagué a tiempo? ¿Lo vio mi familia?"
+        ],
+        "correct": 1,
+        "explain": "Cuenta lo que está a tu nombre y la entidad reporta; pagar por sí solo no basta. MINIJUEGO FINAL (P10)",
+        "lessonRef": "2.5"
+      }
+    ]
+  },
+  {
+    "number": 3,
+    "slug": "abre-tu-historial-con-plan",
+    "level": 2,
+    "levelTitle": "APRENDER Y PROTEGERME",
+    "senda": "A",
+    "title": "Abre tu historial con plan",
+    "openingMessage": "Tu historial es la memoria de cómo pagas. Si hoy está en blanco, no hiciste nada mal. Vamos a mirarlo con calma y a decidir tu siguiente paso.",
+    "closingMessage": "Ya sabes qué es tuyo, qué es prestado y qué queda anotado a tu nombre. Avanza al ritmo de tu bolsillo, que no hay afán por deber.",
+    "medal": "Primer Historial",
+    "p10": {
+      "kind": "sandbox",
+      "title": "Caja de Arena",
+      "description": "Caja de arena conversacional con IA («¿Qué pasaría si…?»): el usuario elige o escribe una decisión de un personaje, Lufty le muestra qué podría pasar y deja probar otra opción. Es un simulador: no toca plata, no consulta centrales y no aprueba nada. No tiene plantilla en Figma: se arma reutilizando los componentes de las plantillas de juegos y del quiz."
+    },
+    "durationMin": 15,
+    "lessons": [
+      {
+        "id": "3.1",
+        "title": "Elige tu primer producto sin costos escondidos",
+        "cardTitle": "¿Cuenta, billetera o tarjeta?",
+        "objective": "Que elijas un primer producto según para qué lo quieres y cuánto te cuesta tenerlo.",
+        "singleIdea": "Primero pregunta si es plata tuya o prestada, y cuánto cuesta cada mes.",
+        "closingQuote": "¿Es tuya o prestada? ¿Y cuánto cuesta?",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "3.1-E1",
+            "template": 3,
+            "screenText": "Responde antes de que se acabe el tiempo",
+            "explain": "Lo que pagas con crédito o un avance hay que devolverlo; la débito, la cuenta y la billetera usan tu plata.",
+            "wrongHint": "Pregúntate: ¿esta plata es mía o me la prestaron?",
+            "type": "rapid_round",
+            "fixedQuestion": "¿Te presta plata?",
+            "items": [
+              {
+                "text": "La tarjeta de crédito",
+                "answer": true
+              },
+              {
+                "text": "La tarjeta débito",
+                "answer": false
+              },
+              {
+                "text": "La cuenta de ahorros",
+                "answer": false
+              },
+              {
+                "text": "Un avance en efectivo de la tarjeta de crédito",
+                "answer": true
+              },
+              {
+                "text": "Tu billetera digital con tu propio saldo",
+                "answer": false
+              }
+            ]
+          },
+          {
+            "id": "3.1-E2",
+            "type": "question",
+            "prompt": "Una cuota de manejo de $12.000 al mes suma en un año:",
+            "options": [
+              "$144.000",
+              "$120.000",
+              "$12.000"
+            ],
+            "correct": 0,
+            "explain": "Son doce meses: $12.000 × 12."
+          },
+          {
+            "id": "3.1-E3",
+            "type": "question",
+            "prompt": "¿Qué conviene hacer antes de abrir un producto?",
+            "options": [
+              "Elegir el del anuncio que más se repite",
+              "Pedir las tarifas y compararlas con el uso que le darás",
+              "Abrir los tres por si acaso"
+            ],
+            "correct": 1,
+            "explain": "El producto sirve si resuelve tu uso a un costo que entiendes."
+          }
+        ]
+      },
+      {
+        "id": "3.2",
+        "title": "Consulta y lee tu historial en centrales de riesgo",
+        "cardTitle": "Qué es tu historial",
+        "objective": "Que sepas si tienes historial, qué aparece a tu nombre y cómo consultarlo.",
+        "singleIdea": "Tu historial se puede mirar gratis, y mirarlo no te perjudica.",
+        "closingQuote": "Lo que no miras, no lo puedes corregir».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "3.2-E1",
+            "template": 2,
+            "screenText": "¿Verdadero o falso?",
+            "explain": "Falso. Es gratis y no puede bajar tu calificación (Ley 2157 de 2021). Consultar tampoco borra datos.",
+            "wrongHint": "Mirar tu historial es como mirar tu propio extracto: no te perjudica",
+            "type": "true_false",
+            "statement": "Consultar tu propio reporte en las centrales baja tu puntaje.",
+            "answer": false
+          },
+          {
+            "id": "3.2-E2",
+            "type": "question",
+            "prompt": "Tu historial sale en blanco. ¿Qué significa?",
+            "options": [
+              "Todavía no hay información tuya registrada",
+              "Tienes una deuda escondida",
+              "Nunca podrás tener historial"
+            ],
+            "correct": 0,
+            "explain": "Es un punto de partida, no un castigo."
+          },
+          {
+            "id": "3.2-E3",
+            "template": 4,
+            "screenText": "Historia · Escena 1 de 1",
+            "explain": "Lufty: «Así es. Con soportes y radicado se puede pedir la corrección».",
+            "wrongHint": "Ignorarla deja el error ahí, y dar la clave es abrirle la puerta a un estafador. Toca reclamar por escrito",
+            "type": "story_chat",
+            "luftyMessage": "Valentina consultó su historial y ve una deuda de una tienda que no reconoce. ¿Qué le recomiendas primero?",
+            "options": [
+              "Ignorarla",
+              "Darle su clave a quien le ofrezca borrarla",
+              "Pedir soportes y reclamar por escrito ante quien reporta"
+            ],
+            "correct": 2
+          }
+        ]
+      },
+      {
+        "id": "3.3",
+        "title": "Controla los hábitos que suben tu puntaje",
+        "cardTitle": "Tu puntaje: qué lo mueve",
+        "objective": "Que identifiques qué hábitos cuidan tu puntaje y cuáles lo pueden afectar.",
+        "singleIdea": "Pagar a tiempo y no vivir al tope del cupo son los hábitos que más puedes controlar.",
+        "closingQuote": "Los puntos no se persiguen; los hábitos se cuidan».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "3.3-E1",
+            "template": 1,
+            "screenText": "Completa la frase",
+            "explain": "«a tiempo». El comportamiento de pago es un factor central.",
+            "wrongHint": "Piensa en la fecha límite: ¿antes o después?",
+            "type": "fill_blank",
+            "sentence": "El hábito que más cuida tu puntaje es pagar ___ lo que está a tu nombre.",
+            "bank": [
+              "a tiempo",
+              "tarde",
+              "la mitad",
+              "con otra deuda"
+            ],
+            "answer": "a tiempo"
+          },
+          {
+            "id": "3.3-E2",
+            "type": "question",
+            "prompt": "Alguien ofrece «subir tu puntaje 200 puntos» por $150.000. ¿Qué es lo sensato?",
+            "options": [
+              "Pagar rápido antes de que suba el precio",
+              "Entregarle tu clave",
+              "No pagar ni compartir datos"
+            ],
+            "correct": 2,
+            "explain": "El puntaje se calcula con tu comportamiento; no se compra."
+          },
+          {
+            "id": "3.3-E3",
+            "type": "question",
+            "prompt": "Tu tarjeta tiene un cupo de $1.000.000 y debes $950.000. ¿Qué te muestra esa cuenta?",
+            "options": [
+              "Que estás usando el 95 % del cupo, casi al tope",
+              "Que tienes $950.000 disponibles para gastar",
+              "Que tu puntaje ya bajó 95 puntos"
+            ],
+            "correct": 0,
+            "explain": "$950.000 ÷ $1.000.000 = 95 %. Vivir al tope puede jugar en contra; no es un puntaje."
+          }
+        ]
+      },
+      {
+        "id": "3.4",
+        "title": "Traza tu ruta de historial crediticio desde cero",
+        "cardTitle": "Tu ruta para empezar",
+        "objective": "Que tengas un plan de cinco pasos y fecha para el siguiente, sin endeudarte de más.",
+        "singleIdea": "El historial se empieza con algo pequeño, a tu nombre y que puedas pagar.",
+        "closingQuote": "Pequeño, a tu nombre y pagado a tiempo».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "3.4-E1",
+            "template": 2,
+            "screenText": "¿Verdadero o falso?",
+            "explain": "Falso. Cuenta lo que está a tu nombre y la entidad reporta.",
+            "wrongHint": "¿A nombre de quién está el plan?",
+            "type": "true_false",
+            "statement": "Los pagos del plan de celular que está a nombre de tu mamá quedan como historial tuyo.",
+            "answer": false
+          },
+          {
+            "id": "3.4-E2",
+            "type": "question",
+            "prompt": "¿Qué va antes de pensar en un primer crédito?",
+            "options": [
+              "Pedir varios productos pequeños",
+              "Tener claro que lo necesitas, que puedes pagarlo y un colchón",
+              "Usar mucho la tarjeta débito"
+            ],
+            "correct": 1,
+            "explain": "La débito no construye historial y pedir varios suma riesgo."
+          },
+          {
+            "id": "3.4-E3",
+            "template": 4,
+            "screenText": "Historia · Escena 1 de 1",
+            "explain": "Lufty: «Tener producto no es la meta. Un crédito, solo si lo necesitas y puedes pagarlo».",
+            "wrongHint": "Aceptar por aceptar suma cobros y riesgo. Decir “todavía no” también es avanzar",
+            "type": "story_chat",
+            "luftyMessage": "Tu historial sale en blanco y en una tienda te ofrecen una tarjeta «para empezar tu historial». No la necesitas ahora. ¿Qué haces?",
+            "options": [
+              "La acepto ya para que me conozcan",
+              "Pido también un préstamo para avanzar más rápido",
+              "Digo «todavía no»: no la necesito y debo ver si cabe en mi bolsillo"
+            ],
+            "correct": 2
+          }
+        ]
+      },
+      {
+        "id": "3.5",
+        "title": "Simula decisiones financieras con Lufty (caja de arena IA)",
+        "cardTitle": "¿Qué pasaría si…?",
+        "objective": "Que uses a Lufty para ensayar decisiones y sepas qué no puede hacer una inteligencia artificial.",
+        "singleIdea": "La IA sirve para ensayar y preguntar mejor; la decisión y la verificación son tuyas.",
+        "closingQuote": "Ensaya aquí; decide con calma allá afuera».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "3.5-E1",
+            "type": "question",
+            "prompt": "¿Qué puede hacer Lufty en la caja de arena?",
+            "options": [
+              "Aprobarte un crédito",
+              "Consultar tu historial en las centrales",
+              "Ayudarte a comparar qué pasaría con dos decisiones"
+            ],
+            "correct": 2,
+            "explain": "Es un espacio de práctica."
+          },
+          {
+            "id": "3.5-E2",
+            "template": 3,
+            "screenText": "Responde antes de que se acabe el tiempo",
+            "explain": "Para practicar no hace falta ningún dato secreto.",
+            "wrongHint": "Si es una clave, un código o un número de tarjeta, no va en ningún chat",
+            "type": "rapid_round",
+            "fixedQuestion": "¿Lo escribirías en el chat de práctica con Lufty?",
+            "items": [
+              {
+                "text": "La clave de tu cuenta",
+                "answer": false
+              },
+              {
+                "text": "Un monto de ejemplo",
+                "answer": true
+              },
+              {
+                "text": "El código que te llegó por mensaje",
+                "answer": false
+              },
+              {
+                "text": "Que quieres comprar unos audífonos",
+                "answer": true
+              },
+              {
+                "text": "El número completo de tu tarjeta",
+                "answer": false
+              }
+            ]
+          },
+          {
+            "id": "3.5-E3",
+            "type": "question",
+            "prompt": "La IA te da una tasa. ¿Qué haces antes de decidir?",
+            "options": [
+              "La das por cierta",
+              "La confirmas en la fuente oficial y miras la fecha",
+              "La reenvías a tus amigos"
+            ],
+            "correct": 1,
+            "explain": "La IA se puede equivocar y las tasas cambian."
+          }
+        ]
+      }
+    ],
+    "quiz": [
+      {
+        "id": "Q3-P1",
+        "type": "question",
+        "prompt": "Una cuenta cobra cuota de manejo de $9.000 al mes. ¿Cuánto suma en un año?",
+        "options": [
+          "$90.000",
+          "$108.000",
+          "$9.000"
+        ],
+        "correct": 1,
+        "explain": "$9.000 × 12 = $108.000, antes de otros cobros.",
+        "lessonRef": "3.1"
+      },
+      {
+        "id": "Q3-P2",
+        "type": "question",
+        "prompt": "¿Qué conviene preguntar primero al elegir tu primer producto?",
+        "options": [
+          "¿Cuál tiene el anuncio más llamativo?",
+          "¿Cuál tienen mis amigos?",
+          "¿La plata es mía o prestada? ¿Cuánto me cuesta cada mes?"
+        ],
+        "correct": 2,
+        "explain": "El producto sirve si resuelve tu uso a un costo que entiendes.",
+        "lessonRef": "3.1"
+      },
+      {
+        "id": "Q3-P3",
+        "type": "question",
+        "prompt": "Consultas tu propia historia de crédito tres veces en el mismo mes. ¿Qué pasa con tu puntaje?",
+        "options": [
+          "Nada: tu propia consulta es gratuita y no puede bajarlo",
+          "Baja una vez por cada consulta",
+          "Se borra lo negativo"
+        ],
+        "correct": 0,
+        "explain": "Lo dice la Ley 2157 de 2021; consultar tampoco borra datos.",
+        "lessonRef": "3.2"
+      },
+      {
+        "id": "Q3-P4",
+        "type": "question",
+        "prompt": "En tu reporte aparece, en mora, una línea de celular que no reconoces. ¿Qué haces?",
+        "options": [
+          "La pago de afán para que desaparezca",
+          "La dejo quieta",
+          "Pido por escrito a quien reporta el contrato y los soportes, y guardo la respuesta"
+        ],
+        "correct": 2,
+        "explain": "Si fue suplantación, hay un trámite especial (Ley 2573 de 2026).",
+        "lessonRef": "3.2"
+      },
+      {
+        "id": "Q3-P5",
+        "type": "question",
+        "prompt": "¿Cuál de estas decisiones puede afectar tu puntaje?",
+        "options": [
+          "Pedir cuatro productos en un mismo mes",
+          "Consultar tu propio reporte",
+          "Programar un recordatorio de pago"
+        ],
+        "correct": 0,
+        "explain": "Muchas aperturas juntas pueden leerse como afán.",
+        "lessonRef": "3.3"
+      },
+      {
+        "id": "Q3-P6",
+        "type": "question",
+        "prompt": "¿Quién puede «subirte» el puntaje a cambio de un pago?",
+        "options": [
+          "Un asesor con contactos",
+          "Nadie: se cuida con hábitos y tiempo, y si hay un error se reclama",
+          "La central, si compras un plan"
+        ],
+        "correct": 1,
+        "explain": "Nadie puede venderte puntos.",
+        "lessonRef": "3.3"
+      },
+      {
+        "id": "Q3-P7",
+        "type": "question",
+        "prompt": "Pagas un plan de celular de $45.000 a tu nombre y quieres un colchón de una cuota. Si apartas $9.000 al mes, ¿cuánto tardas?",
+        "options": [
+          "5 meses",
+          "3 meses",
+          "9 meses"
+        ],
+        "correct": 0,
+        "explain": "$45.000 ÷ $9.000 = 5 meses.",
+        "lessonRef": "3.4"
+      },
+      {
+        "id": "Q3-P8",
+        "type": "question",
+        "prompt": "¿Cuál es la primera parada de la ruta para empezar tu historial?",
+        "options": [
+          "Pedir un crédito grande «para que me conozcan»",
+          "Abrir varias tarjetas pequeñas",
+          "Consultar tu historial para saber de dónde partes"
+        ],
+        "correct": 2,
+        "explain": "Primero se mira el punto de partida.",
+        "lessonRef": "3.4"
+      },
+      {
+        "id": "Q3-P9",
+        "type": "question",
+        "prompt": "¿Qué pasa con lo que decides en la caja de arena con Lufty?",
+        "options": [
+          "Lo ve tu familia",
+          "Es práctica: no toca plata, no consulta centrales ni aprueba nada",
+          "Cambia tu cupo en LUFT"
+        ],
+        "correct": 1,
+        "explain": "Es un simulador para ensayar; la decisión y la verificación son tuyas. MINIJUEGO FINAL (P10)",
+        "lessonRef": "3.5"
+      }
+    ]
+  },
+  {
+    "number": 4,
+    "slug": "calcula-el-costo-real-de-deber",
+    "level": 2,
+    "levelTitle": "APRENDER Y PROTEGERME",
+    "senda": "A",
+    "title": "Calcula el costo real de deber",
+    "openingMessage": "Deber tiene un precio, y casi nunca está en letras grandes. Vamos a sacar la cuenta completa antes de que la cuenta te encuentre.",
+    "closingMessage": "Ya sabes mirar el total, leer un extracto y revisar la letra pequeña. Con esas cuentas, decir «no» o «todavía no» también es una buena decisión.",
+    "medal": "Ojo Clínico",
+    "p10": {
+      "kind": "lupa",
+      "title": "La Lupa de Lufty",
+      "description": "Calculadora comparadora + juego de detective de letra menuda («La Lupa de Lufty»): primero se comparan los pesos totales y luego se busca con la lupa lo que cambia la cuenta. No tiene plantilla en Figma: se arma reutilizando los componentes de las plantillas de juegos y del quiz."
+    },
+    "durationMin": 15,
+    "lessons": [
+      {
+        "id": "4.1",
+        "title": "Calcula el costo total y lee tasas (M.V. vs. E.A.)",
+        "cardTitle": "Cuánto cuesta de verdad",
+        "objective": "Que sepas cuánto pagas en total por un crédito y no confundas la tasa mensual con la anual.",
+        "singleIdea": "Compara en pesos totales y en tasa de un año, no solo por la cuota.",
+        "closingQuote": "No preguntes solo cuánto es la cuota; pregunta cuánto es todo».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "4.1-E1",
+            "template": 1,
+            "screenText": "Completa la frase",
+            "explain": "«15,4 %». El interés se acumula mes a mes: (1,012)^12 − 1 ≈ 15,4 %.",
+            "wrongHint": "Multiplicar por 12 se queda corto: cada mes también se cobra sobre el interés anterior",
+            "type": "fill_blank",
+            "sentence": "Un 1,2 % mes vencido equivale aproximadamente a ___ efectivo anual.",
+            "bank": [
+              "15,4 %",
+              "14,4 %",
+              "1,2 %",
+              "12 %"
+            ],
+            "answer": "15,4 %"
+          },
+          {
+            "id": "4.1-E2",
+            "type": "question",
+            "prompt": "¿Cuál es la mejor forma de saber el costo de un crédito?",
+            "options": [
+              "Mirar solo la cuota",
+              "Mirar solo la tasa mensual",
+              "Sumar todo lo que pagas y compararlo con lo que recibes, y pedir el VTU"
+            ],
+            "correct": 2,
+            "explain": "Así aparecen seguros y comisiones."
+          },
+          {
+            "id": "4.1-E3",
+            "template": 7,
+            "screenText": "Adivina la palabra",
+            "explain": "Por eso siempre se mira con su fecha.",
+            "wrongHint": "Empieza por U y tiene cinco letras",
+            "type": "guess_word",
+            "word": "USURA",
+            "hint": "Tope de tasa que cambia cada mes y según la modalidad de crédito"
+          }
+        ]
+      },
+      {
+        "id": "4.2",
+        "title": "Domina tu extracto y evita la trampa del pago mínimo",
+        "cardTitle": "Pago mínimo vs. pago total",
+        "objective": "Que encuentres en tu extracto los datos clave y decidas cuánto pagar.",
+        "singleIdea": "El pago mínimo te mantiene al día, pero deja casi toda la deuda cobrando.",
+        "closingQuote": "Mínimo no es lo mismo que suficiente».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "4.2-E1",
+            "template": 5,
+            "screenText": "Encuentra las parejas",
+            "explain": "El pago mínimo evita la mora, pero el resto sigue como deuda cobrando interés.",
+            "wrongHint": "Fíjate en la diferencia entre lo menos que puedes pagar y todo lo que debes",
+            "type": "memory",
+            "pairs": [
+              {
+                "term": "Pago mínimo",
+                "definition": "Lo menos para no atrasarte"
+              },
+              {
+                "term": "Pago total",
+                "definition": "Todo lo que debes"
+              },
+              {
+                "term": "Fecha límite",
+                "definition": "Último día sin mora"
+              },
+              {
+                "term": "Interés",
+                "definition": "Lo que cuesta deber"
+              },
+              {
+                "term": "Abono",
+                "definition": "Lo que pagas de más"
+              },
+              {
+                "term": "Extracto",
+                "definition": "Resumen del mes"
+              }
+            ]
+          },
+          {
+            "id": "4.2-E2",
+            "type": "question",
+            "prompt": "Debes $600.000 al 2 % mensual y pagas un mínimo de $42.000. ¿Cuánto baja la deuda ese mes?",
+            "options": [
+              "$30.000",
+              "$42.000",
+              "$12.000"
+            ],
+            "correct": 0,
+            "explain": "El interés del mes es $12.000 ($600.000 × 2 %); los otros $30.000 bajan la deuda."
+          },
+          {
+            "id": "4.2-E3",
+            "type": "question",
+            "prompt": "No te alcanza el total. ¿Qué conviene?",
+            "options": [
+              "No pagar hasta juntar todo",
+              "Pagar a tiempo al menos el mínimo y abonar lo que puedas encima",
+              "Pagar con un préstamo de una app desconocida"
+            ],
+            "correct": 1,
+            "explain": "Evita la mora y reduce el saldo sin abrir otra deuda."
+          }
+        ]
+      },
+      {
+        "id": "4.3",
+        "title": "Consolida el mapa de tus obligaciones actuales",
+        "cardTitle": "Las deudas que ya tienes",
+        "objective": "Que veas en una sola lista todo lo que debes y cuánto se va en cuotas cada mes.",
+        "singleIdea": "Si tiene cuota y fecha, va en el mapa, aunque no parezca crédito.",
+        "closingQuote": "Lo que está en el mapa ya no te toma por sorpresa».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "4.3-E1",
+            "template": 3,
+            "screenText": "Responde antes de que se acabe el tiempo",
+            "explain": "Si tiene cuota y fecha, va en el mapa, aunque no parezca crédito.",
+            "wrongHint": "¿Quedan pagos comprometidos? Entonces va en el mapa",
+            "type": "rapid_round",
+            "fixedQuestion": "¿Va en tu mapa de obligaciones?",
+            "items": [
+              {
+                "text": "Una compra a tres pagos de la que faltan dos",
+                "answer": true
+              },
+              {
+                "text": "El almuerzo que ya pagaste",
+                "answer": false
+              },
+              {
+                "text": "Una meta de ahorro",
+                "answer": false
+              },
+              {
+                "text": "Las cuotas que faltan del celular que financiaste",
+                "answer": true
+              },
+              {
+                "text": "Un avance de la tarjeta que todavía no has pagado",
+                "answer": true
+              }
+            ]
+          },
+          {
+            "id": "4.3-E2",
+            "type": "question",
+            "prompt": "El préstamo de un familiar, ¿va en el mapa?",
+            "options": [
+              "Sí, también se devuelve y compite por la misma plata",
+              "No, la familia no cuenta",
+              "Solo si cobra interés"
+            ],
+            "correct": 0,
+            "explain": "Aunque no cobre interés, ocupa parte del mes."
+          },
+          {
+            "id": "4.3-E3",
+            "template": 1,
+            "screenText": "Completa la frase",
+            "explain": "«por preguntar». Un mapa honesto muestra también lo que falta saber.",
+            "wrongHint": "Suponer 0 % o borrarla esconde un costo. Mejor marcar lo que falta averiguar",
+            "type": "fill_blank",
+            "sentence": "No sabes la tasa de una cuota. En el mapa escribes «___» y pides el dato.",
+            "bank": [
+              "por preguntar",
+              "0 %",
+              "no aplica",
+              "borrar"
+            ],
+            "answer": "por preguntar"
+          }
+        ]
+      },
+      {
+        "id": "4.4",
+        "title": "Mide tu capacidad real de endeudamiento",
+        "cardTitle": "¿Cuánto te puedes endeudar?",
+        "objective": "Que decidas si una cuota nueva cabe en tu mes o es mejor esperar.",
+        "singleIdea": "Tu capacidad es lo que sobra después de lo básico, no lo que te ofrecen.",
+        "closingQuote": "Que te lo ofrezcan no significa que te quepa».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "4.4-E1",
+            "type": "question",
+            "prompt": "La capacidad de pago es:",
+            "options": [
+              "El cupo que te ofrecen",
+              "Todo tu ingreso",
+              "Lo que queda después de básicos y cuotas actuales"
+            ],
+            "correct": 2,
+            "explain": "De ahí saldría cualquier cuota nueva."
+          },
+          {
+            "id": "4.4-E2",
+            "template": 2,
+            "screenText": "¿Verdadero o falso?",
+            "explain": "Falso. Es una pauta prudente de LUFT, no una ley. Sirve de alerta; tu cuenta de gastos manda.",
+            "wrongHint": "Es una guía de cuidado, no una norma",
+            "type": "true_false",
+            "statement": "La referencia del 15 % de LUFT es un límite legal para endeudarte.",
+            "answer": false
+          },
+          {
+            "id": "4.4-E3",
+            "type": "question",
+            "prompt": "La cuota solo cabe si hay muchos turnos. ¿Qué significa?",
+            "options": [
+              "Que sí cabe",
+              "Que hoy no cabe en tu ingreso seguro",
+              "Que conviene pedir más plazo sin mirar el total"
+            ],
+            "correct": 1,
+            "explain": "Un mes flojo te dejaría en atraso."
+          }
+        ]
+      },
+      {
+        "id": "4.5",
+        "title": "Compara ofertas y detecta costos escondidos",
+        "cardTitle": "Antes de firmar",
+        "objective": "Que compares dos ofertas por su costo total y hagas las preguntas clave antes de firmar.",
+        "singleIdea": "La oferta de tasa más baja no siempre es la que menos cuesta.",
+        "closingQuote": "Lee lo grande, pero decide con lo pequeño».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "4.5-E1",
+            "template": 6,
+            "screenText": "Encuentra 5 cosas que debes mirar al comparar dos créditos",
+            "explain": "El costo total, el plazo y los cobros adicionales (seguro, estudio de crédito, comisiones) muestran lo que la tasa sola esconde.",
+            "wrongHint": "Las palabras pueden ir en horizontal o en vertical",
+            "type": "word_search",
+            "words": [
+              "TOTAL",
+              "PLAZO",
+              "SEGURO",
+              "ESTUDIO",
+              "COMISION"
+            ]
+          },
+          {
+            "id": "4.5-E2",
+            "template": 4,
+            "screenText": "Historia · Escena 1 de 1",
+            "explain": "Lufty: «Exacto. Antes de decir sí, compara cuánto pagas en total en cada caso».",
+            "wrongHint": "La cuota baja, pero el interés se cobra más meses. Mira el total, no solo la cuota",
+            "type": "story_chat",
+            "luftyMessage": "Te ofrecen el mismo crédito con una cuota más baja si duplicas el plazo. ¿Qué piensas?",
+            "options": [
+              "Puede costar más en total: pagaría interés durante más meses",
+              "Siempre ahorro plata",
+              "No cambia nada"
+            ],
+            "correct": 0
+          },
+          {
+            "id": "4.5-E3",
+            "type": "question",
+            "prompt": "Tienes un crédito de consumo en pesos y quieres abonar antes. La regla general es que:",
+            "options": [
+              "Te deben cobrar una multa",
+              "Está prohibido",
+              "Puedes hacerlo sin penalidad y elegir si baja plazo o cuota"
+            ],
+            "correct": 2,
+            "explain": "Lo reconoce la Ley 1555 de 2012, con sus excepciones."
+          }
+        ]
+      }
+    ],
+    "quiz": [
+      {
+        "id": "Q4-P1",
+        "type": "question",
+        "prompt": "Te prestan $500.000, te descuentan $10.000 de estudio y pagas 5 cuotas de $108.000. ¿Cuánto pagas por encima de lo que recibes?",
+        "options": [
+          "$40.000",
+          "$50.000",
+          "$58.000"
+        ],
+        "correct": 1,
+        "explain": "Recibes $490.000 y pagas $540.000: la diferencia es $50.000.",
+        "lessonRef": "4.1"
+      },
+      {
+        "id": "Q4-P2",
+        "type": "question",
+        "prompt": "Antes de contratar un crédito con una entidad vigilada, ¿qué puedes pedir para ver el costo completo?",
+        "options": [
+          "Solo la cuota",
+          "La tasa de usura del mes",
+          "El Valor Total Unificado (VTU)"
+        ],
+        "correct": 2,
+        "explain": "Lo prevé la Ley 1748 de 2014; muestra lo que pagarías en total.",
+        "lessonRef": "4.1"
+      },
+      {
+        "id": "Q4-P3",
+        "type": "question",
+        "prompt": "Debes $400.000 al 2 % M.V. y pagas un mínimo de $32.000. ¿Cuánto baja la deuda ese mes?",
+        "options": [
+          "$24.000",
+          "$32.000",
+          "$8.000"
+        ],
+        "correct": 0,
+        "explain": "El interés del mes es $8.000; solo $24.000 bajan la deuda.",
+        "lessonRef": "4.2"
+      },
+      {
+        "id": "Q4-P4",
+        "type": "question",
+        "prompt": "Si te alcanza sin dejar de comer ni de transportarte, ¿qué valor del extracto corta la deuda?",
+        "options": [
+          "El pago mínimo",
+          "La cuota de manejo",
+          "El pago total"
+        ],
+        "correct": 2,
+        "explain": "El mínimo te mantiene al día, pero deja casi toda la deuda cobrando.",
+        "lessonRef": "4.2"
+      },
+      {
+        "id": "Q4-P5",
+        "type": "question",
+        "prompt": "Recibes $800.000 fijos y tienes cuotas de $70.000, $50.000 y $40.000. ¿Qué parte de tu ingreso fijo se va en cuotas?",
+        "options": [
+          "20 %",
+          "16 %",
+          "25 %"
+        ],
+        "correct": 0,
+        "explain": "($70.000 + $50.000 + $40.000) ÷ $800.000 = $160.000 ÷ $800.000 = 20 %.",
+        "lessonRef": "4.3"
+      },
+      {
+        "id": "Q4-P6",
+        "type": "question",
+        "prompt": "Ingreso fijo $1.000.000, básicos $850.000 y una cuota actual de $60.000. ¿Cuánto espacio queda para una cuota nueva?",
+        "options": [
+          "$150.000",
+          "$90.000",
+          "$940.000"
+        ],
+        "correct": 1,
+        "explain": "$1.000.000 − $850.000 − $60.000 = $90.000.",
+        "lessonRef": "4.4"
+      },
+      {
+        "id": "Q4-P7",
+        "type": "question",
+        "prompt": "Te llega: «Solo por hoy. Ya tienes cupo. Responde SÍ». ¿Qué haces?",
+        "options": [
+          "Hago la cuenta de mi espacio real y me doy una pausa",
+          "Respondo SÍ antes de que se acabe",
+          "Pido el doble por si acaso"
+        ],
+        "correct": 0,
+        "explain": "Que te lo ofrezcan no significa que te quepa.",
+        "lessonRef": "4.4"
+      },
+      {
+        "id": "Q4-P8",
+        "type": "question",
+        "prompt": "Crédito A: 12 cuotas de $95.000 sin otros cobros. Crédito B: 12 cuotas de $90.000 más $80.000 de estudio al inicio. ¿Cuál cuesta menos en total?",
+        "options": [
+          "B, porque la cuota es menor",
+          "Cuestan lo mismo",
+          "A, por $20.000"
+        ],
+        "correct": 2,
+        "explain": "A: $1.140.000. B: $1.080.000 + $80.000 = $1.160.000.",
+        "lessonRef": "4.5"
+      },
+      {
+        "id": "Q4-P9",
+        "type": "question",
+        "prompt": "La entidad exige un seguro con tu crédito. ¿Qué puedes hacer?",
+        "options": [
+          "Rechazar cualquier seguro",
+          "Contratarlo con otra aseguradora que cumpla las condiciones exigidas",
+          "Nada: solo sirve el de la entidad"
+        ],
+        "correct": 1,
+        "explain": "Lo permite el Decreto 1084 de 2021. MINIJUEGO FINAL (P10)",
+        "lessonRef": "4.5"
+      }
+    ]
+  },
+  {
+    "number": 5,
+    "slug": "detecta-trampas-y-fraudes",
+    "level": 2,
+    "levelTitle": "APRENDER Y PROTEGERME",
+    "senda": "B",
+    "title": "Detecta trampas y fraudes a tiempo",
+    "openingMessage": "Las trampas de plata casi nunca se ven como trampas. Vamos a entrenar tu radar en un lugar seguro, sin culpas y sin usar tus datos reales.",
+    "closingMessage": "Ya conoces las señales. Si algo te apura, te promete demasiado o te pide claves, frena y consulta. Pedir ayuda a tiempo también es protegerte.",
+    "medal": "Escudo Antifraude",
+    "p10": {
+      "kind": "simulacro",
+      "title": "Simulacro de Estafa",
+      "description": "Juego de rol en tiempo real («Simulacro de phishing y gota a gota digital»). Chats, llamadas y anuncios inventados; el usuario elige cómo responder y ve la consecuencia. Ningún enlace funciona y nunca se piden datos reales. No tiene plantilla en Figma: se arma reutilizando los componentes de las plantillas de juegos y del quiz."
+    },
+    "durationMin": 15,
+    "lessons": [
+      {
+        "id": "5.1",
+        "title": "Identifica y evita préstamos ilegales («gota a gota»)",
+        "cardTitle": "El gota agota, también digital",
+        "objective": "Que reconozcas un préstamo ilegal antes de aceptarlo y sepas a dónde acudir.",
+        "singleIdea": "Antes de recibir plata prestada, revisa cuánto devuelves, qué permisos piden y cómo cobran.",
+        "closingQuote": "Si para prestarte quieren tus contactos, frena».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "5.1-E1",
+            "type": "question",
+            "prompt": "Recibes $200.000 y debes devolver $240.000 en un mes. ¿Qué cobran?",
+            "options": [
+              "4 % mensual",
+              "20 % mensual",
+              "40 % al año"
+            ],
+            "correct": 1,
+            "explain": "$40.000 sobre $200.000 es 20 % en un solo mes."
+          },
+          {
+            "id": "5.1-E2",
+            "template": 2,
+            "screenText": "¿Verdadero o falso?",
+            "explain": "Falso. Estar en una tienda de aplicaciones no certifica el préstamo: toca revisar quién presta, cuánto cobra y qué permisos pide.",
+            "wrongHint": "La tienda no revisa si cobran de forma legal",
+            "type": "true_false",
+            "statement": "Si una aplicación de préstamos está en la tienda de tu celular, el préstamo es legal.",
+            "answer": false
+          },
+          {
+            "id": "5.1-E3",
+            "type": "question",
+            "prompt": "Un cobrador amenaza con contarle a tus contactos. ¿Qué haces primero?",
+            "options": [
+              "Guardar pruebas, pedir ayuda y denunciar",
+              "Pedir otro préstamo para pagarle",
+              "Borrar el chat"
+            ],
+            "correct": 0,
+            "explain": "La prueba sirve para denunciar; otro préstamo agranda el problema."
+          }
+        ]
+      },
+      {
+        "id": "5.2",
+        "title": "Desmonta esquemas piramidales y promesas de plata",
+        "cardTitle": "Pirámides y plata «fácil»",
+        "objective": "Que reconozcas una oferta de dinero fácil y no entregues tu plata.",
+        "singleIdea": "Si las ganancias salen del dinero de quienes van entrando, es una pirámide y se cae.",
+        "closingQuote": "Antes de cuánto pagan, pregunta de dónde sale».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "5.2-E1",
+            "template": 1,
+            "screenText": "Completa la frase",
+            "explain": "«van entrando». No hay una actividad que produzca lo prometido; por eso se cae.",
+            "wrongHint": "Si no hay negocio detrás, ¿de dónde sale la plata?",
+            "type": "fill_blank",
+            "sentence": "En una pirámide, la «ganancia» sale de la plata de quienes ___.",
+            "bank": [
+              "van entrando",
+              "trabajan",
+              "ahorran en un banco",
+              "pagan impuestos"
+            ],
+            "answer": "van entrando"
+          },
+          {
+            "id": "5.2-E2",
+            "type": "question",
+            "prompt": "«A mi primo sí le pagaron» demuestra que:",
+            "options": [
+              "Es seguro entrar",
+              "Ya está autorizado",
+              "Alguien puso plata y se usó para pagarle; no dice nada sobre lo que pasará contigo"
+            ],
+            "correct": 2,
+            "explain": "Los primeros pagos suelen servir para convencer a más personas."
+          },
+          {
+            "id": "5.2-E3",
+            "template": 4,
+            "screenText": "Historia · Escena 1 de 1",
+            "explain": "Lufty: «Bien hecho. Reenviarla ayuda a que crezca; reportarla ayuda a frenarla».",
+            "wrongHint": "Reenviar o probar con poco alimenta el esquema. Guarda la prueba y repórtala",
+            "type": "story_chat",
+            "luftyMessage": "Te llega al grupo del barrio: «Mete $100.000 y recibe $300.000 en 15 días». ¿Qué haces?",
+            "options": [
+              "La reenvío para que otros opinen",
+              "No la reenvío, guardo una captura y la reporto",
+              "Entro con poquito para probar"
+            ],
+            "correct": 1
+          }
+        ]
+      },
+      {
+        "id": "5.3",
+        "title": "Blinda tus cuentas contra phishing y suplantación",
+        "cardTitle": "Estafas digitales",
+        "objective": "Que protejas tus cuentas y sepas qué hacer si caes en una estafa o usan tu identidad.",
+        "singleIdea": "Tus claves y códigos no se entregan a nadie; ante la duda, cuelga y escribe tú a tu entidad.",
+        "closingQuote": "Si te apuran por una clave, cuelga».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "5.3-E1",
+            "type": "question",
+            "prompt": "Quien llama sabe tu nombre y tu cédula. ¿Qué prueba eso?",
+            "options": [
+              "Que es tu banco",
+              "Que puedes dar el código",
+              "Nada: esos datos también circulan entre estafadores"
+            ],
+            "correct": 2,
+            "explain": "Cuelga y llama por el canal oficial."
+          },
+          {
+            "id": "5.3-E2",
+            "template": 3,
+            "screenText": "Responde antes de que se acabe el tiempo",
+            "explain": "Una página falsa puede verse igual a la real: entra siempre por tu propio camino y nunca entregues claves ni códigos.",
+            "wrongHint": "Ante la duda: cuelga, no abras y escribe tú a tu entidad",
+            "type": "rapid_round",
+            "fixedQuestion": "¿Lo harías?",
+            "items": [
+              {
+                "text": "Dictar el código que te llegó por mensaje",
+                "answer": false
+              },
+              {
+                "text": "Colgar y llamar al número oficial de tu entidad",
+                "answer": true
+              },
+              {
+                "text": "Abrir un enlace para «desbloquear» tu cuenta",
+                "answer": false
+              },
+              {
+                "text": "Entrar por la aplicación que tú mismo abres",
+                "answer": true
+              },
+              {
+                "text": "Dar tu clave a quien ya sabe tu cédula",
+                "answer": false
+              }
+            ]
+          },
+          {
+            "id": "5.3-E3",
+            "type": "question",
+            "prompt": "Aparece un crédito que nunca pediste a tu nombre. ¿Por dónde empiezas?",
+            "options": [
+              "Pagas para que no te reporten",
+              "Avisas a la entidad, entregas pruebas y denuncias",
+              "Esperas a que se arregle"
+            ],
+            "correct": 1,
+            "explain": "La Ley 2573 de 2026 fija una ruta para la suplantación."
+          }
+        ]
+      },
+      {
+        "id": "5.4",
+        "title": "Frena el bicicleteo financiero antes de perder el control",
+        "cardTitle": "Cuando una deuda paga otra",
+        "objective": "Que detectes a tiempo una deuda que se sale de control y frenes la cadena.",
+        "singleIdea": "Pagar una deuda con otra deuda no la quita: la mueve y suele hacerla más grande.",
+        "closingQuote": "Otra deuda no es una salida: es otra vuelta».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "5.4-E1",
+            "template": 1,
+            "screenText": "Completa la frase",
+            "explain": "«otra deuda». La deuda cambia de acreedor, pero sigue y suele crecer.",
+            "wrongHint": "Piensa en una bicicleta: la deuda da vueltas, pero no se baja",
+            "type": "fill_blank",
+            "sentence": "Bicicletear es pagar una deuda con ___.",
+            "bank": [
+              "otra deuda",
+              "tu ahorro",
+              "tu sueldo",
+              "un regalo"
+            ],
+            "answer": "otra deuda"
+          },
+          {
+            "id": "5.4-E2",
+            "type": "question",
+            "prompt": "Con el supuesto de 10 % mensual, $100.000 después de dos meses de bicicleteo son:",
+            "options": [
+              "$100.000",
+              "$120.000",
+              "$121.000"
+            ],
+            "correct": 2,
+            "explain": "El segundo 10 % se calcula sobre $110.000."
+          },
+          {
+            "id": "5.4-E3",
+            "template": 6,
+            "screenText": "Encuentra 5 palabras del primer paso para frenar el bicicleteo",
+            "explain": "Anotar todas las deudas y hablar antes de la fecha de vencimiento: con la información completa se puede decidir.",
+            "wrongHint": "Busca en horizontal y en vertical",
+            "type": "word_search",
+            "words": [
+              "ANOTAR",
+              "DEUDAS",
+              "HABLAR",
+              "ANTES",
+              "FECHA"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "5.5",
+        "title": "Pon a prueba tu radar en un simulacro de estafa",
+        "cardTitle": "¿Cómo reaccionarías?",
+        "objective": "Que practiques cómo frenar una estafa antes de que te pase de verdad.",
+        "singleIdea": "Frente a afán, premio o amenaza: para, verifica por tu cuenta y pide ayuda.",
+        "closingQuote": "Para, verifica y cuenta».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "5.5-E1",
+            "template": 2,
+            "screenText": "¿Verdadero o falso?",
+            "explain": "Falso. Es una señal de estafa: no consignes para recibir un premio que no puedes verificar.",
+            "wrongHint": "Si para recibir tienes que pagar, frena",
+            "type": "true_false",
+            "statement": "Te piden consignar $20.000 para entregarte un premio de $300.000. Es un trámite normal.",
+            "answer": false
+          },
+          {
+            "id": "5.5-E2",
+            "type": "question",
+            "prompt": "Alguien de tu familia escribe desde un número nuevo y pide plata urgente. ¿Qué haces?",
+            "options": [
+              "Consignas la mitad",
+              "Le preguntas al mismo número si es de verdad",
+              "Llamas al número que ya tenías o usas la pregunta secreta"
+            ],
+            "correct": 2,
+            "explain": "Se confirma por un camino que quien estafa no controla."
+          },
+          {
+            "id": "5.5-E3",
+            "type": "question",
+            "prompt": "¿Cuáles son los tres pasos del radar?",
+            "options": [
+              "Responder, pagar y esperar",
+              "Parar, verificar y contar",
+              "Abrir el enlace, mirar y cerrar"
+            ],
+            "correct": 1,
+            "explain": "Quitarle el afán al mensaje es la mejor defensa."
+          }
+        ]
+      }
+    ],
+    "quiz": [
+      {
+        "id": "Q5-P1",
+        "type": "question",
+        "prompt": "Te ofrecen $400.000 y debes devolver $500.000 en 30 días. ¿Cuánto cobran en ese mes?",
+        "options": [
+          "20 %",
+          "25 %",
+          "10 %"
+        ],
+        "correct": 1,
+        "explain": "$100.000 ÷ $400.000 = 25 % en un solo mes.",
+        "lessonRef": "5.1"
+      },
+      {
+        "id": "Q5-P2",
+        "type": "question",
+        "prompt": "Una app de préstamos pide acceso a tus contactos y a tu galería antes de prestarte. ¿Qué indica?",
+        "options": [
+          "Que es un trámite normal",
+          "Que la vigila la Superintendencia Financiera",
+          "Una señal de alerta: un préstamo no necesita eso para calcular cuotas"
+        ],
+        "correct": 2,
+        "explain": "Esos permisos se usan para presionar el cobro.",
+        "lessonRef": "5.1"
+      },
+      {
+        "id": "Q5-P3",
+        "type": "question",
+        "prompt": "Te prometen duplicar $100.000 en 30 días si traes a tres amigos. ¿Qué pregunta desmonta la oferta?",
+        "options": [
+          "¿De dónde sale la plata para pagar tanto?",
+          "¿Cuánto me van a pagar?",
+          "¿Cuántas personas ya entraron?"
+        ],
+        "correct": 0,
+        "explain": "Si sale de quienes van entrando, es una pirámide y se cae.",
+        "lessonRef": "5.2"
+      },
+      {
+        "id": "Q5-P4",
+        "type": "question",
+        "prompt": "¿Cuál de estas frases es una señal de esquema ilegal?",
+        "options": [
+          "«Lea el contrato antes de firmar»",
+          "«La rentabilidad no está garantizada»",
+          "«No es inversión, es ayuda mutua»"
+        ],
+        "correct": 2,
+        "explain": "La Superintendencia Financiera la señala entre las expresiones típicas.",
+        "lessonRef": "5.2"
+      },
+      {
+        "id": "Q5-P5",
+        "type": "question",
+        "prompt": "Te llaman de «tu banco», saben tu nombre y te piden el código que te llegó por mensaje para anular una compra. ¿Qué haces?",
+        "options": [
+          "Cuelgo y me comunico por el canal oficial que yo busco",
+          "Lo dicto, porque tienen mis datos",
+          "Dicto solo la mitad del código"
+        ],
+        "correct": 0,
+        "explain": "Clave y código no se dictan, aunque sepan tu nombre.",
+        "lessonRef": "5.3"
+      },
+      {
+        "id": "Q5-P6",
+        "type": "question",
+        "prompt": "Ya entregaste tu clave a un estafador. ¿Qué haces primero?",
+        "options": [
+          "Esperar a ver si mueven plata",
+          "Bloquear con la entidad y cambiar claves",
+          "Borrar los mensajes"
+        ],
+        "correct": 1,
+        "explain": "Primero se frena el daño; las pruebas y la denuncia vienen enseguida.",
+        "lessonRef": "5.3"
+      },
+      {
+        "id": "Q5-P7",
+        "type": "question",
+        "prompt": "Debes $200.000 y cada mes tapas la cuota con un préstamo nuevo que suma 10 %. ¿Cuánto debes después de tres meses?",
+        "options": [
+          "$266.200",
+          "$260.000",
+          "$230.000"
+        ],
+        "correct": 0,
+        "explain": "$200.000 → $220.000 → $242.000 → $266.200: cada 10 % se calcula sobre lo anterior.",
+        "lessonRef": "5.4"
+      },
+      {
+        "id": "Q5-P8",
+        "type": "question",
+        "prompt": "No vas a alcanzar a pagar una cuota que vence el viernes. ¿Qué es lo más prudente?",
+        "options": [
+          "Tomar el préstamo exprés que te ofrecen por chat",
+          "No contestar a nadie",
+          "Escribir antes del vencimiento, pedir alternativas por escrito y anotar todas tus deudas"
+        ],
+        "correct": 2,
+        "explain": "No borra la deuda, pero evita sumar otra y abre una conversación.",
+        "lessonRef": "5.4"
+      },
+      {
+        "id": "Q5-P9",
+        "type": "question",
+        "prompt": "¿Qué tienen en común un premio con «costo de envío», un familiar con número nuevo que pide plata urgente y un crédito con pago adelantado?",
+        "options": [
+          "Son trámites normales",
+          "Te apuran o te piden plata o datos antes de darte algo",
+          "Son reales si conoces a la persona"
+        ],
+        "correct": 1,
+        "explain": "Ante afán, premio o amenaza: para, verifica y cuenta. MINIJUEGO FINAL (P10)",
+        "lessonRef": "5.5"
+      }
+    ]
+  },
+  {
+    "number": 6,
+    "slug": "exige-tus-derechos",
+    "level": 2,
+    "levelTitle": "APRENDER Y PROTEGERME",
+    "senda": "B",
+    "title": "Exige tus derechos con argumentos",
+    "openingMessage": "Reclamar no es pelear. Es saber qué te deben, pedirlo con calma y dejarlo por escrito. Vamos paso a paso.",
+    "closingMessage": "Ahora tienes una ruta: informarte, guardar pruebas, escribir claro y radicar. El resultado depende de cada caso, y pedir asesoría cuando se complica es buena idea.",
+    "medal": "Voz Informada",
+    "p10": {
+      "kind": "abogado",
+      "title": "Abogado de Bolsillo",
+      "description": "Caso práctico + herramienta constructora de arrastrar y soltar («El Abogado de Bolsillo»). El usuario arma respuestas y escritos con piezas; la herramienta orienta, no reemplaza la asesoría de un abogado. No tiene plantilla en Figma: se arma reutilizando los componentes de las plantillas de juegos y del quiz."
+    },
+    "durationMin": 15,
+    "lessons": [
+      {
+        "id": "6.1",
+        "title": "Exige información completa y transparente antes de",
+        "cardTitle": "Lo que te deben decir",
+        "objective": "Que pidas la información completa antes de aceptar un producto financiero.",
+        "singleIdea": "Antes de firmar tienes derecho a saber, de forma clara, cuánto cuesta, qué incluye y qué pasa si incumples.",
+        "closingQuote": "Primero me explican; después decido».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "6.1-E1",
+            "type": "question",
+            "prompt": "¿Cuándo debe darte una entidad vigilada la lista de cargos?",
+            "options": [
+              "Después del primer cobro",
+              "Antes de celebrar el contrato",
+              "Solo si pagas por ella"
+            ],
+            "correct": 1,
+            "explain": "Debe ser previa y gratuita."
+          },
+          {
+            "id": "6.1-E2",
+            "type": "question",
+            "prompt": "Te piden firmar un formulario con espacios vacíos y sin instrucciones. ¿Qué haces?",
+            "options": [
+              "No firmas así; pides que se diligencie o que se detallen las instrucciones",
+              "Firmas para no demorar",
+              "Firmas y tomas foto"
+            ],
+            "correct": 0,
+            "explain": "Los espacios en blanco necesitan una carta de instrucciones detallada."
+          },
+          {
+            "id": "6.1-E3",
+            "template": 7,
+            "screenText": "Adivina la palabra",
+            "explain": "Una cuota de manejo de $15.000 al mes suma $180.000 en un año ($15.000 × 12), y debe aparecer en la lista de cargos.",
+            "wrongHint": "Completa: cuota de ___. Tiene seis letras",
+            "type": "guess_word",
+            "word": "MANEJO",
+            "hint": "Cuota que cobran cada mes por tener la tarjeta o la cuenta: cuota de…"
+          }
+        ]
+      },
+      {
+        "id": "6.2",
+        "title": "Calcula los tiempos y reglas de un reporte negativo",
+        "cardTitle": "Reportes: cuánto duran",
+        "objective": "Que sepas qué deben avisarte antes de reportarte y calcules cuánto dura el reporte.",
+        "singleIdea": "Un reporte negativo tiene aviso previo y fecha de salida: no es para siempre.",
+        "closingQuote": "Un atraso tiene fecha; tú decides qué hacer desde hoy».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "6.2-E1",
+            "template": 3,
+            "screenText": "Responde antes de que se acabe el tiempo",
+            "explain": "El dato dura el doble de la mora, sin pasar de 4 años; antes deben avisarte, y consultar es gratis y no baja la calificación.",
+            "wrongHint": "Un reporte tiene aviso previo y fecha de salida",
+            "type": "rapid_round",
+            "fixedQuestion": "¿Es cierto sobre el reporte negativo?",
+            "items": [
+              {
+                "text": "Con 4 meses de atraso, el dato dura 8 meses desde que pagas",
+                "answer": true
+              },
+              {
+                "text": "Un dato negativo dura para siempre",
+                "answer": false
+              },
+              {
+                "text": "Nunca dura más de 4 años",
+                "answer": true
+              },
+              {
+                "text": "Pueden reportarte sin avisarte antes",
+                "answer": false
+              },
+              {
+                "text": "Consultar tu propio historial baja tu puntaje",
+                "answer": false
+              }
+            ]
+          },
+          {
+            "id": "6.2-E2",
+            "template": 1,
+            "screenText": "Completa la frase",
+            "explain": "«comunicación». Es la regla de la Ley 1266 de 2008 y la Ley 2157 de 2021.",
+            "wrongHint": "Es un aviso: te tienen que contar antes",
+            "type": "fill_blank",
+            "sentence": "Antes de reportarte deben enviarte una ___ previa y esperar 20 días calendario.",
+            "bank": [
+              "comunicación",
+              "factura",
+              "multa",
+              "tarjeta"
+            ],
+            "answer": "comunicación"
+          },
+          {
+            "id": "6.2-E3",
+            "type": "question",
+            "prompt": "Consultar tu propio historial:",
+            "options": [
+              "Baja tu puntaje",
+              "Es gratuito y no puede disminuir tu calificación",
+              "Solo se puede una vez al año"
+            ],
+            "correct": 1,
+            "explain": "Lo dice la Ley 2157 de 2021."
+          }
+        ]
+      },
+      {
+        "id": "6.3",
+        "title": "Diagnostica un rechazo crediticio y traza tu plan de mejora",
+        "cardTitle": "Te dijeron que no",
+        "objective": "Que conviertas un rechazo en información y en un plan, sin afán de pedir en otra parte.",
+        "singleIdea": "Un «no» se diagnostica: pide las razones por escrito antes de volver a intentar.",
+        "closingQuote": "Un no con razones es un mapa».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "6.3-E1",
+            "type": "question",
+            "prompt": "Un banco rechaza tu crédito. ¿Qué puedes pedir?",
+            "options": [
+              "Que te lo aprueben",
+              "Las razones objetivas por escrito",
+              "El puntaje de otras personas"
+            ],
+            "correct": 1,
+            "explain": "La entidad debe darlas si las pides."
+          },
+          {
+            "id": "6.3-E2",
+            "type": "question",
+            "prompt": "Según la ley, ¿pueden negar un crédito solo por un reporte negativo?",
+            "options": [
+              "No: deben valorar también otros factores",
+              "Sí, siempre",
+              "Solo a menores de 25 años"
+            ],
+            "correct": 0,
+            "explain": "El reporte no puede ser la única base."
+          },
+          {
+            "id": "6.3-E3",
+            "template": 4,
+            "screenText": "Historia · Escena 1 de 1",
+            "explain": "Lufty: «Primero el diagnóstico: pide las razones por escrito y arma tu plan».",
+            "wrongHint": "Muchas solicitudes juntas o un préstamo de la calle empeoran el problema. Primero hay que entender el “no”",
+            "type": "story_chat",
+            "luftyMessage": "A Andrés le rechazaron su primer crédito y está frustrado. ¿Qué le recomiendas?",
+            "options": [
+              "Enviar muchas solicitudes de una vez",
+              "Pedir un préstamo en la calle",
+              "Entender la causa y armar un plan"
+            ],
+            "correct": 2
+          }
+        ]
+      },
+      {
+        "id": "6.4",
+        "title": "Activa la ruta oficial de reclamo y límites de cobranza",
+        "cardTitle": "Dónde reclamar",
+        "objective": "Que sepas a quién acudir y reconozcas los límites que tiene quien cobra.",
+        "singleIdea": "Reclama por escrito, ante quien corresponde y guardando el radicado; deber plata no quita derechos.",
+        "closingQuote": "Sin radicado, cuesta probar que reclamaste».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "6.4-E1",
+            "template": 3,
+            "screenText": "Responde antes de que se acabe el tiempo",
+            "explain": "El cobro va en días hábiles, en horario y por canales autorizados; no se usa a las referencias para presionar.",
+            "wrongHint": "Deber plata no quita derechos: revisa el día, la hora y el canal",
+            "type": "rapid_round",
+            "fixedQuestion": "¿Este contacto de cobro está permitido?",
+            "items": [
+              {
+                "text": "Miércoles a las 4 p. m., por un canal autorizado",
+                "answer": true
+              },
+              {
+                "text": "Domingo a las 9 a. m.",
+                "answer": false
+              },
+              {
+                "text": "Sábado a las 6 p. m.",
+                "answer": false
+              },
+              {
+                "text": "Un mensaje a tus referencias para presionarte",
+                "answer": false
+              },
+              {
+                "text": "Martes a las 10 a. m., por el canal que autorizaste",
+                "answer": true
+              }
+            ]
+          },
+          {
+            "id": "6.4-E2",
+            "type": "question",
+            "prompt": "Tu problema es un reporte equivocado de una empresa no vigilada por la Superintendencia Financiera. ¿Qué entidad vigila?",
+            "options": [
+              "La Superintendencia de Industria y Comercio",
+              "El Defensor del Consumidor Financiero",
+              "Ninguna"
+            ],
+            "correct": 0,
+            "explain": "La SIC vigila fuentes y operadores que no son vigilados por la Financiera."
+          },
+          {
+            "id": "6.4-E3",
+            "template": 6,
+            "screenText": "Encuentra 5 cosas que guardas al reclamar",
+            "explain": "Copia, pruebas y soportes, radicado y fecha sirven para hacer seguimiento y subir el reclamo.",
+            "wrongHint": "Busca en horizontal y en vertical",
+            "type": "word_search",
+            "words": [
+              "COPIA",
+              "PRUEBAS",
+              "RADICADO",
+              "FECHA",
+              "SOPORTES"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "6.5",
+        "title": "Redactemos y radiquemos una petición o queja formal",
+        "cardTitle": "Tu petición por escrito",
+        "objective": "Que escribas y radiques un derecho de petición claro sobre un problema concreto.",
+        "singleIdea": "Una buena petición dice quién eres, qué pasó, qué pides y con qué lo pruebas.",
+        "closingQuote": "Escrito, con pruebas y radicado».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "6.5-E1",
+            "template": 5,
+            "screenText": "Encuentra las parejas",
+            "explain": "Es el contenido básico de la ley para una petición. La clave nunca va.",
+            "wrongHint": "Arma la petición como la leería alguien que no te conoce",
+            "type": "memory",
+            "pairs": [
+              {
+                "term": "Quién eres",
+                "definition": "Nombre y documento"
+              },
+              {
+                "term": "Dónde respondo",
+                "definition": "Correo o dirección"
+              },
+              {
+                "term": "Qué pasó",
+                "definition": "Hechos con fecha y valor"
+              },
+              {
+                "term": "Qué pides",
+                "definition": "La petición concreta"
+              },
+              {
+                "term": "Con qué lo pruebas",
+                "definition": "Anexos"
+              },
+              {
+                "term": "Firma",
+                "definition": "Tu nombre al final"
+              }
+            ]
+          },
+          {
+            "id": "6.5-E2",
+            "type": "question",
+            "prompt": "Como regla general, ¿en cuánto deben responder una petición de documentos?",
+            "options": [
+              "10 días hábiles",
+              "24 horas",
+              "3 meses"
+            ],
+            "correct": 0,
+            "explain": "Salvo que una norma especial diga otra cosa."
+          },
+          {
+            "id": "6.5-E3",
+            "type": "question",
+            "prompt": "El error está en una central de riesgo. ¿Con qué norma reclamas?",
+            "options": [
+              "Con ninguna",
+              "Con la Ley 1266 de 2008, de hábeas data",
+              "Con el contrato de arriendo"
+            ],
+            "correct": 1,
+            "explain": "Los datos financieros tienen trámite propio."
+          }
+        ]
+      }
+    ],
+    "quiz": [
+      {
+        "id": "Q6-P1",
+        "type": "question",
+        "prompt": "Antes de firmar con una entidad vigilada, ¿qué tienes derecho a recibir?",
+        "options": [
+          "Solo el valor de la cuota",
+          "Información clara de costos y condiciones, y copia del contrato",
+          "La información después del primer cobro"
+        ],
+        "correct": 1,
+        "explain": "Lo dice la Ley 1328 de 2009; la lista de cargos es previa y gratuita.",
+        "lessonRef": "6.1"
+      },
+      {
+        "id": "Q6-P2",
+        "type": "question",
+        "prompt": "Te dicen: «Solo le aprobamos si lleva también otro producto que no hace falta». ¿Qué es?",
+        "options": [
+          "Un trámite normal",
+          "Un beneficio",
+          "Una alerta: condicionar a productos no necesarios es práctica abusiva"
+        ],
+        "correct": 2,
+        "explain": "La Ley 1328 de 2009 la prohíbe para entidades vigiladas.",
+        "lessonRef": "6.1"
+      },
+      {
+        "id": "Q6-P3",
+        "type": "question",
+        "prompt": "Te atrasaste 6 meses y pagaste hoy. ¿Cuánto dura el dato negativo desde el pago?",
+        "options": [
+          "12 meses",
+          "6 meses",
+          "4 años"
+        ],
+        "correct": 0,
+        "explain": "El doble de la mora, sin pasar de 4 años.",
+        "lessonRef": "6.2"
+      },
+      {
+        "id": "Q6-P4",
+        "type": "question",
+        "prompt": "Debes $150.000, menos del 15 % del salario mínimo de 2026 ($262.636). Antes de reportarte deben:",
+        "options": [
+          "Llamarte una vez",
+          "Nada",
+          "Enviarte dos avisos en días distintos y esperar 20 días calendario desde el último"
+        ],
+        "correct": 2,
+        "explain": "Para deudas pequeñas la Ley 2157 de 2021 exige dos avisos.",
+        "lessonRef": "6.2"
+      },
+      {
+        "id": "Q6-P5",
+        "type": "question",
+        "prompt": "Te niegan un crédito. ¿Qué texto usas para pedir explicación?",
+        "options": [
+          "«Solicito que me indiquen por escrito las razones objetivas del rechazo»",
+          "«Exijo que me aprueben»",
+          "«Denme el puntaje de otras personas»"
+        ],
+        "correct": 0,
+        "explain": "Pedimos explicación, no aprobación.",
+        "lessonRef": "6.3"
+      },
+      {
+        "id": "Q6-P6",
+        "type": "question",
+        "prompt": "Tus cuotas suman $200.000 y tu ingreso fijo es $800.000. Con la referencia prudente de LUFT (15 %, no es ley), ¿qué ves?",
+        "options": [
+          "Que estás dentro de la referencia",
+          "Que ocupan 25 %, por encima de la referencia; conviene no pedir más por ahora",
+          "Que la ley te prohíbe pedir"
+        ],
+        "correct": 1,
+        "explain": "$200.000 ÷ $800.000 = 25 %; el 15 % serían $120.000.",
+        "lessonRef": "6.3"
+      },
+      {
+        "id": "Q6-P7",
+        "type": "question",
+        "prompt": "¿Cuál contacto de cobro no está permitido?",
+        "options": [
+          "Un mensaje a una de tus referencias para presionarte",
+          "Un mensaje un martes a las 10 a. m. por un canal autorizado",
+          "Una alerta de una transacción sospechosa"
+        ],
+        "correct": 0,
+        "explain": "La Ley 2300 de 2023 limita los contactos a referencias; la alerta de fraude es excepción.",
+        "lessonRef": "6.4"
+      },
+      {
+        "id": "Q6-P8",
+        "type": "question",
+        "prompt": "Tu banco te cobra un seguro que no pediste y no lo corrige. ¿A dónde puedes llevar la queja?",
+        "options": [
+          "A la DIAN",
+          "A la Registraduría",
+          "Al banco, al Defensor del Consumidor Financiero o a la Superintendencia Financiera"
+        ],
+        "correct": 2,
+        "explain": "Es una entidad vigilada por la Superintendencia Financiera.",
+        "lessonRef": "6.4"
+      },
+      {
+        "id": "Q6-P9",
+        "type": "question",
+        "prompt": "¿Qué pieza nunca va en una petición formal?",
+        "options": [
+          "Los hechos con fechas y valores",
+          "La clave de tu cuenta",
+          "Los anexos que lo prueban"
+        ],
+        "correct": 1,
+        "explain": "Una petición es respetuosa, con pruebas, y nunca lleva claves. MINIJUEGO FINAL (P10)",
+        "lessonRef": "6.5"
+      }
+    ]
+  },
+  {
+    "number": 7,
+    "slug": "convierte-deseos-en-metas",
+    "level": 3,
+    "levelTitle": "CRECER CON INDEPENDENCIA",
+    "senda": "A",
+    "title": "Convierte deseos en metas con fecha",
+    "openingMessage": "Todo lo que quieres tiene un precio y un calendario. Aquí vamos a ponerlos sobre la mesa, sin afán y sin culpa, para que decidas con números.",
+    "closingMessage": "Ahora tus deseos tienen monto, fecha y un paso para esta semana. Si un mes sale torcido, no se borra el plan: se ajusta.",
+    "medal": "Arquitecto de Metas",
+    "p10": {
+      "kind": "metas",
+      "title": "Simulador de Metas",
+      "description": "Calculadora de escenarios cruzados («El Simulador de Metas Grandes»): el usuario mueve monto, plazo, aporte y costos, y compara dos o más caminos lado a lado. No tiene plantilla en Figma: se arma reutilizando los componentes de las plantillas de juegos y del quiz."
+    },
+    "durationMin": 15,
+    "lessons": [
+      {
+        "id": "7.1",
+        "title": "Formula metas medibles con monto y plazo",
+        "cardTitle": "Una meta con monto y fecha",
+        "objective": "Que conviertas un deseo en una meta con monto, fecha y aporte semanal.",
+        "singleIdea": "Sin monto y fecha hay un deseo; con los dos hay un plan.",
+        "closingQuote": "Ponle fecha y deja de decir “algún día”».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "7.1-E1",
+            "template": 2,
+            "screenText": "¿Verdadero o falso?",
+            "explain": "Falso. Le faltan monto y fecha. «Juntar $600.000 para un curso antes del 30 de junio» sí es medible.",
+            "wrongHint": "¿Cuánto y para cuándo? Sin esas dos cosas es un deseo",
+            "type": "true_false",
+            "statement": "«Quiero ahorrar más» es una meta medible.",
+            "answer": false
+          },
+          {
+            "id": "7.1-E2",
+            "type": "question",
+            "prompt": "Quieres $1.200.000 en 24 semanas. ¿Cuánto apartas cada semana?",
+            "options": [
+              "$50.000",
+              "$120.000",
+              "$24.000"
+            ],
+            "correct": 0,
+            "explain": "$1.200.000 ÷ 24 = $50.000."
+          },
+          {
+            "id": "7.1-E3",
+            "type": "question",
+            "prompt": "El aporte no cabe en tu presupuesto. ¿Qué haces?",
+            "options": [
+              "Abandonar la meta",
+              "Pedir prestado de afán",
+              "Alargar el plazo o bajar el monto"
+            ],
+            "correct": 2,
+            "explain": "Un plan que se puede cumplir sirve más que uno perfecto en el papel."
+          }
+        ]
+      },
+      {
+        "id": "7.2",
+        "title": "Automatiza tu ahorro semanal programado",
+        "cardTitle": "De la meta al paso semanal",
+        "objective": "Que programes un aporte para tu meta apenas recibas la plata.",
+        "singleIdea": "La meta se aparta primero, el día que llega la plata, no con lo que sobra.",
+        "closingQuote": "Primero tu meta, después el resto».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "7.2-E1",
+            "template": 1,
+            "screenText": "Completa la frase",
+            "explain": "«el día en que llega la plata». Así se separa antes de que se vaya en otros gastos.",
+            "wrongHint": "Si esperas a que sobre, casi nunca sobra",
+            "type": "fill_blank",
+            "sentence": "Lo de la meta conviene apartarlo ___.",
+            "bank": [
+              "el día en que llega la plata",
+              "a fin de mes, si sobra",
+              "cuando haya una rifa",
+              "en diciembre"
+            ],
+            "answer": "el día en que llega la plata"
+          },
+          {
+            "id": "7.2-E2",
+            "type": "question",
+            "prompt": "Antes de programar un traslado automático, ¿qué revisas?",
+            "options": [
+              "Si tiene costo y qué pasa cuando no hay saldo",
+              "El color de la aplicación",
+              "Cuánto ahorran tus amigos"
+            ],
+            "correct": 0,
+            "explain": "Evita cobros o sorpresas."
+          },
+          {
+            "id": "7.2-E3",
+            "template": 4,
+            "screenText": "Historia · Escena 1 de 1",
+            "explain": "Lufty: «Eso. El plan se ajusta sin endeudarse para ahorrar».",
+            "wrongHint": "Cerrar la meta o endeudarse para ahorrar no ayuda. Un plan se puede ajustar",
+            "type": "story_chat",
+            "luftyMessage": "Esta semana Mateo no pudo aportar a su meta y se siente mal. ¿Qué le dices?",
+            "options": [
+              "Que cierre la meta",
+              "Que recalcule el aporte o mueva la fecha",
+              "Que saque un crédito para completar"
+            ],
+            "correct": 1
+          }
+        ]
+      },
+      {
+        "id": "7.3",
+        "title": "Evalúa el costo de oportunidad antes de gastar",
+        "cardTitle": "Lo que dejas de hacer",
+        "objective": "Que antes de gastar mires también a qué renuncias.",
+        "singleIdea": "Cada peso que usas en algo deja de estar disponible para otra cosa.",
+        "closingQuote": "Antes de decir sí, mira a qué le dices no».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "7.3-E1",
+            "template": 5,
+            "screenText": "Encuentra las parejas",
+            "explain": "El costo de oportunidad es la otra opción que queda por fuera cuando usas la plata en algo.",
+            "wrongHint": "Cada peso que usas en algo deja de estar disponible para otra cosa",
+            "type": "memory",
+            "pairs": [
+              {
+                "term": "Costo de oportunidad",
+                "definition": "Lo que dejas de hacer"
+              },
+              {
+                "term": "Comisión",
+                "definition": "Cobro de una entidad"
+              },
+              {
+                "term": "Descuento",
+                "definition": "Rebaja del precio"
+              },
+              {
+                "term": "Oferta «solo hoy»",
+                "definition": "Pausa antes de comprar"
+              },
+              {
+                "term": "$30.000 × 13 semanas",
+                "definition": "$390.000"
+              },
+              {
+                "term": "Meta",
+                "definition": "Monto y fecha"
+              }
+            ]
+          },
+          {
+            "id": "7.3-E2",
+            "type": "question",
+            "prompt": "Ahorras $30.000 por semana durante 13 semanas. ¿Cuánto juntas?",
+            "options": [
+              "$390.000",
+              "$300.000",
+              "$130.000"
+            ],
+            "correct": 0,
+            "explain": "$30.000 × 13 = $390.000."
+          },
+          {
+            "id": "7.3-E3",
+            "type": "question",
+            "prompt": "Ves una oferta que dura «solo hoy» y te acelera. ¿Qué haces?",
+            "options": [
+              "Compro antes de pensarlo",
+              "Pido prestado para no perderla",
+              "Reviso qué dejaría de hacer y me doy una pausa"
+            ],
+            "correct": 2,
+            "explain": "El afán empuja a decidir sin mirar la balanza."
+          }
+        ]
+      },
+      {
+        "id": "7.4",
+        "title": "Distingue activos que suman de pasivos que restan",
+        "cardTitle": "¿Te da o te quita plata?",
+        "objective": "Que calcules cuánto cuesta tener algo antes de comprarlo.",
+        "singleIdea": "El precio de compra es solo el comienzo: mira lo que entra y lo que sale cada mes.",
+        "closingQuote": "Antes de comprarlo, pregunta cuánto cuesta tenerlo».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "7.4-E1",
+            "template": 6,
+            "screenText": "Encuentra 5 costos de mantener una moto cada mes",
+            "explain": "El precio de compra es solo el comienzo: lo que cuesta mantenerla cada mes casi siempre se olvida.",
+            "wrongHint": "Busca también en vertical",
+            "type": "word_search",
+            "words": [
+              "GASOLINA",
+              "SOAT",
+              "CASCO",
+              "LLANTAS",
+              "ACEITE"
+            ]
+          },
+          {
+            "id": "7.4-E2",
+            "type": "question",
+            "prompt": "Algo pide $100.000 al mes y trae $250.000. ¿Cuánto queda antes de otros costos?",
+            "options": [
+              "$350.000",
+              "$150.000",
+              "$100.000"
+            ],
+            "correct": 1,
+            "explain": "$250.000 − $100.000 = $150.000."
+          },
+          {
+            "id": "7.4-E3",
+            "template": 3,
+            "screenText": "Responde antes de que se acabe el tiempo",
+            "explain": "Depende del uso, no del objeto: suma si te ayuda a generar ingresos mayores a lo que cuesta mantenerlo.",
+            "wrongHint": "No mires el objeto: mira si con él entra plata",
+            "type": "rapid_round",
+            "fixedQuestion": "¿Puede sumar plata?",
+            "items": [
+              {
+                "text": "Un portátil con el que haces trabajos que te pagan",
+                "answer": true
+              },
+              {
+                "text": "Un portátil solo por ser el más caro",
+                "answer": false
+              },
+              {
+                "text": "Una moto que usas para hacer domicilios pagados",
+                "answer": true
+              },
+              {
+                "text": "Una consola que solo usas para jugar",
+                "answer": false
+              },
+              {
+                "text": "Un horno con el que vendes postres",
+                "answer": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "7.5",
+        "title": "Decide con números entre ahorrar o financiar",
+        "cardTitle": "¿Ahorrar o financiar?",
+        "objective": "Que compares tiempo y costo total antes de escoger cómo pagar una meta grande.",
+        "singleIdea": "No compares solo la cuota: compara cuánto pagas en total y qué pasa si algo falla.",
+        "closingQuote": "Mira el total, no solo la cuota».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "7.5-E1",
+            "type": "question",
+            "prompt": "¿Qué dato muestra mejor cuánto te cuesta financiar?",
+            "options": [
+              "El valor de una sola cuota",
+              "El total que pagas, con intereses y otros cobros",
+              "El tiempo que demora la aprobación"
+            ],
+            "correct": 1,
+            "explain": "La cuota sola puede verse pequeña y el total ser alto."
+          },
+          {
+            "id": "7.5-E2",
+            "template": 7,
+            "screenText": "Adivina la palabra",
+            "explain": "12 × $100.000 = $1.200.000; la diferencia de $200.000 es lo que cuesta financiar.",
+            "wrongHint": "Es lo que cobran por prestarte la plata",
+            "type": "guess_word",
+            "word": "INTERES",
+            "hint": "12 cuotas de $100.000 por algo de $1.000.000: los $200.000 de más son ___"
+          },
+          {
+            "id": "7.5-E3",
+            "type": "question",
+            "prompt": "¿Qué debes preguntarte antes de financiar?",
+            "options": [
+              "Si mis amigos ya lo tienen",
+              "Si la oferta se acaba hoy",
+              "Si puedo pagar la cuota aun en un mes flojo"
+            ],
+            "correct": 2,
+            "explain": "La obligación sigue aunque bajen tus ingresos."
+          }
+        ]
+      }
+    ],
+    "quiz": [
+      {
+        "id": "Q7-P1",
+        "type": "question",
+        "prompt": "Quieres $900.000 en 30 semanas. ¿Cuánto apartas por semana?",
+        "options": [
+          "$3.000",
+          "$30.000",
+          "$90.000"
+        ],
+        "correct": 1,
+        "explain": "$900.000 ÷ 30 = $30.000.",
+        "lessonRef": "7.1"
+      },
+      {
+        "id": "Q7-P2",
+        "type": "question",
+        "prompt": "¿Qué convierte un deseo en una meta?",
+        "options": [
+          "Repetirlo seguido",
+          "Contárselo a todo el mundo",
+          "Ponerle monto, fecha y aporte"
+        ],
+        "correct": 2,
+        "explain": "Sin monto y fecha hay un deseo; con los dos hay un plan.",
+        "lessonRef": "7.1"
+      },
+      {
+        "id": "Q7-P3",
+        "type": "question",
+        "prompt": "Meta: $400.000 en 20 semanas ($20.000 cada una). En la semana 10 solo aportas $5.000. Si mantienes la fecha, ¿cuánto apartas en cada una de las 10 semanas que faltan?",
+        "options": [
+          "$21.500",
+          "$35.000",
+          "$20.000"
+        ],
+        "correct": 0,
+        "explain": "Llevas 9 × $20.000 + $5.000 = $185.000; faltan $215.000 ÷ 10 = $21.500.",
+        "lessonRef": "7.2"
+      },
+      {
+        "id": "Q7-P4",
+        "type": "question",
+        "prompt": "Tus turnos cambian mucho de un mes a otro. ¿Qué alternativa propone la lección para ahorrar?",
+        "options": [
+          "No ahorrar hasta tener sueldo fijo",
+          "Pedir prestado para cumplir el aporte",
+          "Apartar un porcentaje de cada pago y revisar el avance cada mes"
+        ],
+        "correct": 2,
+        "explain": "El plan se adapta sin endeudarte para ahorrar.",
+        "lessonRef": "7.2"
+      },
+      {
+        "id": "Q7-P5",
+        "type": "question",
+        "prompt": "Aportas $40.000 por semana a tu meta y recibes $120.000 extra. Si los pones todos en la meta, ¿cuántas semanas adelantas?",
+        "options": [
+          "3",
+          "4",
+          "12"
+        ],
+        "correct": 0,
+        "explain": "$120.000 ÷ $40.000 = 3 semanas.",
+        "lessonRef": "7.3"
+      },
+      {
+        "id": "Q7-P6",
+        "type": "question",
+        "prompt": "Con esos mismos $120.000 compras unos tenis. ¿Cuál es el costo de oportunidad?",
+        "options": [
+          "El precio de los tenis",
+          "Las 3 semanas que habrías adelantado tu meta, o lo mejor que habrías hecho con esa plata",
+          "Ninguno"
+        ],
+        "correct": 1,
+        "explain": "Es lo que dejas de hacer. Comprarlos puede ser válido si lo eliges a conciencia.",
+        "lessonRef": "7.3"
+      },
+      {
+        "id": "Q7-P7",
+        "type": "question",
+        "prompt": "Un horno para vender postres pide $50.000 al mes en insumos y deja $180.000 al mes en ventas, si consigues los pedidos. ¿Cuánto suma al mes antes de otros costos?",
+        "options": [
+          "$130.000",
+          "$180.000",
+          "$230.000"
+        ],
+        "correct": 0,
+        "explain": "$180.000 − $50.000 = $130.000.",
+        "lessonRef": "7.4"
+      },
+      {
+        "id": "Q7-P8",
+        "type": "question",
+        "prompt": "Algo cuesta $1.500.000. Puedes ahorrar $125.000 durante 12 meses o financiarlo en 12 cuotas de $141.000. ¿Cuánto pagas de más si financias?",
+        "options": [
+          "$16.000",
+          "$141.000",
+          "$192.000"
+        ],
+        "correct": 2,
+        "explain": "12 × $141.000 = $1.692.000; $1.692.000 − $1.500.000 = $192.000.",
+        "lessonRef": "7.5"
+      },
+      {
+        "id": "Q7-P9",
+        "type": "question",
+        "prompt": "Mientras ahorras, el precio de lo que quieres sube. ¿Qué cambia en la comparación?",
+        "options": [
+          "Nada",
+          "Ahorrar puede costar algo más y hay que ajustar el aporte",
+          "Financiar se vuelve gratis"
+        ],
+        "correct": 1,
+        "explain": "Con una subida de 6,30 %, $2.400.000 pasan a $2.551.200: el aporte tiene que subir para llegar a tiempo. MINIJUEGO FINAL (P10)",
+        "lessonRef": "7.5"
+      }
+    ]
+  },
+  {
+    "number": 8,
+    "slug": "pon-tu-plata-a-rendir",
+    "level": 3,
+    "levelTitle": "CRECER CON INDEPENDENCIA",
+    "senda": "A",
+    "title": "Pon tu plata a rendir segura",
+    "openingMessage": "Tu plata puede perder fuerza, crecer o correr riesgos. Vamos a entender cada cosa antes de mover un peso. Aquí se aprende; no te digo dónde invertir.",
+    "closingMessage": "Ya sabes qué preguntar: cuánto rinde, quién lo vigila, qué cubre el seguro y qué puedes perder. Y tu mejor activo sigue aprendiendo contigo.",
+    "medal": "Interés a Favor",
+    "p10": {
+      "kind": "activo",
+      "title": "Tu Mejor Activo",
+      "description": "Calculadora de ROI personal («Tu Mejor Activo»): el usuario compara lo que pone, lo que podría recibir, en cuánto tiempo y qué puede salir mal. Siempre con cifras de ejemplo y sin prometer resultados. No tiene plantilla en Figma: se arma reutilizando los componentes de las plantillas de juegos y del quiz."
+    },
+    "durationMin": 15,
+    "lessons": [
+      {
+        "id": "8.1",
+        "title": "Calcula el impacto de la inflación en tu ahorro",
+        "cardTitle": "Por qué la plata quieta pierde",
+        "objective": "Que calcules cuánto podría comprar tu ahorro dentro de un año si no rinde nada.",
+        "singleIdea": "Si los precios suben y tu plata no, compras menos.",
+        "closingQuote": "Contar billetes no basta: mira qué alcanzan a comprar».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "8.1-E1",
+            "template": 7,
+            "screenText": "Adivina la palabra",
+            "explain": "Con ella la misma plata compra menos.",
+            "wrongHint": "Piensa en lo que ves en las etiquetas del supermercado",
+            "type": "guess_word",
+            "word": "PRECIOS",
+            "hint": "La inflación es la subida general de los…"
+          },
+          {
+            "id": "8.1-E2",
+            "template": 4,
+            "screenText": "Historia · Escena 1 de 1",
+            "explain": "Lufty: «Exacto. Tienes más pesos, pero compran menos».",
+            "wrongHint": "Tener más pesos no basta si los precios subieron más que tu ahorro",
+            "type": "story_chat",
+            "luftyMessage": "Tu ahorro rinde 3 % al año y la inflación fue 6 %. Tu prima Sara dice que estás ganando. ¿Qué le respondes?",
+            "options": [
+              "Que sí, porque tengo más pesos",
+              "Que pierdo poder de compra: los precios subieron más",
+              "Que no cambia nada"
+            ],
+            "correct": 1
+          },
+          {
+            "id": "8.1-E3",
+            "type": "question",
+            "prompt": "¿La cifra de 6,30 % dice cuánto subirá todo el próximo año?",
+            "options": [
+              "Sí, para todos los productos",
+              "No: mide los 12 meses hasta octubre de 2026 y es un promedio",
+              "Sí, está fijada por ley"
+            ],
+            "correct": 1,
+            "explain": "Es un dato pasado, no un pronóstico."
+          }
+        ]
+      },
+      {
+        "id": "8.2",
+        "title": "Aprovecha el interés compuesto a largo plazo",
+        "cardTitle": "La bola de nieve",
+        "objective": "Que veas cómo el tiempo cambia el resultado cuando los rendimientos se quedan sumando.",
+        "singleIdea": "En el interés compuesto, lo que ganas también empieza a ganar, y el tiempo pesa mucho.",
+        "closingQuote": "El tiempo también aporta».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "8.2-E1",
+            "type": "question",
+            "prompt": "¿Qué distingue al interés compuesto?",
+            "options": [
+              "Los rendimientos que se quedan también generan rendimientos",
+              "Paga siempre más que cualquier cosa",
+              "Solo existe para montos grandes"
+            ],
+            "correct": 0,
+            "explain": "Por eso crece sobre una base cada vez mayor."
+          },
+          {
+            "id": "8.2-E2",
+            "template": 1,
+            "screenText": "Completa la frase",
+            "explain": "«$121.000». El segundo año gana sobre $110.000.",
+            "wrongHint": "El segundo año también gana sobre lo que ganaste el primero",
+            "type": "fill_blank",
+            "sentence": "$100.000 al 10 % anual de ejemplo, dos años sin retirar, dan ___.",
+            "bank": [
+              "$121.000",
+              "$120.000",
+              "$110.000",
+              "$100.000"
+            ],
+            "answer": "$121.000"
+          },
+          {
+            "id": "8.2-E3",
+            "type": "question",
+            "prompt": "¿El resultado de la simulación está garantizado?",
+            "options": [
+              "Sí, si no retiras",
+              "No: la tasa puede cambiar y faltan impuestos, cobros e inflación",
+              "Sí, porque es matemática"
+            ],
+            "correct": 1,
+            "explain": "La fórmula es exacta, pero los supuestos pueden no cumplirse."
+          }
+        ]
+      },
+      {
+        "id": "8.3",
+        "title": "Elige vehículos de ahorro vigilados y rentables",
+        "cardTitle": "Dónde guardarla seguro",
+        "objective": "Que verifiques quién vigila la entidad, qué cubre el seguro y cuánto rinde antes de dejar tu plata.",
+        "singleIdea": "Primero verifica entidad y producto; después compara cuánto paga.",
+        "closingQuote": "Primero quién la cuida; después cuánto paga».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "8.3-E1",
+            "template": 5,
+            "screenText": "Encuentra las parejas",
+            "explain": "Fogafín excluye de forma expresa los productos fiduciarios; el tope es de $50 millones por persona y entidad.",
+            "wrongHint": "Primero quién te cuida la plata; después cuánto paga",
+            "type": "memory",
+            "pairs": [
+              {
+                "term": "CDT en entidad inscrita",
+                "definition": "Cubierto por Fogafín"
+              },
+              {
+                "term": "Cuenta de ahorros inscrita",
+                "definition": "Cubierta por Fogafín"
+              },
+              {
+                "term": "Producto fiduciario",
+                "definition": "No cubierto"
+              },
+              {
+                "term": "Tope del seguro",
+                "definition": "$50 millones Ganancia garantizada muy"
+              },
+              {
+                "term": "alta",
+                "definition": "Señal de alerta"
+              },
+              {
+                "term": "Primero",
+                "definition": "Verificar entidad y producto"
+              }
+            ]
+          },
+          {
+            "id": "8.3-E2",
+            "type": "question",
+            "prompt": "Tienes $30 millones en ahorro y $30 millones en CDT en la misma entidad inscrita. ¿Hasta cuánto cubre el seguro?",
+            "options": [
+              "$50 millones",
+              "$60 millones",
+              "$100 millones"
+            ],
+            "correct": 0,
+            "explain": "Se suman los saldos y el tope es de $50 millones por persona y entidad."
+          },
+          {
+            "id": "8.3-E3",
+            "template": 2,
+            "screenText": "¿Verdadero o falso?",
+            "explain": "Falso. Una promesa así es señal de alerta: detente y verifica en fuentes oficiales.",
+            "wrongHint": "Probar con poco también es perder plata",
+            "type": "true_false",
+            "statement": "Un anuncio garantiza una ganancia muy superior a las demás. Lo mejor es enviar un poco para probar.",
+            "answer": false
+          }
+        ]
+      },
+      {
+        "id": "8.4",
+        "title": "Identifica tu perfil de riesgo y opciones de inversión",
+        "cardTitle": "Invertir con poco",
+        "objective": "Que entiendas cuánto riesgo y cuánto plazo soportas antes de pensar en invertir.",
+        "singleIdea": "Invertir puede dar ganancias o pérdidas; solo se hace con plata que no vas a necesitar pronto.",
+        "closingQuote": "Si no puedes perderla, no la arriesgues».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "8.4-E1",
+            "type": "question",
+            "prompt": "¿Qué plata NO conviene exponer a caídas?",
+            "options": [
+              "La que no vas a usar en muchos años y ya separaste de tu colchón",
+              "El colchón de emergencias",
+              "Ninguna: toda sirve"
+            ],
+            "correct": 1,
+            "explain": "El colchón debe estar disponible y completo cuando haga falta."
+          },
+          {
+            "id": "8.4-E2",
+            "type": "question",
+            "prompt": "$100.000 caen 20 %. ¿Cuánto debe subir lo que queda para volver a $100.000?",
+            "options": [
+              "25 %",
+              "20 %",
+              "10 %"
+            ],
+            "correct": 0,
+            "explain": "Quedan $80.000 y $100.000 ÷ $80.000 − 1 = 25 %."
+          },
+          {
+            "id": "8.4-E3",
+            "template": 3,
+            "screenText": "Responde antes de que se acabe el tiempo",
+            "explain": "El valor depende del mercado. Tras una caída de 20 % hace falta subir 25 % para volver al inicio.",
+            "wrongHint": "Invertir puede dar ganancias o pérdidas. Desconfía de lo que suene a garantía",
+            "type": "rapid_round",
+            "fixedQuestion": "¿Es cierto?",
+            "items": [
+              {
+                "text": "Nadie puede garantizar ganancias en renta variable",
+                "answer": true
+              },
+              {
+                "text": "Con poco monto no hay riesgo",
+                "answer": false
+              },
+              {
+                "text": "Un fondo indexado nunca baja",
+                "answer": false
+              },
+              {
+                "text": "El colchón de emergencias no se expone a caídas",
+                "answer": true
+              },
+              {
+                "text": "Si algo cae 20 %, basta con que suba 20 % para recuperarse",
+                "answer": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "8.5",
+        "title": "Calcula el retorno de invertir en tus habilidades",
+        "cardTitle": "Invertir en ti",
+        "objective": "Que calcules en cuánto tiempo podrías recuperar lo que pones en aprender algo.",
+        "singleIdea": "Aprender puede ser una inversión: compara todo lo que cuesta con lo que podría traer, sin darlo por hecho.",
+        "closingQuote": "Lo que aprendes va contigo; haz la cuenta completa».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "8.5-E1",
+            "type": "question",
+            "prompt": "Un curso cuesta $300.000 y esperas $50.000 más al mes. ¿En cuánto lo recuperas si se cumple?",
+            "options": [
+              "3 meses",
+              "5 meses",
+              "6 meses"
+            ],
+            "correct": 2,
+            "explain": "$300.000 ÷ $50.000 = 6."
+          },
+          {
+            "id": "8.5-E2",
+            "template": 6,
+            "screenText": "Encuentra 5 cosas que van en el costo de aprender",
+            "explain": "Todo lo que pones cuenta: matrícula, transporte, materiales, tiempo y los ingresos que dejas de recibir.",
+            "wrongHint": "Busca en horizontal y en vertical",
+            "type": "word_search",
+            "words": [
+              "PASAJES",
+              "LIBROS",
+              "MATERIAL",
+              "TIEMPO",
+              "INGRESOS"
+            ]
+          },
+          {
+            "id": "8.5-E3",
+            "template": 2,
+            "screenText": "¿Verdadero o falso?",
+            "explain": "Falso. Puede ayudar, pero el ingreso extra es una estimación; por eso se calcula también el escenario sin resultado.",
+            "wrongHint": "Un certificado ayuda, pero no promete ingresos",
+            "type": "true_false",
+            "statement": "Un curso con certificado asegura que vas a ganar más.",
+            "answer": false
+          }
+        ]
+      }
+    ],
+    "quiz": [
+      {
+        "id": "Q8-P1",
+        "type": "question",
+        "prompt": "Tienes $500.000 que no rinden nada y la inflación supuesta es 6,30 %. ¿Cuánto podrás comprar en un año, en pesos de hoy?",
+        "options": [
+          "$531.500",
+          "$470.367",
+          "$500.000"
+        ],
+        "correct": 1,
+        "explain": "$500.000 ÷ 1,063 = $470.367. Para saber cuánto compra tu plata, se divide.",
+        "lessonRef": "8.1"
+      },
+      {
+        "id": "Q8-P2",
+        "type": "question",
+        "prompt": "Tu ahorro rinde 5 % al año y la inflación es 6,30 %. ¿Qué pasa?",
+        "options": [
+          "Ganas poder de compra",
+          "No cambia nada",
+          "Pierdes poder de compra: el rendimiento real es negativo"
+        ],
+        "correct": 2,
+        "explain": "(1,05 ÷ 1,063) − 1 ≈ −1,22 %.",
+        "lessonRef": "8.1"
+      },
+      {
+        "id": "Q8-P3",
+        "type": "question",
+        "prompt": "$300.000 al 10 % anual de ejemplo, dos años sin retirar, con interés compuesto. ¿Cuánto tendrías?",
+        "options": [
+          "$363.000",
+          "$360.000",
+          "$330.000"
+        ],
+        "correct": 0,
+        "explain": "$300.000 → $330.000 → $363.000: el segundo año gana sobre $330.000.",
+        "lessonRef": "8.2"
+      },
+      {
+        "id": "Q8-P4",
+        "type": "question",
+        "prompt": "$1.000.000 al 10 % anual de ejemplo durante 3 años, sin retirar. ¿Cuánto da con interés compuesto frente a interés simple?",
+        "options": [
+          "Los dos dan $1.300.000",
+          "Compuesto: $1.030.000; simple: $1.300.000",
+          "Compuesto: $1.331.000; simple: $1.300.000"
+        ],
+        "correct": 2,
+        "explain": "El compuesto gana sobre lo ya ganado: $1.000.000 × 1,1³ = $1.331.000; el simple suma $100.000 por año.",
+        "lessonRef": "8.2"
+      },
+      {
+        "id": "Q8-P5",
+        "type": "question",
+        "prompt": "Tienes $40 millones en ahorro y $20 millones en un CDT en la misma entidad inscrita en Fogafín. ¿Hasta cuánto cubre el seguro de depósitos?",
+        "options": [
+          "$50 millones",
+          "$60 millones",
+          "$40 millones"
+        ],
+        "correct": 0,
+        "explain": "Se suman los saldos y el tope es de $50 millones por persona y entidad.",
+        "lessonRef": "8.3"
+      },
+      {
+        "id": "Q8-P6",
+        "type": "question",
+        "prompt": "¿Qué verificas primero antes de dejar tu plata en un producto?",
+        "options": [
+          "Cuántos seguidores tiene la marca",
+          "Quién vigila la entidad y si el producto tiene seguro; después, cuánto paga",
+          "Solo cuál ofrece la tasa más alta"
+        ],
+        "correct": 1,
+        "explain": "Primero quién la cuida; después cuánto paga.",
+        "lessonRef": "8.3"
+      },
+      {
+        "id": "Q8-P7",
+        "type": "question",
+        "prompt": "$200.000 invertidos caen 25 %. ¿Cuánto debe subir lo que queda para volver a $200.000?",
+        "options": [
+          "33,3 %",
+          "25 %",
+          "50 %"
+        ],
+        "correct": 0,
+        "explain": "Quedan $150.000 y $200.000 ÷ $150.000 − 1 ≈ 33,3 %.",
+        "lessonRef": "8.4"
+      },
+      {
+        "id": "Q8-P8",
+        "type": "question",
+        "prompt": "¿Qué te muestra tu perfil de riesgo en la app?",
+        "options": [
+          "Qué producto debes comprar",
+          "Cuánto vas a ganar",
+          "Cuánta caída y cuánto plazo soportas antes de pensar en invertir"
+        ],
+        "correct": 2,
+        "explain": "Es un perfil educativo: no sugiere productos ni promete resultados.",
+        "lessonRef": "8.4"
+      },
+      {
+        "id": "Q8-P9",
+        "type": "question",
+        "prompt": "Un curso cuesta $500.000 y el transporte $100.000. Si logras $75.000 extra al mes, ¿en cuánto lo recuperas?",
+        "options": [
+          "6,7 meses",
+          "8 meses",
+          "5 meses"
+        ],
+        "correct": 1,
+        "explain": "($500.000 + $100.000) ÷ $75.000 = 8 meses, solo si el ingreso extra se cumple. MINIJUEGO FINAL (P10)",
+        "lessonRef": "8.5"
+      }
+    ]
+  },
+  {
+    "number": 9,
+    "slug": "entiende-tu-sueldo-e-impuestos",
+    "level": 3,
+    "levelTitle": "CRECER CON INDEPENDENCIA",
+    "senda": "B",
+    "title": "Entiende tu sueldo, contratos e impuestos",
+    "openingMessage": "Tu primer pago llega con letras raras y descuentos que nadie te explicó. Aquí los traducimos, sin afán y con tus propios números.",
+    "closingMessage": "Ya sabes preguntar qué te descuentan, por qué y qué te toca hacer a ti. Cada año cambian las cifras: vuelve a revisarlas.",
+    "medal": "Caja Formal",
+    "p10": {
+      "kind": "emprendedor",
+      "title": "Reto del Emprendedor",
+      "description": "«El Reto del Emprendedor»: juego de rol y simulación de flujo de caja (la plata que entra y sale mes a mes). El usuario acompaña a un personaje que tiene un empleo, trabajos por su cuenta y un negocio pequeño; en el minijuego toma decisiones y ve cómo queda su caja. No tiene plantilla en Figma: se arma reutilizando los componentes de las plantillas de juegos y del quiz."
+    },
+    "durationMin": 15,
+    "lessons": [
+      {
+        "id": "9.1",
+        "title": "Desmenuza tu desprendible y calcula tu salario neto",
+        "cardTitle": "Lee tu desprendible",
+        "objective": "Que sepas cuánto te llega de verdad y por qué te descuentan cada valor.",
+        "singleIdea": "Tu salario pactado no es lo que llega a tu cuenta: el desprendible explica la diferencia.",
+        "closingQuote": "Lo que firmas es el salario; lo que planeas es el neto».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "9.1-E1",
+            "template": 7,
+            "screenText": "Adivina la palabra",
+            "explain": "Es la plata que efectivamente llega a tu cuenta.",
+            "wrongHint": "Cuatro letras. Lo contrario de “bruto”",
+            "type": "guess_word",
+            "word": "NETO",
+            "hint": "Lo que te queda después de sumar y restar lo del desprendible: salario…"
+          },
+          {
+            "id": "9.1-E2",
+            "type": "question",
+            "prompt": "Con contrato laboral y salario de $2.000.000, ¿cuánto te descuentan para pensión?",
+            "options": [
+              "$320.000",
+              "$240.000",
+              "$80.000"
+            ],
+            "correct": 2,
+            "explain": "A ti te corresponde el 4 %; la empresa aporta su parte aparte."
+          },
+          {
+            "id": "9.1-E3",
+            "type": "question",
+            "prompt": "¿Cuál de estos pagos no suele llegar cada mes?",
+            "options": [
+              "La prima de servicios",
+              "El salario",
+              "El auxilio de transporte"
+            ],
+            "correct": 0,
+            "explain": "La prima se paga en dos momentos del año."
+          }
+        ]
+      },
+      {
+        "id": "9.2",
+        "title": "Compara ofertas laborales vs. prestación de servicios",
+        "cardTitle": "Contrato o prestación de servicios",
+        "objective": "Que compares dos ofertas por lo que de verdad te queda y por lo que incluyen.",
+        "singleIdea": "El mismo número en dos tipos de contrato no es la misma plata.",
+        "closingQuote": "No compares ofertas: compara lo que queda de cada una».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "9.2-E1",
+            "template": 4,
+            "screenText": "Historia · Escena 1 de 1",
+            "explain": "Lufty: «Así es. Como independiente, ella paga sus aportes cuando sus ingresos llegan al mínimo».",
+            "wrongHint": "En prestación de servicios no hay empleador que aporte: le toca a ella",
+            "type": "story_chat",
+            "luftyMessage": "A Laura le ofrecen un contrato de prestación de servicios. Pregunta quién le paga la salud y la pensión.",
+            "options": [
+              "Ella misma, con la planilla PILA",
+              "La empresa, igual que a un empleado",
+              "Nadie, si el contrato es corto"
+            ],
+            "correct": 0
+          },
+          {
+            "id": "9.2-E2",
+            "type": "question",
+            "prompt": "Si el 40 % de tu cobro es menor que el salario mínimo y estás obligado a cotizar, ¿sobre cuánto aportas?",
+            "options": [
+              "Sobre el 40 %",
+              "Sobre todo el cobro",
+              "Sobre un salario mínimo"
+            ],
+            "correct": 2,
+            "explain": "La base no puede ser inferior a un salario mínimo."
+          },
+          {
+            "id": "9.2-E3",
+            "template": 6,
+            "screenText": "Encuentra 5 cosas que comparas entre dos ofertas",
+            "explain": "Aportes, prestaciones (prima, cesantías), duración y costos de trabajar cambian la plata que te queda.",
+            "wrongHint": "Busca sin tildes: CESANTIA y DURACION",
+            "type": "word_search",
+            "words": [
+              "APORTES",
+              "PRIMA",
+              "CESANTIA",
+              "DURACION",
+              "COSTOS"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "9.3",
+        "title": "Gestiona tu RUT y entiende la retención en la fuente",
+        "cardTitle": "RUT y retención en la fuente",
+        "objective": "Que entiendas por qué a veces te pagan menos de lo que cobraste y dónde queda esa plata.",
+        "singleIdea": "La retención en la fuente es impuesto descontado por adelantado: guarda el certificado.",
+        "closingQuote": "Cada descuento deja huella: guárdala».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "9.3-E1",
+            "template": 1,
+            "screenText": "Completa la frase",
+            "explain": "«impuesto». Quien te paga lo entrega a la DIAN en tu nombre.",
+            "wrongHint": "No se lo queda quien te paga: va para la DIAN",
+            "type": "fill_blank",
+            "sentence": "La retención en la fuente es ___ que te descuentan por adelantado.",
+            "bank": [
+              "impuesto",
+              "una multa",
+              "una comisión",
+              "un ahorro"
+            ],
+            "answer": "impuesto"
+          },
+          {
+            "id": "9.3-E2",
+            "type": "question",
+            "prompt": "¿Qué es el RUT?",
+            "options": [
+              "Tu registro de identificación ante la DIAN",
+              "Un tipo de cuenta bancaria",
+              "La declaración de renta"
+            ],
+            "correct": 0,
+            "explain": "Inscribirse es gratis y no equivale a declarar."
+          },
+          {
+            "id": "9.3-E3",
+            "type": "question",
+            "prompt": "Te retuvieron en un pago. ¿Qué haces?",
+            "options": [
+              "Cobrar lo retenido como deuda a tu cliente",
+              "Pedir y guardar el certificado de retención",
+              "Nada, porque esa plata no sirve para nada"
+            ],
+            "correct": 1,
+            "explain": "Lo vas a necesitar si declaras."
+          }
+        ]
+      },
+      {
+        "id": "9.4",
+        "title": "Verifica tus topes y prepárate para declarar renta",
+        "cardTitle": "¿Tengo que declarar renta?",
+        "objective": "Que sepas comparar tu año con los topes y no dejarlo para última hora.",
+        "singleIdea": "Basta con superar una sola condición para tener que declarar, y declarar no siempre es pagar.",
+        "closingQuote": "Revisa tus topes con calma, antes de que el calendario te apure».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "9.4-E1",
+            "template": 2,
+            "screenText": "¿Verdadero o falso?",
+            "explain": "Falso. Con una basta: cada condición opera por separado.",
+            "wrongHint": "Revisa cada casilla por separado",
+            "type": "true_false",
+            "statement": "Para tener que declarar renta hay que superar todas las condiciones.",
+            "answer": false
+          },
+          {
+            "id": "9.4-E2",
+            "template": 3,
+            "screenText": "Responde antes de que se acabe el tiempo",
+            "explain": "El resultado puede ser cero o incluso saldo a favor, y cada año se declara en el siguiente según el calendario de la DIAN.",
+            "wrongHint": "Declarar es informar; pagar depende del resultado",
+            "type": "rapid_round",
+            "fixedQuestion": "¿Es cierto?",
+            "items": [
+              {
+                "text": "Declarar renta no siempre es pagar impuesto",
+                "answer": true
+              },
+              {
+                "text": "El año 2026 se declara en 2027",
+                "answer": true
+              },
+              {
+                "text": "Si declaras, siempre pagas",
+                "answer": false
+              },
+              {
+                "text": "El resultado puede ser saldo a favor",
+                "answer": true
+              },
+              {
+                "text": "Se declara cuando la DIAN te llama por teléfono",
+                "answer": false
+              }
+            ]
+          },
+          {
+            "id": "9.4-E3",
+            "type": "question",
+            "prompt": "¿Cuándo se declara el año 2026?",
+            "options": [
+              "En diciembre de 2026",
+              "En 2027, según el calendario de la DIAN",
+              "Cuando la DIAN llame por teléfono"
+            ],
+            "correct": 1,
+            "explain": "Cada año se declara en el siguiente."
+          }
+        ]
+      },
+      {
+        "id": "9.5",
+        "title": "Separa las cuentas de tu negocio y formaliza tu caja",
+        "cardTitle": "La caja del negocio",
+        "objective": "Que separes la plata del negocio de la tuya y conozcas los pasos para ponerlo en regla.",
+        "singleIdea": "Si el negocio y tú comparten bolsillo, no sabes si ganas.",
+        "closingQuote": "Dos cajas, una verdad más clara».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "9.5-E1",
+            "template": 5,
+            "screenText": "Encuentra las parejas",
+            "explain": "Vender mucho no siempre es ganar: la ganancia son las ventas menos los costos y gastos del negocio.",
+            "wrongHint": "Si el negocio y tú comparten bolsillo, no sabes si ganas",
+            "type": "memory",
+            "pairs": [
+              {
+                "term": "Ventas",
+                "definition": "Lo que entra"
+              },
+              {
+                "term": "Costos",
+                "definition": "Insumos y empaques"
+              },
+              {
+                "term": "Ganancia",
+                "definition": "Ventas menos costos"
+              },
+              {
+                "term": "Tu pago",
+                "definition": "Valor fijo anotado"
+              },
+              {
+                "term": "Matrícula mercantil",
+                "definition": "Se renueva cada año"
+              },
+              {
+                "term": "Caja del negocio",
+                "definition": "Separada de la tuya"
+              }
+            ]
+          },
+          {
+            "id": "9.5-E2",
+            "type": "question",
+            "prompt": "¿Cada cuánto se renueva la matrícula mercantil?",
+            "options": [
+              "Cada año, en los primeros tres meses",
+              "Solo una vez en la vida",
+              "Cada cinco años"
+            ],
+            "correct": 0,
+            "explain": "Lo ordena el Código de Comercio."
+          },
+          {
+            "id": "9.5-E3",
+            "type": "question",
+            "prompt": "¿Cómo te pagas tu trabajo?",
+            "options": [
+              "Sacando lo que haga falta cada día",
+              "Con un valor definido y anotado que el negocio pueda sostener",
+              "Gastando las ventas antes de reponer insumos"
+            ],
+            "correct": 1,
+            "explain": "Así puedes comparar un mes con otro."
+          }
+        ]
+      }
+    ],
+    "quiz": [
+      {
+        "id": "Q9-P1",
+        "type": "question",
+        "prompt": "Contrato laboral con salario de $1.800.000 (2026). ¿Cuánto te descuentan para salud?",
+        "options": [
+          "$153.000",
+          "$72.000",
+          "$144.000"
+        ],
+        "correct": 1,
+        "explain": "A ti te corresponde el 4 %: $1.800.000 × 4 % = $72.000.",
+        "lessonRef": "9.1"
+      },
+      {
+        "id": "Q9-P2",
+        "type": "question",
+        "prompt": "Con ese salario, el auxilio de transporte de 2026 ($249.095) y 4 % de salud y 4 % de pensión sobre el salario, ¿cuál es el neto?",
+        "options": [
+          "$1.656.000",
+          "$2.049.095",
+          "$1.905.095"
+        ],
+        "correct": 2,
+        "explain": "$1.800.000 + $249.095 − $144.000 = $1.905.095. El auxilio no entra en la base de los descuentos.",
+        "lessonRef": "9.1"
+      },
+      {
+        "id": "Q9-P3",
+        "type": "question",
+        "prompt": "Por prestación de servicios cobras $5.000.000 al mes. ¿Sobre cuánto se calculan tus aportes?",
+        "options": [
+          "$2.000.000",
+          "$5.000.000",
+          "$1.750.905"
+        ],
+        "correct": 0,
+        "explain": "La base es el 40 % del cobro: $2.000.000, que supera el salario mínimo.",
+        "lessonRef": "9.2"
+      },
+      {
+        "id": "Q9-P4",
+        "type": "question",
+        "prompt": "¿Qué recibes con un contrato laboral que no trae la prestación de servicios?",
+        "options": [
+          "Nada distinto",
+          "Solo un número más alto",
+          "Prima, cesantías y vacaciones"
+        ],
+        "correct": 2,
+        "explain": "Por eso el mismo número en dos contratos no es la misma plata.",
+        "lessonRef": "9.2"
+      },
+      {
+        "id": "Q9-P5",
+        "type": "question",
+        "prompt": "¿Qué es cierto sobre el RUT?",
+        "options": [
+          "Inscribirse es gratis y no equivale a declarar renta",
+          "Cuesta una UVT al año",
+          "Te obliga a pagar impuesto"
+        ],
+        "correct": 0,
+        "explain": "Es tu registro de identificación ante la DIAN.",
+        "lessonRef": "9.3"
+      },
+      {
+        "id": "Q9-P6",
+        "type": "question",
+        "prompt": "En 2026 tus ingresos fueron $60.000.000 y tus consignaciones $80.000.000, sin patrimonio alto ni tarjetas. ¿Debes declarar?",
+        "options": [
+          "No, porque los ingresos están bajo el tope",
+          "Sí: basta con superar una condición y las consignaciones pasan de $73.323.600",
+          "Solo si tienes impuesto a pagar"
+        ],
+        "correct": 1,
+        "explain": "Cada casilla se revisa por separado; declarar no siempre es pagar.",
+        "lessonRef": "9.4"
+      },
+      {
+        "id": "Q9-P7",
+        "type": "question",
+        "prompt": "¿Dónde puedes recibir orientación tributaria gratuita?",
+        "options": [
+          "En los Puntos NAF de la DIAN en universidades",
+          "En un grupo de chat",
+          "Solo con un abogado pagado"
+        ],
+        "correct": 0,
+        "explain": "Conviene confirmar sedes y horarios.",
+        "lessonRef": "9.4"
+      },
+      {
+        "id": "Q9-P8",
+        "type": "question",
+        "prompt": "Ventas $800.000; insumos $300.000; empaques $60.000; domicilios $40.000. ¿Cuánto ganó el negocio antes de impuestos y aportes?",
+        "options": [
+          "$800.000",
+          "$500.000",
+          "$400.000"
+        ],
+        "correct": 2,
+        "explain": "$800.000 − $300.000 − $60.000 − $40.000 = $400.000.",
+        "lessonRef": "9.5"
+      },
+      {
+        "id": "Q9-P9",
+        "type": "question",
+        "prompt": "Pagas tu almuerzo personal con la plata de las ventas del negocio. ¿Qué pasa?",
+        "options": [
+          "Nada",
+          "Mezclas las cajas y dejas de saber si el negocio gana; ese gasto va en tu caja personal",
+          "Sube la ganancia"
+        ],
+        "correct": 1,
+        "explain": "¿Ese gasto existiría si no hubiera negocio? Si la respuesta es sí, va a tu caja. MINIJUEGO FINAL (P10)",
+        "lessonRef": "9.5"
+      }
+    ]
+  },
+  {
+    "number": 10,
+    "slug": "protege-tu-presente-y-futuro",
+    "level": 3,
+    "levelTitle": "CRECER CON INDEPENDENCIA",
+    "senda": "B",
+    "title": "Protege tu presente y tu yo del futuro",
+    "openingMessage": "Hay golpes que no se pueden evitar, pero sí se puede saber quién responde. Y hay un yo del futuro esperando que le abras la puerta hoy.",
+    "closingMessage": "Ya sabes qué te cubre, qué no y dónde revisar tu pensión. El tiempo trabaja mejor cuando lo miras de vez en cuando.",
+    "medal": "Visión de Futuro",
+    "p10": {
+      "kind": "maquina",
+      "title": "Máquina del Tiempo",
+      "description": "«La Máquina del Tiempo»: deslizador visual interactivo. El usuario mueve una línea entre hoy, un imprevisto y varios años adelante, y ve cómo cambia su situación según lo que decidió. Las proyecciones son ejemplos con supuestos visibles, no promesas. No tiene plantilla en Figma: se arma reutilizando los componentes de las plantillas de juegos y del quiz."
+    },
+    "durationMin": 15,
+    "lessons": [
+      {
+        "id": "10.1",
+        "title": "Identifica y activa las coberturas que ya te protegen",
+        "cardTitle": "Los seguros que ya tienes",
+        "objective": "Que sepas qué te cubre hoy, qué no y qué hacer para usarlo.",
+        "singleIdea": "Antes de comprar protección, descubre la que ya tienes.",
+        "closingQuote": "Primero mira tu paraguas; después decides si necesitas otro».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "10.1-E1",
+            "template": 2,
+            "screenText": "¿Verdadero o falso?",
+            "explain": "Falso. Cubre los daños corporales de las personas en accidentes de tránsito; no es un seguro para las cosas.",
+            "wrongHint": "El SOAT protege a las personas, no a los vehículos",
+            "type": "true_false",
+            "statement": "El SOAT cubre los daños de tu moto en un accidente.",
+            "answer": false
+          },
+          {
+            "id": "10.1-E2",
+            "template": 7,
+            "screenText": "Adivina la palabra",
+            "explain": "Es la administradora de riesgos laborales.",
+            "wrongHint": "Tres letras: Administradora de Riesgos…",
+            "type": "guess_word",
+            "word": "ARL",
+            "hint": "Quien atiende un accidente causado por tu trabajo (sigla)"
+          },
+          {
+            "id": "10.1-E3",
+            "type": "question",
+            "prompt": "Ves un cobro de «seguro» en tu extracto. ¿Qué haces primero?",
+            "options": [
+              "Ignorarlo",
+              "Dar tu clave a quien te llame para cancelarlo",
+              "Preguntar a la entidad qué cubre y si lo autorizaste"
+            ],
+            "correct": 2,
+            "explain": "Con esa respuesta decides si lo conservas."
+          }
+        ]
+      },
+      {
+        "id": "10.2",
+        "title": "Evalúa pólizas por cobertura, exclusiones y deducible",
+        "cardTitle": "Cómo leer un seguro",
+        "objective": "Que compares dos pólizas por lo que pagan de verdad y no solo por el precio mensual.",
+        "singleIdea": "Un seguro barato puede salir caro si no cubre tu caso o te deja pagar mucho.",
+        "closingQuote": "No leas solo el precio: lee tu caso».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "10.2-E1",
+            "template": 5,
+            "screenText": "Encuentra las parejas",
+            "explain": "El deducible se resta de lo que reconoce la aseguradora: es la parte que asumes tú.",
+            "wrongHint": "Un seguro barato puede salir caro si no cubre tu caso o te deja pagar mucho",
+            "type": "memory",
+            "pairs": [
+              {
+                "term": "Deducible",
+                "definition": "Tu parte de la pérdida"
+              },
+              {
+                "term": "Prima",
+                "definition": "Lo que pagas por el seguro"
+              },
+              {
+                "term": "Cobertura",
+                "definition": "Lo que sí cubre"
+              },
+              {
+                "term": "Exclusión",
+                "definition": "Lo que no cubre"
+              },
+              {
+                "term": "Primera página",
+                "definition": "Donde van las exclusiones"
+              },
+              {
+                "term": "Prima sin pagar",
+                "definition": "El contrato termina"
+              }
+            ]
+          },
+          {
+            "id": "10.2-E2",
+            "type": "question",
+            "prompt": "¿Dónde deben destacarse las exclusiones?",
+            "options": [
+              "En un mensaje de voz",
+              "Al final de un anexo sin título",
+              "En la primera página de la póliza"
+            ],
+            "correct": 2,
+            "explain": "Así lo exige el estatuto financiero."
+          },
+          {
+            "id": "10.2-E3",
+            "type": "question",
+            "prompt": "¿Qué puede pasar si dejas de pagar la prima?",
+            "options": [
+              "El seguro sigue igual para siempre",
+              "El contrato termina automáticamente",
+              "El deducible baja"
+            ],
+            "correct": 1,
+            "explain": "Por eso conviene saber la fecha de pago."
+          }
+        ]
+      },
+      {
+        "id": "10.3",
+        "title": "Consulta tu historia laboral y entiende tu pensión",
+        "cardTitle": "Para qué sirve la pensión",
+        "objective": "Que sepas que cada periodo cotizado cuenta y revises que esté registrado.",
+        "singleIdea": "Tu pensión se construye mes a mes; revisa que tus aportes sí aparezcan.",
+        "closingQuote": "Lo que no revisas hoy puede faltarte después».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "10.3-E1",
+            "template": 5,
+            "screenText": "Encuentra las parejas",
+            "explain": "La historia laboral es el registro de tus aportes a pensión; ahí verificas lo cotizado.",
+            "wrongHint": "No la confundas con la hoja de vida ni con el historial de créditos",
+            "type": "memory",
+            "pairs": [
+              {
+                "term": "Historia laboral",
+                "definition": "Registro de aportes"
+              },
+              {
+                "term": "Hoja de vida",
+                "definition": "Tu experiencia"
+              },
+              {
+                "term": "Historial crediticio",
+                "definition": "Tus créditos"
+              },
+              {
+                "term": "Aporte tuyo a pensión",
+                "definition": "4%"
+              },
+              {
+                "term": "Aporte de la empresa",
+                "definition": "12 %"
+              },
+              {
+                "term": "Mes que falta",
+                "definition": "Reclamar con soportes"
+              }
+            ]
+          },
+          {
+            "id": "10.3-E2",
+            "type": "question",
+            "prompt": "Con contrato y salario de $2.000.000, ¿cuánto es el aporte total a pensión?",
+            "options": [
+              "$320.000",
+              "$80.000",
+              "$240.000"
+            ],
+            "correct": 0,
+            "explain": "Suma lo tuyo y lo de la empresa."
+          },
+          {
+            "id": "10.3-E3",
+            "template": 4,
+            "screenText": "Historia · Escena 1 de 1",
+            "explain": "Lufty: «Así es. Hay trámites, demandas y una petición de aplazamiento pendientes».",
+            "wrongHint": "Es mejor hablar de un cambio previsto y revisar las noticias oficiales",
+            "type": "story_chat",
+            "luftyMessage": "Tu tío dice que la reforma pensional «ya está lista y no se mueve más». ¿Qué le respondes?",
+            "options": [
+              "Que nunca va a cambiar",
+              "Que ya no existe la pensión",
+              "Que es un cambio previsto que todavía puede moverse"
+            ],
+            "correct": 2
+          }
+        ]
+      },
+      {
+        "id": "10.4",
+        "title": "Proyecta el impacto de ahorrar temprano para tu retiro",
+        "cardTitle": "Por qué empezar temprano",
+        "objective": "Que veas cuánto pesa el tiempo y decidas si un ahorro de largo plazo cabe en tu mes.",
+        "singleIdea": "En el ahorro largo, empezar antes puede valer más que aportar más tarde.",
+        "closingQuote": "El tiempo no se puede comprar después».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "10.4-E1",
+            "template": 3,
+            "screenText": "Responde antes de que se acabe el tiempo",
+            "explain": "Si hay rendimientos positivos, se acumulan; nada está garantizado y las reglas de retiro importan.",
+            "wrongHint": "El tiempo ayuda, pero no promete nada",
+            "type": "rapid_round",
+            "fixedQuestion": "¿Es cierto sobre el ahorro de largo plazo?",
+            "items": [
+              {
+                "text": "El tiempo deja que los rendimientos generen más rendimientos",
+                "answer": true
+              },
+              {
+                "text": "El tiempo garantiza una cifra",
+                "answer": false
+              },
+              {
+                "text": "Antes de empezar conviene tener tu colchón",
+                "answer": true
+              },
+              {
+                "text": "Las comisiones desaparecen con los años",
+                "answer": false
+              },
+              {
+                "text": "Sacar un aporte voluntario antes de tiempo puede quitar el beneficio de impuestos",
+                "answer": true
+              }
+            ]
+          },
+          {
+            "id": "10.4-E2",
+            "type": "question",
+            "prompt": "Si sacas un aporte voluntario sin cumplir las condiciones del beneficio:",
+            "options": [
+              "Puedes perder el beneficio de impuestos",
+              "No pasa nada nunca",
+              "Te pensionas antes"
+            ],
+            "correct": 0,
+            "explain": "Se aplica la retención que no se había hecho."
+          },
+          {
+            "id": "10.4-E3",
+            "type": "question",
+            "prompt": "¿Qué revisas antes de un ahorro de largo plazo?",
+            "options": [
+              "Solo la publicidad",
+              "Que puedas sostenerlo, tu colchón, las comisiones y las reglas de retiro",
+              "Que un amigo ya lo tenga"
+            ],
+            "correct": 1,
+            "explain": "Es plata que no deberías necesitar pronto."
+          }
+        ]
+      },
+      {
+        "id": "10.5",
+        "title": "Simula el bienestar de tu «yo del futuro»",
+        "cardTitle": "Tu yo del futuro",
+        "objective": "Que pruebes escenarios y elijas un paso pequeño que puedas sostener y revisar.",
+        "singleIdea": "El futuro no se adivina, pero sí se puede ensayar para decidir hoy.",
+        "closingQuote": "Ensaya hoy; ajusta el próximo año».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "10.5-E1",
+            "type": "question",
+            "prompt": "¿Qué muestra el simulador?",
+            "options": [
+              "Escenarios según supuestos",
+              "La pensión que vas a recibir",
+              "La rentabilidad que paga un banco"
+            ],
+            "correct": 0,
+            "explain": "Cambian si cambian los supuestos."
+          },
+          {
+            "id": "10.5-E2",
+            "template": 1,
+            "screenText": "Completa la frase",
+            "explain": "«cuánto va a rendir». El rendimiento no está garantizado.",
+            "wrongHint": "Tú decides cuánto y cuándo; el mercado decide el resto",
+            "type": "fill_blank",
+            "sentence": "En el simulador del yo del futuro, la perilla que no controlas es ___.",
+            "bank": [
+              "cuánto va a rendir",
+              "cuánto aportas",
+              "cuándo empiezas",
+              "tu meta"
+            ],
+            "answer": "cuánto va a rendir"
+          },
+          {
+            "id": "10.5-E3",
+            "template": 6,
+            "screenText": "Encuentra 5 palabras de un buen primer paso para tu yo del futuro",
+            "explain": "Elegir una acción pequeña y ponerle fecha de revisión: se puede cumplir y ajustar.",
+            "wrongHint": "Sin tildes ni eñes: ACCION y PEQUENA",
+            "type": "word_search",
+            "words": [
+              "ACCION",
+              "PEQUENA",
+              "FECHA",
+              "REVISAR",
+              "AJUSTAR"
+            ]
+          }
+        ]
+      }
+    ],
+    "quiz": [
+      {
+        "id": "Q10-P1",
+        "type": "question",
+        "prompt": "En tu extracto aparece un «seguro de tarjeta» de $12.000 al mes. ¿Cuánto suma al año?",
+        "options": [
+          "$120.000",
+          "$144.000",
+          "$12.000"
+        ],
+        "correct": 1,
+        "explain": "$12.000 × 12 = $144.000. Antes de decidir, pregunta qué cubre y si lo autorizaste.",
+        "lessonRef": "10.1"
+      },
+      {
+        "id": "Q10-P2",
+        "type": "question",
+        "prompt": "En un choque de moto se raya tu pintura y el otro conductor se lastima. ¿Qué cubre el SOAT?",
+        "options": [
+          "La pintura de tu moto",
+          "Las dos cosas",
+          "Los daños corporales de las personas"
+        ],
+        "correct": 2,
+        "explain": "El SOAT cubre a las personas, no a las cosas.",
+        "lessonRef": "10.1"
+      },
+      {
+        "id": "Q10-P3",
+        "type": "question",
+        "prompt": "Tu celular vale $1.000.000 y la póliza tiene deducible del 20 %. Si el daño está cubierto, ¿cuánto pones tú?",
+        "options": [
+          "$200.000",
+          "$800.000",
+          "$0"
+        ],
+        "correct": 0,
+        "explain": "El deducible es tu parte: $1.000.000 × 20 % = $200.000.",
+        "lessonRef": "10.2"
+      },
+      {
+        "id": "Q10-P4",
+        "type": "question",
+        "prompt": "Antes de mirar el precio de una póliza, ¿qué revisas?",
+        "options": [
+          "El color del logo",
+          "Cuántas personas la compraron",
+          "Si tu caso está en la cobertura o en las exclusiones"
+        ],
+        "correct": 2,
+        "explain": "Un seguro barato puede salir caro si no cubre tu caso.",
+        "lessonRef": "10.2"
+      },
+      {
+        "id": "Q10-P5",
+        "type": "question",
+        "prompt": "Con contrato y salario de $1.500.000, ¿cuál es el aporte total a pensión al mes (16 %)?",
+        "options": [
+          "$240.000",
+          "$60.000",
+          "$180.000"
+        ],
+        "correct": 0,
+        "explain": "Tú pones $60.000 (4 %) y la empresa $180.000 (12 %).",
+        "lessonRef": "10.3"
+      },
+      {
+        "id": "Q10-P6",
+        "type": "question",
+        "prompt": "En tu historia laboral falta un mes que sí trabajaste. ¿Qué llevas para reclamar?",
+        "options": [
+          "Una captura de un meme",
+          "El desprendible de ese mes, el certificado laboral o el contrato",
+          "Nada: se corrige solo"
+        ],
+        "correct": 1,
+        "explain": "Muestran que hubo trabajo y descuento.",
+        "lessonRef": "10.3"
+      },
+      {
+        "id": "Q10-P7",
+        "type": "question",
+        "prompt": "Con el supuesto de la lección, ¿por qué crece más el ahorro de quien empieza a los 22 que el de quien empieza a los 35?",
+        "options": [
+          "Porque aporta más años y los rendimientos tienen más tiempo para acumularse",
+          "Porque le pagan una tasa más alta",
+          "Porque es un resultado garantizado"
+        ],
+        "correct": 0,
+        "explain": "Es un supuesto matemático, no una promesa.",
+        "lessonRef": "10.4"
+      },
+      {
+        "id": "Q10-P8",
+        "type": "question",
+        "prompt": "Aportas $40.000 al mes durante 30 años. ¿Cuánto pones en total, sin contar rendimientos?",
+        "options": [
+          "$1.200.000",
+          "$4.800.000",
+          "$14.400.000"
+        ],
+        "correct": 2,
+        "explain": "$40.000 × 12 × 30 = $14.400.000.",
+        "lessonRef": "10.4"
+      },
+      {
+        "id": "Q10-P9",
+        "type": "question",
+        "prompt": "En el simulador del yo del futuro, ¿qué perillas sí controlas?",
+        "options": [
+          "Cuánto va a rendir",
+          "Cuánto aportas y cuándo empiezas",
+          "Las reglas de la reforma pensional"
+        ],
+        "correct": 1,
+        "explain": "El rendimiento no está garantizado y las reglas pueden cambiar. MINIJUEGO FINAL (P10)",
+        "lessonRef": "10.5"
+      }
+    ]
+  },
+  {
+    "number": 11,
+    "slug": "ramas-de-maestria",
+    "level": 4,
+    "levelTitle": "MAESTRÍA (OPCIONAL)",
+    "senda": null,
+    "title": "Ramas de maestría (opcionales)",
+    "openingMessage": "Estas ramas son opcionales. Elige la que te sirva hoy; las demás pueden esperar sin que pierdas nada.",
+    "closingMessage": "No se trata de saberlo todo, sino de preguntar bien, comparar con calma y volver a revisar.",
+    "medal": "Maestría LUFT",
+    "p10": {
+      "kind": "maestria",
+      "title": "Decisión de Maestría",
+      "description": "Propuesta para el equipo: «El Tablero de Revisión». No tiene plantilla en Figma: se arma reutilizando los componentes de las plantillas de juegos y del quiz."
+    },
+    "durationMin": 12,
+    "lessons": [
+      {
+        "id": "11.1",
+        "title": "Estructura la compra de tu primera vivienda con criterio",
+        "cardTitle": "Crédito hipotecario",
+        "objective": "Que conozcas las reglas básicas de un crédito de vivienda y las preguntas que conviene hacer antes de comprometerte.",
+        "singleIdea": "Que la ley permita una cuota no significa que a ti te quepa.",
+        "closingQuote": "Primero que quepa en tu vida; después, en el papel».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "11.1-E1",
+            "type": "question",
+            "prompt": "¿Qué significa el límite del 40 %?",
+            "options": [
+              "Que debes destinar ese porcentaje a vivienda",
+              "Que te aprobarán el crédito si no lo pasas",
+              "Que la primera cuota no puede superar ese porcentaje de los ingresos familiares"
+            ],
+            "correct": 2,
+            "explain": "Es un máximo legal; no recomienda ni aprueba."
+          },
+          {
+            "id": "11.1-E2",
+            "type": "question",
+            "prompt": "¿Qué pasa si abonas antes de tiempo a un crédito de vivienda?",
+            "options": [
+              "Puedes hacerlo sin penalidad",
+              "Siempre pagas una multa",
+              "Está prohibido"
+            ],
+            "correct": 0,
+            "explain": "Y en un abono parcial eliges bajar cuota o plazo."
+          },
+          {
+            "id": "11.1-E3",
+            "template": 2,
+            "screenText": "¿Verdadero o falso?",
+            "explain": "Falso. Baja la cuota, pero sube el total pagado: se pagan intereses durante más tiempo.",
+            "wrongHint": "Más meses es más interés",
+            "type": "true_false",
+            "statement": "Para el mismo crédito de vivienda, con más plazo baja la cuota y también baja el total pagado.",
+            "answer": false
+          }
+        ]
+      },
+      {
+        "id": "11.2",
+        "title": "Gestiona remesas y divisas protegiendo tu tasa de cambio",
+        "cardTitle": "Remesas y sistema cambiario",
+        "objective": "Que compares un giro por los pesos que llegan y lo recibas por canales autorizados.",
+        "singleIdea": "Un giro se compara por los pesos que quedan en tu mano, no por la palabra «gratis».",
+        "closingQuote": "Mira lo que llega, no lo que te anuncian».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "11.2-E1",
+            "type": "question",
+            "prompt": "¿Cómo se comparan dos giros?",
+            "options": [
+              "Por los pesos netos que llegan y las condiciones",
+              "Solo por la comisión",
+              "Por el anuncio más llamativo"
+            ],
+            "correct": 0,
+            "explain": "Comisión y tasa van juntas."
+          },
+          {
+            "id": "11.2-E2",
+            "template": 7,
+            "screenText": "Adivina la palabra",
+            "explain": "Sirve para comparar, no para exigir ese valor.",
+            "wrongHint": "Tres letras: Tasa Representativa del…",
+            "type": "guess_word",
+            "word": "TRM",
+            "hint": "Referencia diaria del mercado para el dólar (sigla)"
+          },
+          {
+            "id": "11.2-E3",
+            "template": 4,
+            "screenText": "Historia · Escena 1 de 1",
+            "explain": "Lufty: «Bien. Pueden usar tu cuenta para mover plata ilícita».",
+            "wrongHint": "Prestar tu cuenta te puede meter en un problema legal, sin importar el pago",
+            "type": "story_chat",
+            "luftyMessage": "Un desconocido te ofrece $50.000 por recibir giros de otras personas en tu cuenta y reenviarlos. ¿Qué haces?",
+            "options": [
+              "Acepto si es poco",
+              "No acepto y no entrego mis datos",
+              "Le pido más pago"
+            ],
+            "correct": 1
+          }
+        ]
+      },
+      {
+        "id": "11.3",
+        "title": "Prepara y aprovecha una asesoría financiera",
+        "cardTitle": "Consultoría especializada",
+        "objective": "Que llegues a una asesoría con una pregunta clara, tus datos listos y sepas verificar a quien te atiende.",
+        "singleIdea": "Una buena asesoría empieza antes de la cita.",
+        "closingQuote": "Llega con una pregunta y sal con un siguiente paso».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "11.3-E1",
+            "type": "question",
+            "prompt": "¿Cuál es la mejor pregunta para llevar?",
+            "options": [
+              "«Ayúdeme con todo»",
+              "«¿Cómo me vuelvo rico?»",
+              "«Con estos ingresos y consignaciones, ¿debo declarar?»"
+            ],
+            "correct": 2,
+            "explain": "Es concreta y se puede revisar con datos."
+          },
+          {
+            "id": "11.3-E2",
+            "template": 3,
+            "screenText": "Responde antes de que se acabe el tiempo",
+            "explain": "Para orientarte sirven tus datos; nadie necesita tus claves ni tus códigos.",
+            "wrongHint": "Datos sí, claves nunca",
+            "type": "rapid_round",
+            "fixedQuestion": "¿Lo entregarías en una asesoría?",
+            "items": [
+              {
+                "text": "Tus claves",
+                "answer": false
+              },
+              {
+                "text": "Tus ingresos",
+                "answer": true
+              },
+              {
+                "text": "El valor de tus gastos",
+                "answer": true
+              },
+              {
+                "text": "El código que te llega por mensaje",
+                "answer": false
+              },
+              {
+                "text": "Tus extractos",
+                "answer": true
+              }
+            ]
+          },
+          {
+            "id": "11.3-E3",
+            "type": "question",
+            "prompt": "¿Por qué preguntar cómo gana quien te asesora?",
+            "options": [
+              "Para pedir descuento",
+              "Para saber si tiene interés en venderte algo",
+              "No hace falta"
+            ],
+            "correct": 1,
+            "explain": "Ayuda a pesar la recomendación."
+          }
+        ]
+      },
+      {
+        "id": "11.4",
+        "title": "Diseña tu sistema de revisión y evolución patrimonial",
+        "cardTitle": "Acompañamiento continuo",
+        "objective": "Que tengas un calendario sencillo para revisar tu plata y ver cómo cambia lo que de verdad es tuyo.",
+        "singleIdea": "Lo que tienes menos lo que debes, mirado cada cierto tiempo, muestra tu avance.",
+        "closingQuote": "Una foto informa; dos fotos enseñan».",
+        "durationMin": 3,
+        "exercises": [
+          {
+            "id": "11.4-E1",
+            "template": 1,
+            "screenText": "Completa la frase",
+            "explain": "«debes». El cupo no es tuyo; se resta lo que debes.",
+            "wrongHint": "Piensa en una foto: lo tuyo menos tus deudas",
+            "type": "fill_blank",
+            "sentence": "El patrimonio neto es lo que tienes menos lo que ___.",
+            "bank": [
+              "debes",
+              "ganas",
+              "gastas",
+              "ahorras"
+            ],
+            "answer": "debes"
+          },
+          {
+            "id": "11.4-E2",
+            "type": "question",
+            "prompt": "Consultar tu propio historial de crédito:",
+            "options": [
+              "Es gratis y no baja tu puntaje",
+              "Siempre baja tu puntaje",
+              "Solo lo puede hacer un banco"
+            ],
+            "correct": 0,
+            "explain": "La ley lo permite y conviene revisarlo."
+          },
+          {
+            "id": "11.4-E3",
+            "template": 6,
+            "screenText": "Encuentra 5 cosas que sí compartirías en la vista familiar",
+            "explain": "La meta y su avance se pueden compartir; cada gasto y la lista de deudas son privados.",
+            "wrongHint": "Ninguna palabra habla de gastos o deudas",
+            "type": "word_search",
+            "words": [
+              "META",
+              "AVANCE",
+              "FECHA",
+              "LOGRO",
+              "PLAN"
+            ]
+          }
+        ]
+      }
+    ],
+    "quiz": [
+      {
+        "id": "Q11-P1",
+        "type": "question",
+        "prompt": "Una vivienda de interés social vale $180.000.000 y el crédito puede cubrir hasta 80 %. ¿Cuál es la cuota inicial mínima?",
+        "options": [
+          "$144.000.000",
+          "$36.000.000",
+          "$18.000.000"
+        ],
+        "correct": 1,
+        "explain": "20 % de $180.000.000 = $36.000.000, aparte de gastos de escritura y registro.",
+        "lessonRef": "11.1"
+      },
+      {
+        "id": "Q11-P2",
+        "type": "question",
+        "prompt": "Los ingresos familiares son $3.000.000. ¿Cuál es el máximo legal de la primera cuota?",
+        "options": [
+          "$900.000",
+          "$3.000.000",
+          "$1.200.000"
+        ],
+        "correct": 2,
+        "explain": "40 % de $3.000.000. Es un techo legal: no recomienda ni aprueba.",
+        "lessonRef": "11.1"
+      },
+      {
+        "id": "Q11-P3",
+        "type": "question",
+        "prompt": "En ese hogar los gastos básicos son $2.000.000 y la cuota simulada es $1.100.000. ¿Cabe?",
+        "options": [
+          "No: quedan $1.000.000 libres y faltarían $100.000 cada mes",
+          "Sí, porque está bajo el 40 %",
+          "Sí, si se pide más plazo sin mirar el total"
+        ],
+        "correct": 0,
+        "explain": "Que la ley permita una cuota no significa que a ti te quepa.",
+        "lessonRef": "11.1"
+      },
+      {
+        "id": "Q11-P4",
+        "type": "question",
+        "prompt": "Te envían US$300. Canal A: sin comisión, tasa $3.400. Canal B: comisión US$6, tasa $3.480 (tasas de ejemplo). ¿Cuál deja más pesos?",
+        "options": [
+          "A, porque no cobra comisión",
+          "Dejan lo mismo",
+          "B: $1.023.120 frente a $1.020.000"
+        ],
+        "correct": 2,
+        "explain": "A: 300 × 3.400 = $1.020.000. B: 294 × 3.480 = $1.023.120.",
+        "lessonRef": "11.2"
+      },
+      {
+        "id": "Q11-P5",
+        "type": "question",
+        "prompt": "Te ofrecen una tasa altísima si antes consignas $50.000 a una persona para «liberar» el giro. ¿Qué haces?",
+        "options": [
+          "Lo descarto: pedir un pago anticipado a una persona es señal de estafa",
+          "Pago: la tasa lo compensa",
+          "Pago la mitad"
+        ],
+        "correct": 0,
+        "explain": "Primero se descarta lo sospechoso; después se compara.",
+        "lessonRef": "11.2"
+      },
+      {
+        "id": "Q11-P6",
+        "type": "question",
+        "prompt": "Una asesoría de una hora cuesta $90.000. Si gastas 20 minutos reuniendo datos que no llevaste, ¿cuánto de la cita se va en eso?",
+        "options": [
+          "$20.000",
+          "$30.000",
+          "$45.000"
+        ],
+        "correct": 1,
+        "explain": "$90.000 × 20 ÷ 60 = $30.000.",
+        "lessonRef": "11.3"
+      },
+      {
+        "id": "Q11-P7",
+        "type": "question",
+        "prompt": "Antes de revisar tus papeles, el asesor dice: «Le garantizo que no paga nada». ¿Qué es?",
+        "options": [
+          "Una señal de alerta: promete antes de revisar",
+          "Una buena noticia",
+          "Una obligación legal"
+        ],
+        "correct": 0,
+        "explain": "Nadie puede garantizar un resultado sin revisar el caso.",
+        "lessonRef": "11.3"
+      },
+      {
+        "id": "Q11-P8",
+        "type": "question",
+        "prompt": "¿Dónde verificas si una persona está autorizada para asesorarte en el mercado de valores?",
+        "options": [
+          "En sus redes sociales",
+          "Preguntándole a un amigo",
+          "En el Registro Nacional de Profesionales del Mercado de Valores"
+        ],
+        "correct": 2,
+        "explain": "Es el registro de la Superfinanciera donde se consultan las personas autorizadas.",
+        "lessonRef": "11.3"
+      },
+      {
+        "id": "Q11-P9",
+        "type": "question",
+        "prompt": "Tenías $5.000.000 y debías $1.500.000. Seis meses después tienes $5.300.000 y debes $900.000. ¿Cuánto cambió tu patrimonio neto?",
+        "options": [
+          "+$300.000",
+          "+$900.000",
+          "+$600.000"
+        ],
+        "correct": 1,
+        "explain": "De $3.500.000 a $4.400.000: $300.000 por tener más y $600.000 por deber menos. MINIJUEGO FINAL (P10)",
+        "lessonRef": "11.4"
+      }
+    ]
+  }
+]

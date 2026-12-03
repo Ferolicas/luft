@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLuft } from "@/components/luft/shell";
-import { Alert, Bar, Button, Card, Celebration, Checkbox, Chip, Field, Header, Icon, Screen, Segmented, Sheet, Tip } from "@/components/luft/ui";
+import { Alert, Bar, Button, Card, Celebration, Checkbox, Chip, Field, Header, Icon, Screen, Sheet, Tip } from "@/components/luft/ui";
 import { PendingInvitation } from "@/components/luft/v2";
 import { ContributionSheet, GoalCard, GoalSheet, InviteSheet, METRICS } from "@/components/luft/v2/household";
 import { ConfirmSheet, ConsentBox, Empty, Facts, PageState, SheetHead, StatusChip } from "@/components/luft/v2/kit";
@@ -211,23 +211,11 @@ function Onboarding({
         <Header
           back
           onBack={() => setStep("routes")}
-          progress={100}
-          step="Paso 2 de 2 · Nombra tu hogar"
           title="Crea tu hogar"
-          subtitle="Dale un nombre y acepta la autorización."
+          subtitle="Paso 2 de 2 · Nombra tu hogar"
         />
         <div className="l-body">
           <Card>
-            <div className="l-row between">
-              <div>
-                <strong>Plan familiar · {seats} rutas</strong>
-                <p className="l-small">{cop(price)} por ruta</p>
-              </div>
-              <button type="button" className="l-link-button" onClick={() => setStep("routes")}>
-                Cambiar
-              </button>
-            </div>
-            <hr className="l-divider" />
             <Field label="Nombre del hogar" valid={name.trim().length >= 2}>
               <input
                 value={name}
@@ -239,6 +227,18 @@ function Onboarding({
                 }}
               />
             </Field>
+            <div className="l-row between" style={{ padding: "12px 14px", borderRadius: 14, background: "var(--l-n-50)" }}>
+              <div className="l-row" style={{ gap: 10 }}>
+                <span className="l-icon-box sm"><Icon name="group" size={18} /></span>
+                <div>
+                  <strong style={{ display: "block", fontSize: 14 }}>Plan familiar · {seats} rutas</strong>
+                  <p className="l-small">{cop(price)} por ruta</p>
+                </div>
+              </div>
+              <button type="button" className="l-link-button" onClick={() => setStep("routes")}>
+                Cambiar
+              </button>
+            </div>
           </Card>
 
           <Card>
@@ -257,20 +257,23 @@ function Onboarding({
             <button
               type="button"
               className="l-link-button"
+              style={{ justifySelf: "start", paddingLeft: 0 }}
               onClick={() => setShowFullConsent((prev) => !prev)}
             >
               {showFullConsent ? "Ocultar texto completo" : "Leer texto completo"}
             </button>
-            <hr className="l-divider" />
+          </Card>
+
+          <Card style={accepted ? { border: "1.5px solid var(--l-blue-400)", background: "var(--l-blue-50)" } : undefined}>
             <Checkbox
-              row
               checked={accepted}
               onChange={(val) => {
                 setAccepted(val);
                 setValidationError("");
               }}
             >
-              Acepto participar en este hogar LUFT bajo estas condiciones.
+              <strong style={{ display: "block", fontSize: 14, marginBottom: 2 }}>Acepto participar en este hogar</strong>
+              <span className="l-small">Mi cuenta, expediente, puntaje y productos siguen siendo míos. Solo comparto lo que autorice y puedo salir cuando quiera.</span>
             </Checkbox>
           </Card>
 
@@ -287,64 +290,76 @@ function Onboarding({
   return (
     <Screen className="v2-wide">
       <Header back="/app" title="LUFT Familia" subtitle="Avancen juntos, cada uno con su ruta" />
-      <div className="l-body">
+      <div className="l-body" style={{ gap: 20 }}>
         <PendingInvitation />
         <Card>
-          <span className="l-overline">Un hogar, rutas independientes</span>
-          <p className="l-muted">Comparten metas y apoyo, no su identidad financiera.</p>
-          <ul className="l-checks">
-            <li>
-              <Icon name="check_circle" />
-              <span>
-                <strong>Cada quien con su ruta:</strong> Su propia cuenta, expediente, puntaje y productos.
-              </span>
-            </li>
-            <li>
-              <Icon name="check_circle" />
-              <span>
-                <strong>Metas del hogar:</strong> Aportan juntos a un propósito: un semestre, un arriendo, un fondo de emergencias.
-              </span>
-            </li>
-            <li>
-              <Icon name="check_circle" />
-              <span>
-                <strong>Privado por defecto:</strong> Cada persona decide qué comparte, una métrica a la vez.
-              </span>
-            </li>
-          </ul>
-        </Card>
-
-        <Card>
-          <div className="v2-card-head">
-            <h3>Cómo empezar</h3>
+          <div className="l-row" style={{ gap: 14, alignItems: "flex-start" }}>
+            <span className="l-icon-box" style={{ width: 48, height: 48, borderRadius: 16, background: "var(--l-blue-500)", color: "#fff" }}>
+              <Icon name="group" size={24} />
+            </span>
+            <div className="l-grow">
+              <h2 style={{ fontSize: 19, lineHeight: "24px", fontWeight: 700 }}>Un hogar, rutas independientes</h2>
+              <p className="l-small" style={{ marginTop: 4 }}>Comparten metas y apoyo, no su identidad financiera.</p>
+            </div>
           </div>
-          <div className="l-stack">
-            <div className="l-row">
-              <span className="v2-credit-row" style={{ padding: 0 }}><span className="n">1</span></span>
+          <div className="l-stack" style={{ gap: 14, padding: 14, borderRadius: 16, background: "var(--l-n-50)" }}>
+            <div className="l-row" style={{ gap: 12, alignItems: "flex-start" }}>
+              <span className="l-icon-box sm" style={{ background: "#fff" }}><Icon name="person" size={16} /></span>
               <div>
-                <strong style={{ fontSize: 14 }}>Elige cuántas rutas incluye tu plan</strong>
-                <p className="l-small">De 2 a 5, contándote a ti.</p>
+                <strong style={{ display: "block", fontSize: 14 }}>Cada quien con su ruta</strong>
+                <span className="l-small">Su propia cuenta, expediente, puntaje y productos.</span>
               </div>
             </div>
-            <div className="l-row">
-              <span className="v2-credit-row" style={{ padding: 0 }}><span className="n">2</span></span>
+            <div className="l-row" style={{ gap: 12, alignItems: "flex-start" }}>
+              <span className="l-icon-box sm" style={{ background: "#fff" }}><Icon name="flag" size={16} /></span>
               <div>
-                <strong style={{ fontSize: 14 }}>Nombra tu hogar y acepta la autorización</strong>
-                <p className="l-small">Te toma menos de un minuto.</p>
+                <strong style={{ display: "block", fontSize: 14 }}>Metas del hogar</strong>
+                <span className="l-small">Aportan juntos a un propósito: un semestre, un arriendo, un fondo de emergencias.</span>
               </div>
             </div>
-            <div className="l-row">
-              <span className="v2-credit-row" style={{ padding: 0 }}><span className="n">3</span></span>
+            <div className="l-row" style={{ gap: 12, alignItems: "flex-start" }}>
+              <span className="l-icon-box sm" style={{ background: "#fff" }}><Icon name="lock" size={16} /></span>
               <div>
-                <strong style={{ fontSize: 14 }}>Invita a tu familia</strong>
-                <p className="l-small">Con ruta propia o como red de apoyo.</p>
+                <strong style={{ display: "block", fontSize: 14 }}>Privado por defecto</strong>
+                <span className="l-small">Cada persona decide qué comparte, una métrica a la vez.</span>
               </div>
             </div>
           </div>
         </Card>
 
-        <p className="l-fine">Crear tu hogar no genera ningún cobro.</p>
-        <Button arrow onClick={() => setStep("routes")}>
+        <section className="l-stack">
+          <div className="l-section-title"><h2>Cómo empezar</h2></div>
+          <Card>
+            <div className="v2-step-list">
+              <div>
+                <span className="num">1</span>
+                <div>
+                  <strong>Elige cuántas rutas incluye tu plan</strong>
+                  <p className="l-small">De 2 a 5, contándote a ti.</p>
+                </div>
+              </div>
+              <div>
+                <span className="num">2</span>
+                <div>
+                  <strong>Nombra tu hogar y acepta la autorización</strong>
+                  <p className="l-small">Te toma menos de un minuto.</p>
+                </div>
+              </div>
+              <div>
+                <span className="num">3</span>
+                <div>
+                  <strong>Invita a tu familia</strong>
+                  <p className="l-small">Con ruta propia o como red de apoyo.</p>
+                </div>
+              </div>
+            </div>
+          </Card>
+        </section>
+
+        <p className="l-fine l-row" style={{ justifyContent: "center", gap: 6 }}>
+          <Icon name="info" size={14} />Crear tu hogar no genera ningún cobro.
+        </p>
+        <Button onClick={() => setStep("routes")}>
           Crear mi hogar
         </Button>
       </div>
@@ -756,36 +771,29 @@ function Household({
                 activeGoals ? ` · ${plural(activeGoals, "meta activa", "metas activas")}` : " · sin metas"
               }`
         }
-      />
+      >
+        <div className="v2-pill-tabs" role="tablist" aria-label="Secciones del hogar">
+          <button type="button" role="tab" aria-selected={tab === "hogar"} onClick={() => setTab("hogar")}>Hogar</button>
+          <button type="button" role="tab" aria-selected={tab === "metas"} onClick={() => setTab("metas")}>Metas{board.goals.length ? ` (${board.goals.length})` : ""}</button>
+        </div>
+      </Header>
       <div className="l-body">
-        <Segmented<Tab>
-          label="Secciones del hogar"
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: "hogar", label: "Hogar" },
-            { value: "metas", label: `Metas${board.goals.length ? ` (${board.goals.length})` : ""}` },
-          ]}
-        />
-
         {action.failure && !sheet && !goal && !contribute && !removing && <Alert>{action.failure}</Alert>}
 
         {tab === "hogar" && (
           <div className="v2-cols">
             <div className="v2-main">
               <Card>
-                <div className="v2-card-head">
-                  <div>
-                    <h3>Tu familia</h3>
-                    <p className="l-small">
-                      {usedRoutes} de {totalRoutes} rutas en uso{freeRoutes > 0 ? ` · ${freeRoutes} ${freeRoutes === 1 ? "libre" : "libres"}` : ""}
-                    </p>
-                  </div>
-                  {isOwner && (
-                    <button type="button" className="v2-mini" onClick={() => setSheet("invite")}>
-                      <Icon name="add" size={16} />Invitar
-                    </button>
-                  )}
+                <div>
+                  <h3 style={{ fontSize: 17, fontWeight: 700 }}>Tu familia</h3>
+                  <p className="l-small">
+                    {usedRoutes} de {totalRoutes} rutas en uso
+                  </p>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: `repeat(${totalRoutes}, 1fr)`, gap: 6 }}>
+                  {Array.from({ length: totalRoutes }).map((_, idx) => (
+                    <span key={idx} style={{ height: 6, borderRadius: 999, background: idx < usedRoutes ? "var(--l-blue-500)" : "var(--l-n-200)" }} />
+                  ))}
                 </div>
 
                 <div className="l-list" style={{ margin: "0 -16px" }}>
@@ -849,17 +857,19 @@ function Household({
                   {isOwner &&
                     Array.from({ length: freeRoutes }).map((_, idx) => (
                       <div key={`free-${idx}`}>
-                        <span className="l-avatar" style={{ background: "var(--l-n-100)", color: "var(--l-n-500)" }}>+</span>
+                        <span className="l-avatar" style={{ background: "var(--l-blue-50)", color: "var(--l-blue-500)", border: "1.5px dashed var(--l-blue-200)" }}>+</span>
                         <span className="l-grow">
                           <strong>Ruta libre</strong>
                           <small>Invita a alguien con ruta propia</small>
                         </span>
-                        <button type="button" className="l-link-button" onClick={() => setSheet("invite")}>
-                          Invitar
-                        </button>
                       </div>
                     ))}
                 </div>
+                {isOwner && (
+                  <Button icon="add" onClick={() => setSheet("invite")}>
+                    Invitar a mi familia
+                  </Button>
+                )}
               </Card>
 
               <Card>

@@ -1,0 +1,77 @@
+/* ───────── Academia LUFT · Flujo, Sendas y 7 Plantillas de Minijuegos ───────── */
+
+.ac-level-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ac-level-head h2 { font-size: 18px; line-height: 24px; font-weight: 700; color: var(--l-n-900); }
+.ac-level-sub { font-size: 13px; line-height: 18px; color: var(--l-n-600); }
+
+.ac-senda-banner { display: grid; gap: 12px; padding: 18px; border-radius: 22px; background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%); border: 1.5px solid var(--l-blue-200); }
+.ac-senda-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ac-senda-card { display: grid; gap: 6px; padding: 14px; border-radius: 16px; background: #fff; border: 1.5px solid var(--l-n-200); text-align: left; transition: border-color .15s ease, box-shadow .15s ease; }
+.ac-senda-card.active { border-color: var(--l-blue-500); background: var(--l-blue-50); box-shadow: var(--l-shadow-soft); }
+.ac-senda-card.done { border-color: var(--l-green-300); background: var(--l-green-50); }
+.ac-senda-card strong { font-size: 14px; line-height: 18px; font-weight: 700; color: var(--l-n-900); }
+.ac-senda-card small { font-size: 12px; line-height: 16px; color: var(--l-n-600); }
+
+.ac-mod-card { display: grid; gap: 12px; padding: 18px; border-radius: 22px; background: #fff; border: 1.5px solid var(--l-n-100); box-shadow: var(--l-shadow-soft); text-decoration: none; color: inherit; transition: box-shadow .15s ease, border-color .15s ease; }
+.ac-mod-card:hover { box-shadow: var(--l-shadow-card); }
+.ac-mod-card.locked { opacity: .68; background: var(--l-n-50); }
+.ac-mod-card.current { border-color: var(--l-blue-300); box-shadow: var(--l-shadow-card); }
+
+.ac-video-box { position: relative; border-radius: 22px; padding: 24px 20px; background: var(--l-gradient); color: #fff; display: grid; gap: 14px; overflow: hidden; }
+.ac-video-box::before { content: ""; position: absolute; right: -80px; top: -40px; width: 220px; height: 220px; border-radius: 999px; background: rgba(255, 255, 255, .08); pointer-events: none; }
+.ac-video-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, .16); font-size: 12px; font-weight: 600; justify-self: start; }
+
+/* Plantilla 1 · Completa la frase */
+.ac-sentence { font-size: 18px; line-height: 28px; font-weight: 600; color: var(--l-n-900); }
+.ac-blank { display: inline-flex; align-items: center; justify-content: center; min-width: 96px; padding: 2px 12px; margin: 0 4px; border-radius: 10px; border: 2px dashed var(--l-blue-400); background: var(--l-blue-50); color: var(--l-blue-600); font-weight: 700; vertical-align: baseline; }
+.ac-blank.ok { border-style: solid; border-color: var(--l-green-400); background: var(--l-green-50); color: var(--l-green-500); }
+.ac-blank.bad { border-style: solid; border-color: var(--l-red-500); background: var(--l-red-50); color: var(--l-red-500); }
+.ac-word-bank { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ac-word-chip { min-height: 48px; padding: 10px 14px; border-radius: 14px; border: 1.5px solid var(--l-n-200); background: #fff; font-size: 15px; font-weight: 600; color: var(--l-n-900); transition: all .15s ease; }
+.ac-word-chip[aria-pressed="true"] { border-color: var(--l-blue-500); background: var(--l-blue-50); color: var(--l-blue-600); }
+
+/* Plantilla 2 · Verdadero o falso */
+.ac-tf-card { padding: 24px 20px; border-radius: 22px; background: #fff; border: 1.5px solid var(--l-blue-100); box-shadow: var(--l-shadow-card); text-align: center; font-size: 17px; line-height: 24px; font-weight: 600; color: var(--l-n-900); }
+.ac-tf-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ac-tf-btn { min-height: 56px; border-radius: 18px; border: 1.5px solid var(--l-n-200); background: #fff; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.ac-tf-btn.true { color: var(--l-green-500); border-color: var(--l-green-300); background: var(--l-green-50); }
+.ac-tf-btn.false { color: var(--l-red-500); border-color: var(--l-red-300); background: var(--l-red-50); }
+
+/* Plantilla 3 · Ronda rápida */
+.ac-timer-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 14px; background: var(--l-blue-50); color: var(--l-blue-600); font-size: 13px; font-weight: 600; }
+
+/* Plantilla 4 · Historia interactiva */
+.ac-chat-bubble { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-radius: 20px 20px 20px 6px; background: var(--l-blue-50); border: 1px solid var(--l-blue-100); font-size: 15px; line-height: 22px; color: var(--l-n-900); }
+
+/* Plantilla 5 · Memoria */
+.ac-mem-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ac-mem-card { min-height: 82px; padding: 8px 6px; border-radius: 14px; border: 1.5px solid var(--l-blue-200); background: var(--l-blue-500); color: #fff; font-size: 11px; line-height: 14px; font-weight: 600; display: grid; place-items: center; text-align: center; word-break: break-word; transition: transform .15s ease, background .15s ease; }
+.ac-mem-card.open { background: #fff; color: var(--l-n-900); border-color: var(--l-blue-500); }
+.ac-mem-card.matched { background: var(--l-green-50); color: var(--l-green-500); border-color: var(--l-green-300); }
+
+/* Plantilla 6 · Sopa de letras */
+.ac-ws-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; user-select: none; touch-action: none; }
+.ac-ws-cell { aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--l-n-200); background: #fff; font-size: 14px; font-weight: 700; color: var(--l-n-900); display: grid; place-items: center; }
+.ac-ws-cell.sel { background: var(--l-blue-500); color: #fff; border-color: var(--l-blue-500); }
+.ac-ws-cell.found { background: var(--l-green-50); color: var(--l-green-500); border-color: var(--l-green-300); }
+.ac-ws-words { display: flex; flex-wrap: wrap; gap: 6px; }
+.ac-ws-word { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--l-n-100); color: var(--l-n-700); }
+.ac-ws-word.found { background: var(--l-green-50); color: var(--l-green-500); text-decoration: line-through; }
+
+/* Plantilla 7 · Adivina la palabra */
+.ac-gw-slots { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
+.ac-gw-slot { width: 38px; height: 46px; border-radius: 12px; border: 2px solid var(--l-n-200); background: #fff; font-size: 20px; font-weight: 700; color: var(--l-n-900); display: grid; place-items: center; }
+.ac-gw-slot.filled { border-color: var(--l-blue-500); background: var(--l-blue-50); color: var(--l-blue-600); }
+.ac-gw-slot.ok { border-color: var(--l-green-400); background: var(--l-green-50); color: var(--l-green-500); }
+.ac-kb { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 5px; }
+.ac-kb button { min-height: 40px; border-radius: 10px; background: #fff; border: 1px solid var(--l-n-200); font-size: 13px; font-weight: 700; color: var(--l-n-900); }
+.ac-kb button.used-ok { background: var(--l-green-50); border-color: var(--l-green-300); color: var(--l-green-500); }
+.ac-kb button.used-bad { background: var(--l-n-100); color: var(--l-n-400); }
+
+/* Feedback banner */
+.ac-feedback { padding: 14px 16px; border-radius: 16px; display: grid; gap: 6px; font-size: 14px; line-height: 20px; }
+.ac-feedback.ok { background: var(--l-green-50); border: 1.5px solid var(--l-green-300); color: var(--l-n-900); }
+.ac-feedback.bad { background: var(--l-red-50); border: 1.5px solid var(--l-red-300); color: var(--l-n-900); }
+
+/* Slider para simuladores P10 */
+.ac-range { width: 100%; accent-color: var(--l-blue-500); height: 6px; }

@@ -25,6 +25,13 @@ const SHORTCUTS: NavItem[] = [
   { href: "/app/pqr", label: "Ayuda y PQR", icon: "help" },
 ];
 
+const YOUTH_SHORTCUTS: NavItem[] = [
+  { href: "/app/ingresos", label: "Mis ingresos", icon: "payments" },
+  { href: "/app/gastos", label: "Mis gastos", icon: "receipt_long" },
+  { href: "/app/credito", label: "Mi crédito", icon: "account_balance_wallet" },
+  { href: "/app/pqr", label: "Ayuda y soporte", icon: "help" },
+];
+
 const ROUTE: NavItem[] = V2_LINKS.filter((link) => link.href !== "/app/perfil/privacidad").map(({ href, label, icon }) => ({ href, label, icon }));
 
 function Wordmark({ href }: { href: string }) {
@@ -32,7 +39,7 @@ function Wordmark({ href }: { href: string }) {
 }
 
 /** Barra lateral de la app autenticada: reemplaza a la barra inferior en escritorio. */
-export function DesktopNav({ name, initials, username, openPqr, onLogout }: { name: string; initials: string; username: string; openPqr: number; onLogout: () => void }) {
+export function DesktopNav({ name, initials, username, openPqr, isYouth = false, onLogout }: { name: string; initials: string; username: string; openPqr: number; isYouth?: boolean; onLogout: () => void }) {
   const pathname = usePathname();
   const item = (entry: NavItem) => {
     const active = entry.exact ? pathname === entry.href : pathname === entry.href || pathname.startsWith(`${entry.href}/`);
@@ -47,8 +54,8 @@ export function DesktopNav({ name, initials, username, openPqr, onLogout }: { na
     <aside className="l-sidenav" aria-label="Navegación de escritorio">
       <Wordmark href="/app" />
       <nav aria-label="Navegación principal">{MAIN.map(item)}</nav>
-      <nav aria-label="Mi ruta LUFT"><span className="l-d-label">Mi ruta</span>{ROUTE.map(item)}</nav>
-      <nav aria-label="Accesos rápidos"><span className="l-d-label">Accesos</span>{SHORTCUTS.map(item)}</nav>
+      {!isYouth && <nav aria-label="Mi ruta LUFT"><span className="l-d-label">Mi ruta</span>{ROUTE.map(item)}</nav>}
+      <nav aria-label="Accesos rápidos"><span className="l-d-label">Accesos</span>{(isYouth ? YOUTH_SHORTCUTS : SHORTCUTS).map(item)}</nav>
       <div className="l-d-user">
         <Link href="/app/perfil" className="l-d-me"><span className="l-avatar">{initials}</span><span><strong>{name}</strong><small>@{username}</small></span></Link>
         <button type="button" onClick={onLogout} aria-label="Cerrar sesión" title="Cerrar sesión"><Icon name="logout" size={20} /></button>

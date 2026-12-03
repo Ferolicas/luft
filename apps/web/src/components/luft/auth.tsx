@@ -150,7 +150,7 @@ export function RegisterScreen() {
         body: JSON.stringify({ ...form, documentType, document: form.document.replace(/\D/g, ""), phone: `+57${form.phone.replace(/\D/g, "")}`, inviteCode: form.inviteCode || undefined, consentAccepted: true, consentVersion: "2026-09-01-restaurar" }),
       });
       sessionStorage.setItem("luft_verification", JSON.stringify(result.verification));
-      rememberBureauConsent(bureau);
+      rememberBureauConsent(youth ? false : bureau);
       try { (window as unknown as { restaurarTrack?: (name: string, meta?: Record<string, string>) => void }).restaurarTrack?.("lead", { form: "registro" }); } catch { /* la analítica nunca rompe el formulario */ }
       router.push(`/verificar?delivery=${result.verification.delivery}`);
     } catch (cause) { setError(errorMessage(cause)); } finally { setBusy(false); }
@@ -241,7 +241,7 @@ export function RegisterScreen() {
             {mode === "invite" && <Field label="Código de acceso para pruebas" hint="Durante el piloto el registro es por invitación."><input name="inviteCode" autoComplete="off" value={form.inviteCode} onChange={set("inviteCode")} required /></Field>}
             <hr className="l-divider" />
             <Checkbox checked={terms} onChange={setTerms} required>Acepto los <Link className="l-link" href="/legal/terminos" target="_blank">Términos y Condiciones</Link> y autorizo a Tureporte S.A.S., responsable de LUFT, el tratamiento de mis datos según su <a className="l-link" href="https://restaurar.co/privacy" target="_blank" rel="noreferrer">Política de tratamiento de datos</a>.</Checkbox>
-            <Checkbox checked={bureau} onChange={setBureau}>Autorizo la consulta de mi historial en Datacrédito y TransUnion para conocer mi punto de partida. <em>Opcional.</em></Checkbox>
+            {!youth && <Checkbox checked={bureau} onChange={setBureau}>Autorizo la consulta de mi historial en Datacrédito y TransUnion para conocer mi punto de partida. <em>Opcional.</em></Checkbox>}
             <p className="l-fine" style={{ textAlign: "left" }}>Medimos las visitas a nuestras páginas públicas con una herramienta propia, sin cookies ni publicidad. <Link className="l-link" href="/legal/terminos#medicion" target="_blank">Saber más</Link>.</p>
           </Card>
           <Tip lufty title="Sin impacto en tu puntaje">Consultar tu historial con <Luft /> no tiene costo ni baja tu puntaje.</Tip>
@@ -292,7 +292,8 @@ export function VerifyScreen() {
       sessionStorage.removeItem("luft_verification");
       await syncAfterSignup();
       const invitation = pendingInvitation();
-      router.push(invitation ? `/invitacion/${encodeURIComponent(invitation)}` : "/app/puntaje");
+      const isYouth = isYouthGoal(pendingClassification()?.goal);
+      router.push(invitation ? `/invitacion/${encodeURIComponent(invitation)}` : isYouth ? "/app" : "/app/puntaje");
     } catch (cause) { setError(errorMessage(cause)); } finally { setBusy(false); }
   }
   return (

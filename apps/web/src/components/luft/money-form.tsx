@@ -29,9 +29,9 @@ export function CategoryGrid({
     <section className="l-stack" style={{ gap: 10 }}>
       {title && (
         <div className="l-row between">
-          <strong style={{ fontSize: 14, fontWeight: 500, color: "var(--l-n-900)" }}>{title}</strong>
+          <strong style={{ fontSize: 16, fontWeight: 600, color: "var(--l-n-900)" }}>{title}</strong>
           {onCreateCategory && (
-            <button type="button" className="l-link-button" style={{ fontSize: 14 }} onClick={() => setAdding(true)}>
+            <button type="button" className="l-link-button" style={{ fontSize: 15 }} onClick={() => setAdding(true)}>
               + Nueva
             </button>
           )}
@@ -43,7 +43,7 @@ export function CategoryGrid({
           return (
             <button key={item} type="button" aria-pressed={value === item} onClick={() => onChange(item)}>
               <span className="l-cat-ico" style={{ background: meta.bg, color: meta.ink }}>
-                <Icon name={meta.icon} size={18} />
+                <Icon name={meta.icon} size={22} />
               </span>
               <span>{item}</span>
             </button>
@@ -126,7 +126,7 @@ export function EntryForm({ direction, title, back }: { direction: "INCOME" | "E
               <Icon name="calendar_today" size={14} />{occurredOn === todayISO() ? "Hoy" : occurredOn}
             </button>
           </div>
-          <MoneyInput value={amountCOP} onChange={setAmountCOP} label={isIncome ? "¿Cuánto te entró?" : "¿Cuánto gastaste?"} placeholder="$0" />
+          <MoneyInput value={amountCOP} onChange={setAmountCOP} label={isIncome ? "¿Cuánto te entró?" : "¿Cuánto gastaste?"} placeholder="$0" centered />
           {!isIncome && (
             <Field label="¿En qué?">
               <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Ej: almuerzo, bus, cine" maxLength={80} />
@@ -156,7 +156,7 @@ export function EntryForm({ direction, title, back }: { direction: "INCOME" | "E
         />
 
         {failure && <Alert>{failure}</Alert>}
-        <div className="l-footer" style={{ margin: "auto -16px -24px" }}>
+        <div style={{ marginTop: 8 }}>
           <Button type="submit" disabled={!amountCOP || busy}>{busy ? "Guardando…" : isIncome ? "Guardar ingreso" : "Guardar gasto"}</Button>
         </div>
       </form>
