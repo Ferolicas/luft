@@ -95,6 +95,7 @@
 
 /* Selección */
 .l-option { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px; text-align: left; background: #fff; border: var(--l-stroke) solid var(--l-n-200); border-radius: 20px; box-shadow: var(--l-shadow-soft); transition: border-color .15s ease, background .15s ease; }
+.l-options-equal .l-option { min-height: 94px; }
 .l-option[aria-checked="true"], .l-option.selected { border-color: var(--l-blue-500); background: var(--l-blue-50); }
 .l-option.correct { border-color: var(--l-green-300); background: var(--l-green-50); }
 .l-option.wrong { border-color: var(--l-red-400); background: var(--l-red-50); }
