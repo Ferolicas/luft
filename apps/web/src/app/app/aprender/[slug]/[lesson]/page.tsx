@@ -1,7 +1,8 @@
 "use client";
 
 import "@/app/academia.css";
-import { useParams } from "next/navigation";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { ExerciseRunner } from "@/components/luft/academia/templates";
 import { useLuft } from "@/components/luft/shell";
@@ -13,6 +14,7 @@ type Phase = "video" | "practice" | "done";
 
 export default function LessonPage() {
   const { slug, lesson: lessonId } = useParams<{ slug: string; lesson: string }>();
+  const router = useRouter();
   const { data, reload } = useLuft();
   const mod = getModuleBySlug(slug);
   const lesson = mod ? getLessonById(mod, decodeURIComponent(lessonId)) : null;
@@ -107,85 +109,146 @@ export default function LessonPage() {
 
   if (phase === "video") {
     return (
-      <Screen>
-        <Header
-          back={`/app/aprender/${mod.slug}`}
-          step={`Lección ${lesson.id} · ${lesson.durationMin} min`}
-          progress={25}
-          title={lesson.title}
-          subtitle={`Módulo ${mod.number} · ${mod.title}`}
-        />
-        <div className="l-body" style={{ gap: 18 }}>
-          <div className="ac-video-box">
-            <span className="ac-video-pill">
-              <Icon name={videoWatched ? "check_circle" : "play_arrow_fill"} size={15} />
-              {videoWatched ? "Concepto revisado" : `Video de lección · ${lesson.durationMin} min`}
+      <div className="ac-video-screen">
+        <div className="ac-video-glow-violet" aria-hidden="true" />
+        <div className="ac-video-glow-blue" aria-hidden="true" />
+
+        <div className="ac-video-top">
+          <Link href={`/app/aprender/${mod.slug}`} className="ac-video-close" aria-label="Cerrar lección">
+            <Icon name="close" size={20} />
+          </Link>
+          <span style={{ fontSize: 12, fontWeight: 600, color: "#E9EEFF" }}>
+            Lección {lesson.id} · {lesson.durationMin} min
+          </span>
+          <span style={{ width: 40 }} />
+        </div>
+
+        <div className="ac-video-scene">
+          <div className="ac-video-card">
+            <span className="ac-tf-tag">MÓDULO {mod.number} · {mod.title}</span>
+            <strong style={{ fontSize: 16, lineHeight: "22px", color: "#111C30" }}>{lesson.title}</strong>
+            <p style={{ fontSize: 13, lineHeight: "19px", color: "#4B5870", margin: 0 }}>{lesson.objective}</p>
+          </div>
+          <Lufty mood="happy" tone="white" width={132} />
+          <h1 className="ac-video-caption">{lesson.cardTitle}</h1>
+        </div>
+
+        <div className="ac-video-info">
+          <div className="ac-video-author">
+            <span className="ac-video-author-avatar">
+              <Lufty mood="happy" tone="blue" width={28} />
             </span>
-            <div className="l-row" style={{ gap: 14 }}>
-              <Lufty mood="happy" tone="white" width={72} />
-              <div className="l-grow">
-                <strong style={{ display: "block", fontSize: 20, lineHeight: "26px" }}>{lesson.cardTitle}</strong>
-                <span style={{ fontSize: 13, color: "var(--l-blue-50)" }}>Lufty · Academia LUFT</span>
-              </div>
+            <div>
+              <strong style={{ display: "block", fontSize: 14 }}>Lufty · Academia LUFT</strong>
+              <span style={{ fontSize: 12, color: "#B8C9FF" }}>Lección {lesson.id}</span>
             </div>
-            <p style={{ fontSize: 15, lineHeight: "22px", color: "#fff" }}>{lesson.singleIdea}</p>
-            {!videoWatched && (
-              <Button variant="white" onClick={() => setVideoWatched(true)}>
-                Marcar video como visto
-              </Button>
-            )}
+          </div>
+          <p style={{ fontSize: 14, lineHeight: "20px", color: "#FFFFFF", margin: 0 }}>{lesson.singleIdea}</p>
+        </div>
+
+        <div style={{ position: "relative", zIndex: 2, display: "flex", flexDirection: "column", gap: 14 }}>
+          <div>
+            <div className="ac-video-bar-track">
+              <div className="ac-video-bar-fill" style={{ width: videoWatched ? "100%" : "48%" }} />
+            </div>
+            <div className="ac-video-times">
+              <span>{videoWatched ? `${lesson.durationMin}:00` : "0:42"}</span>
+              <span>{lesson.durationMin}:00</span>
+            </div>
           </div>
 
-          <Card>
-            <span className="l-overline">OBJETIVO DE LA LECCIÓN</span>
-            <p style={{ fontSize: 15, lineHeight: "22px", color: "var(--l-n-900)" }}>{lesson.objective}</p>
-            <hr className="l-divider" />
-            <span className="l-overline">ACTIVIDADES AL FINALIZAR ({lesson.exercises.length})</span>
-            <div className="l-stack" style={{ gap: 8 }}>
-              {lesson.exercises.map((ex, idx) => (
-                <div key={ex.id} className="l-row" style={{ gap: 10 }}>
-                  <span className="l-icon-box sm">{idx + 1}</span>
-                  <span style={{ fontSize: 14, fontWeight: 500 }}>{exerciseLabel(ex)}</span>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          <Button arrow onClick={() => { setVideoWatched(true); setPhase("practice"); }}>
-            Empezar las 3 actividades
-          </Button>
+          <button type="button" className="ac-primary-pill" style={{ background: "#FFFFFF", color: "#1342D3" }} onClick={() => setVideoWatched(true)}>
+            {videoWatched ? "Ver resumen y actividades" : "Terminar video y practicar"}
+            <Icon name="arrow_forward" size={18} />
+          </button>
         </div>
-      </Screen>
+
+        {videoWatched && (
+          <div className="ac-video-scrim" role="dialog" aria-modal="true" aria-label="Video completado">
+            <div className="ac-video-sheet">
+              <span className="ac-sheet-handle" aria-hidden="true" />
+              <div className="l-row" style={{ gap: 14 }}>
+                <span style={{ width: 56, height: 56, borderRadius: 999, background: "#EAFBF2", color: "#159B55", display: "grid", placeItems: "center", flexShrink: 0 }}>
+                  <Icon name="check_circle" size={28} />
+                </span>
+                <div>
+                  <strong style={{ display: "block", fontSize: 18, color: "#111C30" }}>¡Video completado!</strong>
+                  <span style={{ fontSize: 13, color: "#4B5870" }}>{lesson.cardTitle}</span>
+                </div>
+              </div>
+
+              <div className="ac-video-sheet-summary">
+                <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: ".04em", color: "#4B5870" }}>LO QUE APRENDISTE</span>
+                <p style={{ fontSize: 14, lineHeight: "20px", color: "#111C30", margin: 0 }}>{lesson.singleIdea}</p>
+                <div className="l-stack" style={{ gap: 6 }}>
+                  {lesson.exercises.map((ex, idx) => (
+                    <div key={ex.id} className="l-row" style={{ gap: 8, fontSize: 13, color: "#4B5870" }}>
+                      <Icon name="check_circle" size={16} />
+                      <span>Actividad {idx + 1}: {exerciseLabel(ex)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="l-row between">
+                <span style={{ fontSize: 14, color: "#4B5870" }}>{lesson.exercises.length} actividades para practicar</span>
+                <Chip tone="violet" icon="diamond_fill">+10 XP</Chip>
+              </div>
+
+              <button type="button" className="ac-primary-pill" onClick={() => setPhase("practice")}>
+                Empezar las {lesson.exercises.length} actividades
+                <Icon name="arrow_forward" size={18} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setVideoWatched(false)}
+                style={{ background: "none", border: "none", color: "#1342D3", fontSize: 14, fontWeight: 600, cursor: "pointer", padding: 4 }}
+              >
+                Ver el video de nuevo
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
     );
   }
 
   const currentExercise = lesson.exercises[exIdx];
-  const progressPct = Math.round(((exIdx + 1) / Math.max(1, lesson.exercises.length)) * 100);
+  const totalEx = Math.max(1, lesson.exercises.length);
 
   return (
-    <Screen>
-      <Header
-        back
-        onBack={() => (exIdx === 0 ? setPhase("video") : setExIdx((i) => i - 1))}
-        step={`Actividad ${exIdx + 1} de ${lesson.exercises.length}`}
-        progress={progressPct}
-        title={lesson.cardTitle}
-        subtitle={`PRÁCTICA · ${exerciseLabel(currentExercise).toUpperCase()}`}
-      />
-      <div className="l-body" style={{ gap: 16 }}>
-        <div className="l-row between">
-          <Chip tone="blue">Lección {lesson.id}</Chip>
-          <span className="l-small">Sin vidas · intenta las veces que quieras</span>
+    <div className="ac-quiz-screen">
+      <div className="ac-quiz-topbar">
+        <button
+          type="button"
+          className="ac-close-btn"
+          aria-label="Salir de la práctica"
+          onClick={() => (exIdx === 0 ? router.push(`/app/aprender/${mod.slug}`) : setExIdx((i) => i - 1))}
+        >
+          <Icon name="close" size={20} />
+        </button>
+        <div className="ac-seg-bar" role="progressbar" aria-valuenow={exIdx + 1} aria-valuemin={1} aria-valuemax={totalEx}>
+          {lesson.exercises.map((ex, i) => (
+            <span key={ex.id} className={`ac-seg ${i <= exIdx ? "done" : ""}`} />
+          ))}
         </div>
+      </div>
+
+      <div className="ac-quiz-body">
         {saving ? (
-          <Card className="l-center" style={{ padding: 32 }}>
+          <Card className="l-center" style={{ padding: 32, marginTop: 40 }}>
             <Lufty mood="happy" tone="blue" width={72} motion="hop" />
             <strong>Guardando tu progreso…</strong>
           </Card>
         ) : (
-          <ExerciseRunner exercise={currentExercise} onComplete={handleExerciseDone} />
+          <ExerciseRunner
+            exercise={currentExercise}
+            overline={`LECCIÓN ${lesson.id} · ${exIdx + 1} DE ${totalEx}`}
+            onComplete={handleExerciseDone}
+          />
         )}
       </div>
-    </Screen>
+    </div>
   );
 }

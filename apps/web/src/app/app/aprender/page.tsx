@@ -48,41 +48,51 @@ export default function LearnPage() {
 
   return (
     <Screen className="d-learn">
-      <Header title="Aprender" subtitle="Academia LUFT · aprende haciendo">
-        <div className="l-row between" style={{ marginTop: 14, padding: "12px 14px", borderRadius: 16, background: "rgba(255,255,255,.14)", textAlign: "left" }}>
-          <div className="l-row" style={{ gap: 10 }}>
-            <Lufty mood="happy" tone="white" width={46} />
-            <div>
-              <strong style={{ display: "block", fontSize: 15 }}>¡Arranquemos, {firstName(user.fullName)}!</strong>
-              <span style={{ fontSize: 12, color: "var(--l-blue-50)" }}>
-                {data.progress.xp} XP · {totalMedals} de {ACADEMIA_MODULES.length} medallas
-              </span>
-            </div>
-          </div>
-          <Chip tone="amber" icon="local_fire_department_fill">{data.progress.streakDays}</Chip>
-        </div>
-      </Header>
+      <Header title="Aprender" subtitle="Escuela LUFT · aprende a tu ritmo" />
 
       <div className="l-body tabbed" style={{ gap: 20 }}>
-        {/* Tarjeta de continuar */}
-        <Card>
-          <div className="l-row between">
-            <span className="l-overline">
-              NIVEL {nextModule.level} · MÓDULO {nextModule.number}
-            </span>
+        {/* Daily Goal Card (Figma: Normal · Learning / Modules) */}
+        <Card style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 14, padding: 18, borderRadius: 24, border: "1px solid #F1F4F9" }}>
+          <span style={{ width: 72, height: 72, borderRadius: 999, background: "#E9EEFF", display: "grid", placeItems: "center", flexShrink: 0 }}>
+            <Lufty mood="happy" tone="blue" width={54} />
+          </span>
+          <div className="l-grow l-stack" style={{ gap: 4 }}>
+            <div className="l-row between">
+              <strong style={{ fontSize: 16, lineHeight: "21px", color: "#111C30" }}>
+                ¡Arranquemos, {firstName(user.fullName)}!
+              </strong>
+              <Chip tone="amber" icon="local_fire_department_fill">{data.progress.streakDays}</Chip>
+            </div>
             <span className="l-small">
-              {nextProg.completedCount} de {nextProg.totalLessons}
+              {data.progress.xp} XP · {totalMedals} de {ACADEMIA_MODULES.length} medallas
             </span>
           </div>
-          <div>
-            <span className="l-small" style={{ display: "block", textTransform: "uppercase", fontWeight: 600, color: "var(--l-blue-500)" }}>
-              {nextProg.allLessonsDone ? "RETO FINAL · 10 PREGUNTAS" : `LECCIÓN ${nextLesson.id} · ${nextLesson.durationMin} MIN`}
+        </Card>
+
+        {/* Tarjeta de continuar (Figma: Card + Current Lesson #E9EEFF) */}
+        <Card style={{ borderRadius: 24, padding: 20, gap: 14 }}>
+          <div className="l-row between">
+            <span className="l-small" style={{ color: "#111C30", fontWeight: 500 }}>
+              {nextModule.title} · {nextProg.allLessonsDone ? "Reto final" : `Lección ${nextLesson.id} · ${nextLesson.durationMin} min`}
             </span>
-            <strong style={{ display: "block", fontSize: 19, lineHeight: "24px", fontWeight: 700, marginTop: 2 }}>
-              {nextProg.allLessonsDone ? `Reto final: ${nextModule.title}` : nextLesson.title}
-            </strong>
+            <span className="l-small" style={{ fontWeight: 600, color: "#1342D3" }}>
+              {nextProg.completedCount}/{nextProg.totalLessons}
+            </span>
           </div>
           <Bar value={(nextProg.completedCount / Math.max(1, nextProg.totalLessons)) * 100} tone="blue" label="Avance del módulo actual" />
+          <div style={{ background: "#E9EEFF", borderRadius: 16, padding: 12, display: "flex", alignItems: "center", gap: 12 }}>
+            <span style={{ width: 44, height: 44, borderRadius: 12, background: "#1342D3", color: "#FFFFFF", display: "grid", placeItems: "center", flexShrink: 0 }}>
+              <Icon name={nextProg.allLessonsDone ? "workspace_premium" : "play_arrow_fill"} size={22} />
+            </span>
+            <div className="l-grow">
+              <span style={{ display: "block", fontSize: 11, fontWeight: 700, letterSpacing: ".04em", textTransform: "uppercase", color: "#1342D3" }}>
+                {nextProg.allLessonsDone ? "RETO FINAL · 10 PREGUNTAS" : `NIVEL ${nextModule.level} · MÓDULO ${nextModule.number}`}
+              </span>
+              <strong style={{ display: "block", fontSize: 16, lineHeight: "21px", color: "#111C30", marginTop: 2 }}>
+                {nextProg.allLessonsDone ? `Reto final: ${nextModule.title}` : nextLesson.title}
+              </strong>
+            </div>
+          </div>
           <Button
             href={nextProg.allLessonsDone ? `/app/aprender/${nextModule.slug}/reto` : `/app/aprender/${nextModule.slug}/${nextLesson.id}`}
             arrow
