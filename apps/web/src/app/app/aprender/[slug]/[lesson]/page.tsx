@@ -49,7 +49,7 @@ export default function LessonPage() {
     setSaveError("");
     const scorePct = Math.round((totalHits / Math.max(1, lesson!.exercises.length)) * 100);
     try {
-      await api("/luft/lessons/complete", {
+      await api("/luft/learning/complete", {
         method: "POST",
         body: JSON.stringify({
           ...(dbMod ? { moduleId: dbMod.id } : { moduleSlug: mod!.slug }),

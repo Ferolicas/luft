@@ -69,7 +69,7 @@ export class LuftController {
   ) {
     return this.luft.updateGoal(user, id, body);
   }
-  @Post('learning/complete') completeLesson(
+  @Post(['learning/complete', 'lessons/complete']) completeLesson(
     @CurrentUser() user: AuthenticatedUser,
     @Body() body: unknown,
   ) {
