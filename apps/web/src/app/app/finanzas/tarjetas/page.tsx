@@ -259,85 +259,91 @@ function CardsPageInner() {
                 </Button>
               </Card>
 
-              <Card>
-                <div className="v2-card-head">
-                  <h3>Pagos y compras</h3>
+              <section className="l-stack" style={{ gap: 12 }}>
+                <div className="l-section-title">
+                  <h2 style={{ fontSize: 18 }}>Pagos y compras</h2>
                 </div>
-                <div className="l-kv">
-                  <div>
-                    Pago mínimo
-                    <strong>{activeCard.minimumPaymentCOP != null ? cop(activeCard.minimumPaymentCOP) : "Sin registrar"}</strong>
-                  </div>
-                  <div>
-                    Compras a plazos vigentes
-                    <strong>
-                      {activeCard.summary.deferredPurchases}
-                      {activeCard.summary.longestTermMonths ? ` · la más larga a ${activeCard.summary.longestTermMonths} meses` : ""}
-                    </strong>
-                  </div>
-                  <div>
-                    Cuotas de compras al mes
-                    <strong>{cop(activeCard.summary.monthlyInstallmentsCOP)}</strong>
-                  </div>
-                  {activeCard.summary.cashAdvances > 0 && (
+                <Card>
+                  <div className="l-row between" style={{ alignItems: "center" }}>
                     <div>
-                      Avances en efectivo
-                      <strong>{activeCard.summary.cashAdvances}</strong>
+                      <span className="l-small">Pago mínimo</span>
+                      <strong style={{ display: "block", fontSize: 22, lineHeight: "28px", fontWeight: 700, marginTop: 2 }}>
+                        {activeCard.minimumPaymentCOP != null ? cop(activeCard.minimumPaymentCOP) : "Sin registrar"}
+                      </strong>
                     </div>
-                  )}
-                  <div>
-                    Tasa efectiva anual
-                    <strong>
-                      {activeCard.annualEffectiveRatePercent != null
-                        ? `${String(activeCard.annualEffectiveRatePercent).replace(".", ",")} %`
-                        : "Sin registrar"}
-                    </strong>
+                    <Chip tone="amber">Antes del {fmtShort(activeCard.summary.payment.date)}</Chip>
                   </div>
-                </div>
-                {activeCard.purchases.length > 0 && (
-                  <Fold summary={`Compras registradas (${activeCard.purchases.length})`}>
-                    <div className="v2-docs">
-                      {activeCard.purchases.map((purchase) => (
-                        <div className="v2-doc" key={purchase.id}>
-                          <span className="l-grow">
-                            <strong>
-                              {purchase.description} · {cop(purchase.amountCOP)}
-                            </strong>
-                            <small>
-                              {fmtDate(purchase.purchasedAt)} · {purchase.isCashAdvance ? "avance · " : ""}
-                              {purchase.installments === 1
-                                ? "1 cuota"
-                                : `faltan ${purchase.remainingInstallments} de ${purchase.installments} cuotas`}
-                            </small>
-                          </span>
-                          <button
-                            type="button"
-                            className="v2-icon-btn danger"
-                            disabled={action.busy}
-                            aria-label={`Eliminar la compra ${purchase.description}`}
-                            onClick={() =>
-                              mutate(
-                                () => send<CardsOverview>("DELETE", `/luft/cards/${activeCard.id}/purchases/${purchase.id}`),
-                                "Compra eliminada.",
-                              )
-                            }
-                          >
-                            <Icon name="delete" size={18} />
-                          </button>
-                        </div>
-                      ))}
+                  <hr className="l-divider" />
+                  <div className="l-kv">
+                    <div>
+                      Compras a plazos vigentes
+                      <strong>
+                        {activeCard.summary.deferredPurchases}
+                        {activeCard.summary.longestTermMonths ? ` · la más larga a ${activeCard.summary.longestTermMonths} meses` : ""}
+                      </strong>
                     </div>
-                  </Fold>
-                )}
-              </Card>
+                    <div>
+                      Cuotas de compras al mes
+                      <strong>{cop(activeCard.summary.monthlyInstallmentsCOP)}</strong>
+                    </div>
+                    {activeCard.summary.cashAdvances > 0 && (
+                      <div>
+                        Avances en efectivo
+                        <strong>{activeCard.summary.cashAdvances}</strong>
+                      </div>
+                    )}
+                    <div>
+                      Tasa efectiva anual
+                      <strong>
+                        {activeCard.annualEffectiveRatePercent != null
+                          ? `${String(activeCard.annualEffectiveRatePercent).replace(".", ",")} %`
+                          : "Sin registrar"}
+                      </strong>
+                    </div>
+                  </div>
+                  {activeCard.purchases.length > 0 && (
+                    <Fold summary={`Compras registradas (${activeCard.purchases.length})`}>
+                      <div className="v2-docs">
+                        {activeCard.purchases.map((purchase) => (
+                          <div className="v2-doc" key={purchase.id}>
+                            <span className="l-grow">
+                              <strong>
+                                {purchase.description} · {cop(purchase.amountCOP)}
+                              </strong>
+                              <small>
+                                {fmtDate(purchase.purchasedAt)} · {purchase.isCashAdvance ? "avance · " : ""}
+                                {purchase.installments === 1
+                                  ? "1 cuota"
+                                  : `faltan ${purchase.remainingInstallments} de ${purchase.installments} cuotas`}
+                              </small>
+                            </span>
+                            <button
+                              type="button"
+                              className="v2-icon-btn danger"
+                              disabled={action.busy}
+                              aria-label={`Eliminar la compra ${purchase.description}`}
+                              onClick={() =>
+                                mutate(
+                                  () => send<CardsOverview>("DELETE", `/luft/cards/${activeCard.id}/purchases/${purchase.id}`),
+                                  "Compra eliminada.",
+                                )
+                              }
+                            >
+                              <Icon name="delete" size={18} />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </Fold>
+                  )}
+                </Card>
+              </section>
             </div>
 
             <aside className="v2-side">
-              <Card>
-                <div className="v2-card-head">
-                  <div>
-                    <h3>Recomendaciones para ti</h3>
-                  </div>
+              <section className="l-stack" style={{ gap: 12 }}>
+                <div className="l-section-title">
+                  <h2 style={{ fontSize: 18 }}>Recomendaciones para ti</h2>
                   <button
                     type="button"
                     className="l-link-button"
@@ -360,42 +366,52 @@ function CardsPageInner() {
                     }
                   />
                 ) : (
-                  <p className="l-muted">No tienes recomendaciones pendientes para esta tarjeta.</p>
+                  <Card>
+                    <p className="l-muted">No tienes recomendaciones pendientes para esta tarjeta.</p>
+                  </Card>
                 )}
-              </Card>
+              </section>
 
-              <Card>
-                <div className="v2-card-head">
-                  <h3>Gestionar tarjeta</h3>
+              <section className="l-stack" style={{ gap: 12 }}>
+                <div className="l-section-title">
+                  <h2 style={{ fontSize: 18 }}>Gestionar tarjeta</h2>
                 </div>
-                <div className="v2-actions" style={{ flexDirection: "column", alignItems: "stretch" }}>
-                  <button
-                    type="button"
-                    className="v2-mini"
-                    style={{ justifyContent: "space-between", padding: "12px 14px" }}
-                    onClick={() => setModal({ kind: "edit", card: activeCard })}
-                  >
-                    <span className="l-stack" style={{ gap: 2, textAlign: "left" }}>
-                      <strong>Editar datos</strong>
-                      <small className="l-small">Cupo, saldo, fechas y tasa</small>
-                    </span>
-                    <Icon name="chevron_right" size={18} />
-                  </button>
-                  <button
-                    type="button"
-                    className="v2-mini danger"
-                    style={{ justifyContent: "space-between", padding: "12px 14px" }}
-                    onClick={() => setModal({ kind: "delete", card: activeCard })}
-                  >
-                    <strong>Eliminar tarjeta</strong>
-                    <Icon name="delete" size={18} />
-                  </button>
-                </div>
-              </Card>
+                <Card className="flush">
+                  <div className="l-list">
+                    <button
+                      type="button"
+                      style={{ width: "100%", textAlign: "left", background: "transparent", border: 0, cursor: "pointer" }}
+                      onClick={() => setModal({ kind: "edit", card: activeCard })}
+                    >
+                      <span className="l-icon-box"><Icon name="description" size={20} /></span>
+                      <span className="l-grow">
+                        <strong>Editar datos</strong>
+                        <small>Cupo, saldo, fechas y tasa</small>
+                      </span>
+                      <Icon name="chevron_right" size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      style={{ width: "100%", textAlign: "left", background: "transparent", border: 0, cursor: "pointer" }}
+                      onClick={() => setModal({ kind: "delete", card: activeCard })}
+                    >
+                      <span className="l-icon-box" style={{ background: "#FFF0F0", color: "#DC4141" }}>
+                        <Icon name="delete" size={20} />
+                      </span>
+                      <span className="l-grow">
+                        <strong style={{ color: "#DC4141" }}>Eliminar tarjeta</strong>
+                      </span>
+                    </button>
+                  </div>
+                </Card>
+              </section>
             </aside>
           </div>
-          <p className="l-fine">
-            Datos declarados por ti, actualizados el {fmtDate(activeCard.updatedAt)}. Actualízalos cuando cambie tu saldo para que las recomendaciones sean precisas.
+          <p className="l-fine l-row" style={{ gap: 6, alignItems: "flex-start" }}>
+            <Icon name="info" size={14} />
+            <span>
+              Datos declarados por ti, actualizados el {fmtDate(activeCard.updatedAt)}. Actualízalos cuando cambie tu saldo para que las recomendaciones sean precisas.
+            </span>
           </p>
           <p className="l-fine">{data.disclaimer}</p>
         </div>

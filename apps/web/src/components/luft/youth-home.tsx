@@ -170,12 +170,25 @@ export function YouthHome({ user: propUser, data: propData }: { user?: SessionUs
                     </span>
                     <Chip tone="blue">En trámite</Chip>
                   </div>
-                  <div className="l-stack" style={{ gap: 4 }}>
-                    <span className="l-small">Solicitud en curso</span>
+                  <div className="l-stack" style={{ gap: 2 }}>
+                    <span className="l-small">Solicitud en curso · {installmentsLabel(credit.termMonths)}</span>
                     <div className="l-big-number">{money(credit.amountCOP)}</div>
-                    <p className="l-muted">En {installmentsLabel(credit.termMonths)}. Completa tu validación para activarlo.</p>
                   </div>
-                  <Button href="/app/credito" arrow>Ver mi solicitud</Button>
+                  <div className="l-credit-segs" style={{ gridTemplateColumns: `repeat(${Math.max(1, credit.termMonths)}, 1fr)` }} aria-hidden="true">
+                    {Array.from({ length: Math.max(1, credit.termMonths) }).map((_, i) => (
+                      <i key={i} className={i === 0 ? "now" : ""} />
+                    ))}
+                  </div>
+                  <hr className="l-divider" />
+                  <div className="l-row between">
+                    <strong style={{ fontSize: 14, fontWeight: 500 }}>Tu plan de pagos</strong>
+                    <Link href="/app/credito" className="l-link" style={{ fontSize: 13 }}>Ver plan</Link>
+                  </div>
+                  <div className="l-row between">
+                    <div className="l-stack" style={{ gap: 2 }}><span className="l-small">Estado</span><strong style={{ fontSize: 16, fontWeight: 600 }}>Validación</strong></div>
+                    <div className="l-stack" style={{ gap: 2, textAlign: "right" }}><span className="l-small">Cuotas</span><strong style={{ fontSize: 16, fontWeight: 600 }}>0 de {credit.termMonths}</strong></div>
+                  </div>
+                  <Button href="/app/credito">Continuar validación</Button>
                 </>
               ) : (
                 <>
