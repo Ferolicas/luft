@@ -184,12 +184,61 @@ const RESPONSE = { ACCEPTED: ["green", "La seguiste"], DISMISSED: ["", "La desca
 const EFFECT = { IMPROVED: ["green", "Tu uso del cupo bajó"], UNCHANGED: ["", "Tu uso del cupo siguió igual"], WORSENED: ["amber", "Tu uso del cupo subió"] } as const;
 
 export function GuidanceCard({ item, busy, onRespond }: { item: Guidance; busy: boolean; onRespond: (decision: "accept" | "dismiss") => void }) {
+  const isDanger = item.severity === "ALERT";
   return (
-    <article className={`v2-guidance ${item.severity.toLowerCase()}`}>
-      <div className="head"><Icon name={SEVERITY_ICON[item.severity]} /><div><strong>{item.title}</strong><p>{item.body}</p></div></div>
-      <div className="v2-actions">
-        <button type="button" className="v2-mini ghost" disabled={busy} onClick={() => onRespond("accept")}><Icon name="check" size={16} />La voy a seguir</button>
-        <button type="button" className="v2-mini ghost" disabled={busy} onClick={() => onRespond("dismiss")}>Descartar</button>
+    <article
+      className="l-card"
+      style={{ padding: 18, borderRadius: 20, gap: 14, border: "1px solid #F1F4F9" }}
+    >
+      <div className="l-row" style={{ gap: 12, alignItems: "flex-start" }}>
+        <span
+          className={`l-icon-box round ${isDanger ? "red" : "amber"}`}
+          style={{ width: 38, height: 38, flexShrink: 0 }}
+        >
+          <Icon name={item.severity === "INFO" ? "schedule" : SEVERITY_ICON[item.severity]} size={18} />
+        </span>
+        <div className="l-grow l-stack" style={{ gap: 6 }}>
+          <strong style={{ fontSize: 15, lineHeight: "20px", fontWeight: 700, color: "#111C30" }}>
+            {item.title}
+          </strong>
+          <p style={{ fontSize: 13, lineHeight: "19px", color: "#4B5870", margin: 0 }}>{item.body}</p>
+        </div>
+      </div>
+      <div className="l-row" style={{ gap: 10, paddingLeft: 50, flexWrap: "wrap" }}>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => onRespond("accept")}
+          style={{
+            padding: "8px 16px",
+            borderRadius: 999,
+            border: "1.5px solid #E5EAF2",
+            background: "#FFFFFF",
+            fontSize: 13,
+            fontWeight: 600,
+            color: "#111C30",
+            cursor: "pointer",
+          }}
+        >
+          La voy a seguir
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => onRespond("dismiss")}
+          style={{
+            padding: "8px 16px",
+            borderRadius: 999,
+            border: "1.5px solid #E5EAF2",
+            background: "#FFFFFF",
+            fontSize: 13,
+            fontWeight: 600,
+            color: "#111C30",
+            cursor: "pointer",
+          }}
+        >
+          Descartar
+        </button>
       </div>
     </article>
   );

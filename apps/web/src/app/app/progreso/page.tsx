@@ -69,7 +69,20 @@ export default function ProgressPage() {
 
         <section className="l-stack">
           <div className="l-section-title"><h2>Muro de logros</h2><Chip tone="blue">{progress.badgesEarned} de {progress.badges.length}</Chip></div>
-          <Card><div className="l-medals">{progress.badges.map((badge) => (
+          <Card>
+            {progress.badges.some((b) => b.earned) && (() => {
+              const latest = [...progress.badges].reverse().find((b) => b.earned)!;
+              return (
+                <div className="l-row" style={{ gap: 10, padding: "12px 14px", borderRadius: 14, background: "#F1EEFF" }}>
+                  <span style={{ color: "#7657F5", display: "inline-flex" }}><Icon name="verified_user" size={18} /></span>
+                  <div className="l-grow">
+                    <strong style={{ display: "block", fontSize: 13, color: "#111C30" }}>Nueva medalla: {latest.title}</strong>
+                    <small style={{ fontSize: 12, color: "#4B5870" }}>{latest.hint} · +20 XP</small>
+                  </div>
+                </div>
+              );
+            })()}
+            <div className="l-medals">{progress.badges.map((badge) => (
             // eslint-disable-next-line @next/next/no-img-element
             <div key={badge.key} className={badge.earned ? "" : "locked"}><img src={`/luft/medal-${badge.earned ? MEDAL[badge.tone] : badge.progress ? "progress" : "locked"}.svg`} alt={badge.earned ? "Insignia obtenida" : "Insignia bloqueada"} /><strong>{badge.title}</strong><small style={badge.progress ? { color: "var(--l-amber-500)" } : undefined}>{badge.progress ?? badge.hint}</small></div>
           ))}</div></Card>
