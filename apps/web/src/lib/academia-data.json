@@ -6,8 +6,8 @@
     "levelTitle": "RECONOCER DÓNDE ESTOY PARADO",
     "senda": null,
     "title": "Domina tu caja diaria",
-    "openingMessage": "Todo viaje empieza por saber dónde estás. Antes de pensar en grande, miremos cuánta plata te entra, en qué se va y cuánta tienes hoy. Sin regaños: casi nadie nos enseñó esto».",
-    "closingMessage": "Ya sabes contar lo que entra, repartirlo, ver las fugas, saber lo que de verdad tienes y guardar para un imprevisto. Quien administra la plata en tu casa conoce ese esfuerzo; ahora tú también lo estás practicando».",
+    "openingMessage": "Todo viaje empieza por saber dónde estás. Antes de pensar en grande, miremos cuánta plata te entra, en qué se va y cuánta tienes hoy. Sin regaños: casi nadie nos enseñó esto.",
+    "closingMessage": "Ya sabes contar lo que entra, repartirlo, ver las fugas, saber lo que de verdad tienes y guardar para un imprevisto. Quien administra la plata en tu casa conoce ese esfuerzo; ahora tú también lo estás practicando.",
     "medal": "Resiliencia",
     "p10": {
       "kind": "termometro",
@@ -22,7 +22,7 @@
         "cardTitle": "¿Cuánto te entra?",
         "objective": "Que sepas cuánta plata te entra al mes y qué parte es segura.",
         "singleIdea": "Se planea con lo fijo; lo variable es un extra cuando ya está en el bolsillo.",
-        "closingQuote": "Primero lo seguro; lo demás, cuando llegue».",
+        "closingQuote": "Primero lo seguro; lo demás, cuando llegue.",
         "durationMin": 3,
         "exercises": [
           {
@@ -42,7 +42,7 @@
             "template": 2,
             "screenText": "¿Verdadero o falso?",
             "explain": "Falso. Lo prometido no sirve para pagar el pasaje de hoy: no cuenta hasta que llegue.",
-            "wrongHint": "Una promesa no es plata en el bolsillo. Cuéntala el día que llegue».",
+            "wrongHint": "Una promesa no es plata en el bolsillo. Cuéntala el día que llegue.",
             "type": "true_false",
             "statement": "Un amigo te debe $80.000 y promete pagarte la otra semana. Ya puedes contar esa plata como disponible.",
             "answer": false
@@ -67,7 +67,7 @@
         "cardTitle": "¿En qué se te va?",
         "objective": "Que repartas tu ingreso fijo en pocas categorías antes de gastarlo.",
         "singleIdea": "Presupuesto es decidir para dónde va la plata antes de que se vaya.",
-        "closingQuote": "Dale destino a tu plata antes de que ella lo escoja».",
+        "closingQuote": "Dale destino a tu plata antes de que ella lo escoja.",
         "durationMin": 3,
         "exercises": [
           {
@@ -121,7 +121,7 @@
         "cardTitle": "Los gastos hormiga",
         "objective": "Que veas cuánto suman al mes tus gastos pequeños y decidas cuáles conservar.",
         "singleIdea": "Un gasto pequeño que se repite deja de ser pequeño.",
-        "closingQuote": "La hormiga es pequeña; la fila, no tanto».",
+        "closingQuote": "La hormiga es pequeña; la fila, no tanto.",
         "durationMin": 3,
         "exercises": [
           {
@@ -166,7 +166,7 @@
         "cardTitle": "Lo que tienes de verdad",
         "objective": "Que calcules cuánto puedes usar hoy sin contar plata prometida ni prestada.",
         "singleIdea": "Saldo real es lo que tienes hoy menos lo que ya está comprometido.",
-        "closingQuote": "Cuenta lo que tienes, no lo que esperas».",
+        "closingQuote": "Cuenta lo que tienes, no lo que esperas.",
         "durationMin": 3,
         "exercises": [
           {
@@ -254,7 +254,7 @@
         "cardTitle": "Tu colchón",
         "objective": "Que definas una primera meta de plata para imprevistos y hagas el primer aporte.",
         "singleIdea": "El colchón es plata apartada solo para imprevistos y se arma de a poco.",
-        "closingQuote": "El golpe no avisa; el colchón se prepara antes».",
+        "closingQuote": "El golpe no avisa; el colchón se prepara antes.",
         "durationMin": 3,
         "exercises": [
           {
@@ -426,8 +426,8 @@
     "levelTitle": "RECONOCER DÓNDE ESTOY PARADO",
     "senda": null,
     "title": "Habla de plata con criterio en casa",
-    "openingMessage": "En muchas casas de plata se habla poco, o solo cuando falta. Aquí vamos a hablarla con números, con calma y con respeto por quien la pone. El paso es grande: de “me dan” a “yo administro”».",
-    "closingMessage": "Ya traduces las palabras raras, sabes lo que cuesta tu vida, administras una parte, pides con plan y revisas qué queda a tu nombre. Gracias a quien aporta en tu casa, y a ti por hacerte cargo de tu parte».",
+    "openingMessage": "En muchas casas de plata se habla poco, o solo cuando falta. Aquí vamos a hablarla con números, con calma y con respeto por quien la pone. El paso es grande: de “me dan” a “yo administro”.",
+    "closingMessage": "Ya traduces las palabras raras, sabes lo que cuesta tu vida, administras una parte, pides con plan y revisas qué queda a tu nombre. Gracias a quien aporta en tu casa, y a ti por hacerte cargo de tu parte.",
     "medal": "Acuerdo Claro",
     "p10": {
       "kind": "pacto",
@@ -442,7 +442,7 @@
         "cardTitle": "El idioma de la plata",
         "objective": "Que traduzcas una palabra financiera a lo que significa para tu bolsillo.",
         "singleIdea": "Ante una palabra rara, pregunta cuánto cuesta, cuándo se paga y qué pasa si no.",
-        "closingQuote": "Antes de decir que sí, pregunta qué significa».",
+        "closingQuote": "Antes de decir que sí, pregunta qué significa.",
         "durationMin": 3,
         "exercises": [
           {
@@ -509,7 +509,7 @@
         "cardTitle": "¿Cuánto cuestas al mes?",
         "objective": "Que sumes lo que cuesta tu vida cada mes y sepas quién pone cada parte.",
         "singleIdea": "Tu vida tiene un costo mensual, aunque muchas cuentas no pasen por tus manos.",
-        "closingQuote": "Lo que no pagas tú, igual cuesta; míralo y agradece».",
+        "closingQuote": "Lo que no pagas tú, igual cuesta; míralo y agradece.",
         "durationMin": 3,
         "exercises": [
           {
@@ -554,7 +554,7 @@
         "cardTitle": "De «me dan» a «administro»",
         "objective": "Que acuerdes un monto fijo con fecha y te encargues de repartirlo.",
         "singleIdea": "Administrar es recibir un monto fijo, repartirlo tú y responder por tus gastos.",
-        "closingQuote": "Que te den es un apoyo; repartirlo bien ya es tuyo».",
+        "closingQuote": "Que te den es un apoyo; repartirlo bien ya es tuyo.",
         "durationMin": 3,
         "exercises": [
           {
@@ -608,7 +608,7 @@
         "cardTitle": "Pedir y prestar con números",
         "objective": "Que prepares una petición o un préstamo familiar que puedas cumplir.",
         "singleIdea": "Antes de pedir o prestar en casa, deja claros cuánto, para qué y cómo se cumple.",
-        "closingQuote": "En casa la confianza también se paga a tiempo».",
+        "closingQuote": "En casa la confianza también se paga a tiempo.",
         "durationMin": 3,
         "exercises": [
           {
@@ -674,7 +674,7 @@
         "cardTitle": "¿Qué queda a tu nombre?",
         "objective": "Que asumas un pago recurrente y verifiques si queda registrado a tu nombre.",
         "singleIdea": "Para tu historial no basta con pagar: cuenta lo que está a tu nombre y la entidad reporta.",
-        "closingQuote": "Cumple, y después comprueba qué quedó a tu nombre».",
+        "closingQuote": "Cumple, y después comprueba qué quedó a tu nombre.",
         "durationMin": 3,
         "exercises": [
           {
@@ -926,7 +926,7 @@
         "cardTitle": "Qué es tu historial",
         "objective": "Que sepas si tienes historial, qué aparece a tu nombre y cómo consultarlo.",
         "singleIdea": "Tu historial se puede mirar gratis, y mirarlo no te perjudica.",
-        "closingQuote": "Lo que no miras, no lo puedes corregir».",
+        "closingQuote": "Lo que no miras, no lo puedes corregir.",
         "durationMin": 3,
         "exercises": [
           {
@@ -974,7 +974,7 @@
         "cardTitle": "Tu puntaje: qué lo mueve",
         "objective": "Que identifiques qué hábitos cuidan tu puntaje y cuáles lo pueden afectar.",
         "singleIdea": "Pagar a tiempo y no vivir al tope del cupo son los hábitos que más puedes controlar.",
-        "closingQuote": "Los puntos no se persiguen; los hábitos se cuidan».",
+        "closingQuote": "Los puntos no se persiguen; los hábitos se cuidan.",
         "durationMin": 3,
         "exercises": [
           {
@@ -1025,7 +1025,7 @@
         "cardTitle": "Tu ruta para empezar",
         "objective": "Que tengas un plan de cinco pasos y fecha para el siguiente, sin endeudarte de más.",
         "singleIdea": "El historial se empieza con algo pequeño, a tu nombre y que puedas pagar.",
-        "closingQuote": "Pequeño, a tu nombre y pagado a tiempo».",
+        "closingQuote": "Pequeño, a tu nombre y pagado a tiempo.",
         "durationMin": 3,
         "exercises": [
           {
@@ -1073,7 +1073,7 @@
         "cardTitle": "¿Qué pasaría si…?",
         "objective": "Que uses a Lufty para ensayar decisiones y sepas qué no puede hacer una inteligencia artificial.",
         "singleIdea": "La IA sirve para ensayar y preguntar mejor; la decisión y la verificación son tuyas.",
-        "closingQuote": "Ensaya aquí; decide con calma allá afuera».",
+        "closingQuote": "Ensaya aquí; decide con calma allá afuera.",
         "durationMin": 3,
         "exercises": [
           {
@@ -1277,7 +1277,7 @@
         "cardTitle": "Cuánto cuesta de verdad",
         "objective": "Que sepas cuánto pagas en total por un crédito y no confundas la tasa mensual con la anual.",
         "singleIdea": "Compara en pesos totales y en tasa de un año, no solo por la cuota.",
-        "closingQuote": "No preguntes solo cuánto es la cuota; pregunta cuánto es todo».",
+        "closingQuote": "No preguntes solo cuánto es la cuota; pregunta cuánto es todo.",
         "durationMin": 3,
         "exercises": [
           {
@@ -1326,7 +1326,7 @@
         "cardTitle": "Pago mínimo vs. pago total",
         "objective": "Que encuentres en tu extracto los datos clave y decidas cuánto pagar.",
         "singleIdea": "El pago mínimo te mantiene al día, pero deja casi toda la deuda cobrando.",
-        "closingQuote": "Mínimo no es lo mismo que suficiente».",
+        "closingQuote": "Mínimo no es lo mismo que suficiente.",
         "durationMin": 3,
         "exercises": [
           {
@@ -1395,7 +1395,7 @@
         "cardTitle": "Las deudas que ya tienes",
         "objective": "Que veas en una sola lista todo lo que debes y cuánto se va en cuotas cada mes.",
         "singleIdea": "Si tiene cuota y fecha, va en el mapa, aunque no parezca crédito.",
-        "closingQuote": "Lo que está en el mapa ya no te toma por sorpresa».",
+        "closingQuote": "Lo que está en el mapa ya no te toma por sorpresa.",
         "durationMin": 3,
         "exercises": [
           {
@@ -1465,7 +1465,7 @@
         "cardTitle": "¿Cuánto te puedes endeudar?",
         "objective": "Que decidas si una cuota nueva cabe en tu mes o es mejor esperar.",
         "singleIdea": "Tu capacidad es lo que sobra después de lo básico, no lo que te ofrecen.",
-        "closingQuote": "Que te lo ofrezcan no significa que te quepa».",
+        "closingQuote": "Que te lo ofrezcan no significa que te quepa.",
         "durationMin": 3,
         "exercises": [
           {
@@ -1510,7 +1510,7 @@
         "cardTitle": "Antes de firmar",
         "objective": "Que compares dos ofertas por su costo total y hagas las preguntas clave antes de firmar.",
         "singleIdea": "La oferta de tasa más baja no siempre es la que menos cuesta.",
-        "closingQuote": "Lee lo grande, pero decide con lo pequeño».",
+        "closingQuote": "Lee lo grande, pero decide con lo pequeño.",
         "durationMin": 3,
         "exercises": [
           {
@@ -1701,7 +1701,7 @@
         "cardTitle": "El gota agota, también digital",
         "objective": "Que reconozcas un préstamo ilegal antes de aceptarlo y sepas a dónde acudir.",
         "singleIdea": "Antes de recibir plata prestada, revisa cuánto devuelves, qué permisos piden y cómo cobran.",
-        "closingQuote": "Si para prestarte quieren tus contactos, frena».",
+        "closingQuote": "Si para prestarte quieren tus contactos, frena.",
         "durationMin": 3,
         "exercises": [
           {
@@ -1746,7 +1746,7 @@
         "cardTitle": "Pirámides y plata «fácil»",
         "objective": "Que reconozcas una oferta de dinero fácil y no entregues tu plata.",
         "singleIdea": "Si las ganancias salen del dinero de quienes van entrando, es una pirámide y se cae.",
-        "closingQuote": "Antes de cuánto pagan, pregunta de dónde sale».",
+        "closingQuote": "Antes de cuánto pagan, pregunta de dónde sale.",
         "durationMin": 3,
         "exercises": [
           {
@@ -1800,7 +1800,7 @@
         "cardTitle": "Estafas digitales",
         "objective": "Que protejas tus cuentas y sepas qué hacer si caes en una estafa o usan tu identidad.",
         "singleIdea": "Tus claves y códigos no se entregan a nadie; ante la duda, cuelga y escribe tú a tu entidad.",
-        "closingQuote": "Si te apuran por una clave, cuelga».",
+        "closingQuote": "Si te apuran por una clave, cuelga.",
         "durationMin": 3,
         "exercises": [
           {
@@ -1866,7 +1866,7 @@
         "cardTitle": "Cuando una deuda paga otra",
         "objective": "Que detectes a tiempo una deuda que se sale de control y frenes la cadena.",
         "singleIdea": "Pagar una deuda con otra deuda no la quita: la mueve y suele hacerla más grande.",
-        "closingQuote": "Otra deuda no es una salida: es otra vuelta».",
+        "closingQuote": "Otra deuda no es una salida: es otra vuelta.",
         "durationMin": 3,
         "exercises": [
           {
@@ -1920,7 +1920,7 @@
         "cardTitle": "¿Cómo reaccionarías?",
         "objective": "Que practiques cómo frenar una estafa antes de que te pase de verdad.",
         "singleIdea": "Frente a afán, premio o amenaza: para, verifica por tu cuenta y pide ayuda.",
-        "closingQuote": "Para, verifica y cuenta».",
+        "closingQuote": "Para, verifica y cuenta.",
         "durationMin": 3,
         "exercises": [
           {
@@ -2103,7 +2103,7 @@
         "cardTitle": "Lo que te deben decir",
         "objective": "Que pidas la información completa antes de aceptar un producto financiero.",
         "singleIdea": "Antes de firmar tienes derecho a saber, de forma clara, cuánto cuesta, qué incluye y qué pasa si incumples.",
-        "closingQuote": "Primero me explican; después decido».",
+        "closingQuote": "Primero me explican; después decido.",
         "durationMin": 3,
         "exercises": [
           {
@@ -2148,7 +2148,7 @@
         "cardTitle": "Reportes: cuánto duran",
         "objective": "Que sepas qué deben avisarte antes de reportarte y calcules cuánto dura el reporte.",
         "singleIdea": "Un reporte negativo tiene aviso previo y fecha de salida: no es para siempre.",
-        "closingQuote": "Un atraso tiene fecha; tú decides qué hacer desde hoy».",
+        "closingQuote": "Un atraso tiene fecha; tú decides qué hacer desde hoy.",
         "durationMin": 3,
         "exercises": [
           {
@@ -2218,7 +2218,7 @@
         "cardTitle": "Te dijeron que no",
         "objective": "Que conviertas un rechazo en información y en un plan, sin afán de pedir en otra parte.",
         "singleIdea": "Un «no» se diagnostica: pide las razones por escrito antes de volver a intentar.",
-        "closingQuote": "Un no con razones es un mapa».",
+        "closingQuote": "Un no con razones es un mapa.",
         "durationMin": 3,
         "exercises": [
           {
@@ -2268,7 +2268,7 @@
         "cardTitle": "Dónde reclamar",
         "objective": "Que sepas a quién acudir y reconozcas los límites que tiene quien cobra.",
         "singleIdea": "Reclama por escrito, ante quien corresponde y guardando el radicado; deber plata no quita derechos.",
-        "closingQuote": "Sin radicado, cuesta probar que reclamaste».",
+        "closingQuote": "Sin radicado, cuesta probar que reclamaste.",
         "durationMin": 3,
         "exercises": [
           {
@@ -2337,7 +2337,7 @@
         "cardTitle": "Tu petición por escrito",
         "objective": "Que escribas y radiques un derecho de petición claro sobre un problema concreto.",
         "singleIdea": "Una buena petición dice quién eres, qué pasó, qué pides y con qué lo pruebas.",
-        "closingQuote": "Escrito, con pruebas y radicado».",
+        "closingQuote": "Escrito, con pruebas y radicado.",
         "durationMin": 3,
         "exercises": [
           {
@@ -2544,7 +2544,7 @@
         "cardTitle": "Una meta con monto y fecha",
         "objective": "Que conviertas un deseo en una meta con monto, fecha y aporte semanal.",
         "singleIdea": "Sin monto y fecha hay un deseo; con los dos hay un plan.",
-        "closingQuote": "Ponle fecha y deja de decir “algún día”».",
+        "closingQuote": "Ponle fecha y deja de decir “algún día”.",
         "durationMin": 3,
         "exercises": [
           {
@@ -2589,7 +2589,7 @@
         "cardTitle": "De la meta al paso semanal",
         "objective": "Que programes un aporte para tu meta apenas recibas la plata.",
         "singleIdea": "La meta se aparta primero, el día que llega la plata, no con lo que sobra.",
-        "closingQuote": "Primero tu meta, después el resto».",
+        "closingQuote": "Primero tu meta, después el resto.",
         "durationMin": 3,
         "exercises": [
           {
@@ -2643,7 +2643,7 @@
         "cardTitle": "Lo que dejas de hacer",
         "objective": "Que antes de gastar mires también a qué renuncias.",
         "singleIdea": "Cada peso que usas en algo deja de estar disponible para otra cosa.",
-        "closingQuote": "Antes de decir sí, mira a qué le dices no».",
+        "closingQuote": "Antes de decir sí, mira a qué le dices no.",
         "durationMin": 3,
         "exercises": [
           {
@@ -2712,7 +2712,7 @@
         "cardTitle": "¿Te da o te quita plata?",
         "objective": "Que calcules cuánto cuesta tener algo antes de comprarlo.",
         "singleIdea": "El precio de compra es solo el comienzo: mira lo que entra y lo que sale cada mes.",
-        "closingQuote": "Antes de comprarlo, pregunta cuánto cuesta tenerlo».",
+        "closingQuote": "Antes de comprarlo, pregunta cuánto cuesta tenerlo.",
         "durationMin": 3,
         "exercises": [
           {
@@ -2781,7 +2781,7 @@
         "cardTitle": "¿Ahorrar o financiar?",
         "objective": "Que compares tiempo y costo total antes de escoger cómo pagar una meta grande.",
         "singleIdea": "No compares solo la cuota: compara cuánto pagas en total y qué pasa si algo falla.",
-        "closingQuote": "Mira el total, no solo la cuota».",
+        "closingQuote": "Mira el total, no solo la cuota.",
         "durationMin": 3,
         "exercises": [
           {
@@ -2964,7 +2964,7 @@
         "cardTitle": "Por qué la plata quieta pierde",
         "objective": "Que calcules cuánto podría comprar tu ahorro dentro de un año si no rinde nada.",
         "singleIdea": "Si los precios suben y tu plata no, compras menos.",
-        "closingQuote": "Contar billetes no basta: mira qué alcanzan a comprar».",
+        "closingQuote": "Contar billetes no basta: mira qué alcanzan a comprar.",
         "durationMin": 3,
         "exercises": [
           {
@@ -3012,7 +3012,7 @@
         "cardTitle": "La bola de nieve",
         "objective": "Que veas cómo el tiempo cambia el resultado cuando los rendimientos se quedan sumando.",
         "singleIdea": "En el interés compuesto, lo que ganas también empieza a ganar, y el tiempo pesa mucho.",
-        "closingQuote": "El tiempo también aporta».",
+        "closingQuote": "El tiempo también aporta.",
         "durationMin": 3,
         "exercises": [
           {
@@ -3063,7 +3063,7 @@
         "cardTitle": "Dónde guardarla seguro",
         "objective": "Que verifiques quién vigila la entidad, qué cubre el seguro y cuánto rinde antes de dejar tu plata.",
         "singleIdea": "Primero verifica entidad y producto; después compara cuánto paga.",
-        "closingQuote": "Primero quién la cuida; después cuánto paga».",
+        "closingQuote": "Primero quién la cuida; después cuánto paga.",
         "durationMin": 3,
         "exercises": [
           {
@@ -3130,7 +3130,7 @@
         "cardTitle": "Invertir con poco",
         "objective": "Que entiendas cuánto riesgo y cuánto plazo soportas antes de pensar en invertir.",
         "singleIdea": "Invertir puede dar ganancias o pérdidas; solo se hace con plata que no vas a necesitar pronto.",
-        "closingQuote": "Si no puedes perderla, no la arriesgues».",
+        "closingQuote": "Si no puedes perderla, no la arriesgues.",
         "durationMin": 3,
         "exercises": [
           {
@@ -3196,7 +3196,7 @@
         "cardTitle": "Invertir en ti",
         "objective": "Que calcules en cuánto tiempo podrías recuperar lo que pones en aprender algo.",
         "singleIdea": "Aprender puede ser una inversión: compara todo lo que cuesta con lo que podría traer, sin darlo por hecho.",
-        "closingQuote": "Lo que aprendes va contigo; haz la cuenta completa».",
+        "closingQuote": "Lo que aprendes va contigo; haz la cuenta completa.",
         "durationMin": 3,
         "exercises": [
           {
@@ -3382,7 +3382,7 @@
         "cardTitle": "Lee tu desprendible",
         "objective": "Que sepas cuánto te llega de verdad y por qué te descuentan cada valor.",
         "singleIdea": "Tu salario pactado no es lo que llega a tu cuenta: el desprendible explica la diferencia.",
-        "closingQuote": "Lo que firmas es el salario; lo que planeas es el neto».",
+        "closingQuote": "Lo que firmas es el salario; lo que planeas es el neto.",
         "durationMin": 3,
         "exercises": [
           {
@@ -3427,7 +3427,7 @@
         "cardTitle": "Contrato o prestación de servicios",
         "objective": "Que compares dos ofertas por lo que de verdad te queda y por lo que incluyen.",
         "singleIdea": "El mismo número en dos tipos de contrato no es la misma plata.",
-        "closingQuote": "No compares ofertas: compara lo que queda de cada una».",
+        "closingQuote": "No compares ofertas: compara lo que queda de cada una.",
         "durationMin": 3,
         "exercises": [
           {
@@ -3480,7 +3480,7 @@
         "cardTitle": "RUT y retención en la fuente",
         "objective": "Que entiendas por qué a veces te pagan menos de lo que cobraste y dónde queda esa plata.",
         "singleIdea": "La retención en la fuente es impuesto descontado por adelantado: guarda el certificado.",
-        "closingQuote": "Cada descuento deja huella: guárdala».",
+        "closingQuote": "Cada descuento deja huella: guárdala.",
         "durationMin": 3,
         "exercises": [
           {
@@ -3531,7 +3531,7 @@
         "cardTitle": "¿Tengo que declarar renta?",
         "objective": "Que sepas comparar tu año con los topes y no dejarlo para última hora.",
         "singleIdea": "Basta con superar una sola condición para tener que declarar, y declarar no siempre es pagar.",
-        "closingQuote": "Revisa tus topes con calma, antes de que el calendario te apure».",
+        "closingQuote": "Revisa tus topes con calma, antes de que el calendario te apure.",
         "durationMin": 3,
         "exercises": [
           {
@@ -3595,7 +3595,7 @@
         "cardTitle": "La caja del negocio",
         "objective": "Que separes la plata del negocio de la tuya y conozcas los pasos para ponerlo en regla.",
         "singleIdea": "Si el negocio y tú comparten bolsillo, no sabes si ganas.",
-        "closingQuote": "Dos cajas, una verdad más clara».",
+        "closingQuote": "Dos cajas, una verdad más clara.",
         "durationMin": 3,
         "exercises": [
           {
@@ -3802,7 +3802,7 @@
         "cardTitle": "Los seguros que ya tienes",
         "objective": "Que sepas qué te cubre hoy, qué no y qué hacer para usarlo.",
         "singleIdea": "Antes de comprar protección, descubre la que ya tienes.",
-        "closingQuote": "Primero mira tu paraguas; después decides si necesitas otro».",
+        "closingQuote": "Primero mira tu paraguas; después decides si necesitas otro.",
         "durationMin": 3,
         "exercises": [
           {
@@ -3845,7 +3845,7 @@
         "cardTitle": "Cómo leer un seguro",
         "objective": "Que compares dos pólizas por lo que pagan de verdad y no solo por el precio mensual.",
         "singleIdea": "Un seguro barato puede salir caro si no cubre tu caso o te deja pagar mucho.",
-        "closingQuote": "No leas solo el precio: lee tu caso».",
+        "closingQuote": "No leas solo el precio: lee tu caso.",
         "durationMin": 3,
         "exercises": [
           {
@@ -3914,7 +3914,7 @@
         "cardTitle": "Para qué sirve la pensión",
         "objective": "Que sepas que cada periodo cotizado cuenta y revises que esté registrado.",
         "singleIdea": "Tu pensión se construye mes a mes; revisa que tus aportes sí aparezcan.",
-        "closingQuote": "Lo que no revisas hoy puede faltarte después».",
+        "closingQuote": "Lo que no revisas hoy puede faltarte después.",
         "durationMin": 3,
         "exercises": [
           {
@@ -3986,7 +3986,7 @@
         "cardTitle": "Por qué empezar temprano",
         "objective": "Que veas cuánto pesa el tiempo y decidas si un ahorro de largo plazo cabe en tu mes.",
         "singleIdea": "En el ahorro largo, empezar antes puede valer más que aportar más tarde.",
-        "closingQuote": "El tiempo no se puede comprar después».",
+        "closingQuote": "El tiempo no se puede comprar después.",
         "durationMin": 3,
         "exercises": [
           {
@@ -4052,7 +4052,7 @@
         "cardTitle": "Tu yo del futuro",
         "objective": "Que pruebes escenarios y elijas un paso pequeño que puedas sostener y revisar.",
         "singleIdea": "El futuro no se adivina, pero sí se puede ensayar para decidir hoy.",
-        "closingQuote": "Ensaya hoy; ajusta el próximo año».",
+        "closingQuote": "Ensaya hoy; ajusta el próximo año.",
         "durationMin": 3,
         "exercises": [
           {
@@ -4244,7 +4244,7 @@
         "cardTitle": "Crédito hipotecario",
         "objective": "Que conozcas las reglas básicas de un crédito de vivienda y las preguntas que conviene hacer antes de comprometerte.",
         "singleIdea": "Que la ley permita una cuota no significa que a ti te quepa.",
-        "closingQuote": "Primero que quepa en tu vida; después, en el papel».",
+        "closingQuote": "Primero que quepa en tu vida; después, en el papel.",
         "durationMin": 3,
         "exercises": [
           {
@@ -4289,7 +4289,7 @@
         "cardTitle": "Remesas y sistema cambiario",
         "objective": "Que compares un giro por los pesos que llegan y lo recibas por canales autorizados.",
         "singleIdea": "Un giro se compara por los pesos que quedan en tu mano, no por la palabra «gratis».",
-        "closingQuote": "Mira lo que llega, no lo que te anuncian».",
+        "closingQuote": "Mira lo que llega, no lo que te anuncian.",
         "durationMin": 3,
         "exercises": [
           {
@@ -4337,7 +4337,7 @@
         "cardTitle": "Consultoría especializada",
         "objective": "Que llegues a una asesoría con una pregunta clara, tus datos listos y sepas verificar a quien te atiende.",
         "singleIdea": "Una buena asesoría empieza antes de la cita.",
-        "closingQuote": "Llega con una pregunta y sal con un siguiente paso».",
+        "closingQuote": "Llega con una pregunta y sal con un siguiente paso.",
         "durationMin": 3,
         "exercises": [
           {
@@ -4403,7 +4403,7 @@
         "cardTitle": "Acompañamiento continuo",
         "objective": "Que tengas un calendario sencillo para revisar tu plata y ver cómo cambia lo que de verdad es tuyo.",
         "singleIdea": "Lo que tienes menos lo que debes, mirado cada cierto tiempo, muestra tu avance.",
-        "closingQuote": "Una foto informa; dos fotos enseñan».",
+        "closingQuote": "Una foto informa; dos fotos enseñan.",
         "durationMin": 3,
         "exercises": [
           {

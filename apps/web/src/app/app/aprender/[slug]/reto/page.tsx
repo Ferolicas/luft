@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { FinalModuleGame } from "@/components/luft/academia/final-games";
+import { FeedbackSheet } from "@/components/luft/academia/templates";
 import { useLuft } from "@/components/luft/shell";
-import { Alert, Button, Card, Celebration, Chip, Header, Icon, Lufty, Screen } from "@/components/luft/ui";
+import { Alert, Button, Card, Celebration, Header, Icon, Lufty, Screen } from "@/components/luft/ui";
 import { ACADEMIA_MODULES, getModuleBySlug } from "@/lib/academia";
 import { api, errorMessage } from "@/lib/api";
 
@@ -181,17 +182,20 @@ export default function ModuleQuizPage() {
   // P10 · Minijuego final del módulo
   if (step === mod.quiz.length) {
     return (
-      <Screen>
-        <Header
-          back={`/app/aprender/${mod.slug}`}
-          step={`Pregunta ${totalQuestions} de ${totalQuestions}`}
-          progress={100}
-          title={mod.p10.title}
-          subtitle={`Reto final · Módulo ${mod.number}`}
-        />
-        <div className="l-body">
+      <div className="ac-quiz-screen">
+        <div className="ac-quiz-topbar">
+          <Link href={`/app/aprender/${mod.slug}`} className="ac-close-btn" aria-label="Salir del reto">
+            <Icon name="close" size={20} />
+          </Link>
+          <div className="ac-seg-bar dense" role="progressbar" aria-valuenow={totalQuestions} aria-valuemin={1} aria-valuemax={totalQuestions}>
+            {Array.from({ length: totalQuestions }).map((_, i) => (
+              <span key={i} className="ac-seg done" />
+            ))}
+          </div>
+        </div>
+        <div className="ac-quiz-body">
           {saving ? (
-            <Card className="l-center" style={{ padding: 32 }}>
+            <Card className="l-center" style={{ padding: 32, marginTop: 40 }}>
               <Lufty mood="happy" tone="blue" width={72} motion="hop" />
               <strong>Calculando tu resultado…</strong>
             </Card>
@@ -204,72 +208,57 @@ export default function ModuleQuizPage() {
             />
           )}
         </div>
-      </Screen>
+      </div>
     );
   }
 
-  // P1 a P9 · Preguntas de selección
+  // P1 a P9 · Preguntas de selección (Figma: Learning / Quiz Question)
   const q = mod.quiz[step];
   const isCorrect = picked === q.correct;
 
   return (
-    <Screen>
-      <Header
-        back={`/app/aprender/${mod.slug}`}
-        step={`Pregunta ${step + 1} de ${totalQuestions}`}
-        progress={Math.round(((step + 1) / totalQuestions) * 100)}
-        title={`Reto final · Módulo ${mod.number}`}
-        subtitle={`Se aprueba con ${PASS_THRESHOLD} de ${totalQuestions} · sin vidas`}
-      />
-      <div className="l-body" style={{ gap: 16 }}>
-        <div className="l-row between">
-          <Chip tone="blue">P{step + 1} de {totalQuestions}</Chip>
-          {q.lessonRef && <span className="l-small">Lección {q.lessonRef}</span>}
+    <div className="ac-quiz-screen">
+      <div className="ac-quiz-topbar">
+        <Link href={`/app/aprender/${mod.slug}`} className="ac-close-btn" aria-label="Salir del reto">
+          <Icon name="close" size={20} />
+        </Link>
+        <div className="ac-seg-bar dense" role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={totalQuestions}>
+          {Array.from({ length: totalQuestions }).map((_, i) => (
+            <span key={i} className={`ac-seg ${i <= step ? "done" : ""}`} />
+          ))}
+        </div>
+      </div>
+
+      <div className="ac-quiz-body">
+        <div className="ac-q-head">
+          <span className="ac-q-overline">
+            RETO FINAL · {step + 1} DE {totalQuestions}
+          </span>
+          <h2 className="ac-q-title">{q.prompt}</h2>
         </div>
 
-        <h2 style={{ fontSize: 20, lineHeight: "26px", fontWeight: 700 }}>{q.prompt}</h2>
-
-        <div className="l-stack" style={{ gap: 10 }}>
+        <div className="ac-opt-list">
           {q.options.map((opt, idx) => {
             const isSel = picked === idx;
             const showRight = answered && idx === q.correct;
             const showWrong = answered && isSel && idx !== q.correct;
+            const cls = showRight ? "correct" : showWrong ? "wrong" : isSel ? "selected" : "";
             return (
               <button
                 key={idx}
                 type="button"
+                className={`ac-opt-card ${cls}`}
                 disabled={answered}
                 onClick={() => setPicked(idx)}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 12,
-                  padding: "14px 16px",
-                  borderRadius: 16,
-                  border: `1.5px solid ${
-                    showRight
-                      ? "var(--l-green-400)"
-                      : showWrong
-                        ? "var(--l-red-500)"
-                        : isSel
-                          ? "var(--l-blue-500)"
-                          : "var(--l-n-200)"
-                  }`,
-                  background: showRight
-                    ? "var(--l-green-50)"
-                    : showWrong
-                      ? "var(--l-red-50)"
-                      : isSel
-                        ? "var(--l-blue-50)"
-                        : "#fff",
-                  textAlign: "left",
-                  fontSize: 15,
-                  lineHeight: "21px",
-                  fontWeight: isSel || showRight ? 600 : 400,
-                }}
               >
-                <span className="l-icon-box sm" style={{ borderRadius: 999 }}>
-                  {String.fromCharCode(65 + idx)}
+                <span className="ac-opt-badge">
+                  {showRight ? (
+                    <Icon name="check" size={16} />
+                  ) : showWrong ? (
+                    <Icon name="close" size={16} />
+                  ) : (
+                    String.fromCharCode(65 + idx)
+                  )}
                 </span>
                 <span className="l-grow">{opt}</span>
               </button>
@@ -277,25 +266,22 @@ export default function ModuleQuizPage() {
           })}
         </div>
 
-        {answered && (
-          <div className={`ac-feedback ${isCorrect ? "ok" : "bad"}`}>
-            <strong style={{ color: isCorrect ? "var(--l-green-500)" : "var(--l-red-500)" }}>
-              {isCorrect ? "¡Correcto!" : "Respuesta correcta marcada en verde"}
-            </strong>
-            <span>{q.explain}</span>
+        {!answered ? (
+          <div style={{ marginTop: "auto", paddingTop: 12 }}>
+            <button type="button" className="ac-primary-pill" disabled={picked == null} onClick={checkAnswer}>
+              Comprobar respuesta
+            </button>
           </div>
-        )}
-
-        {answered ? (
-          <Button arrow onClick={advanceFromQuestion}>
-            {step + 1 < mod.quiz.length ? "Siguiente pregunta" : `Ir al minijuego final (${mod.p10.title})`}
-          </Button>
         ) : (
-          <Button disabled={picked == null} onClick={checkAnswer}>
-            Comprobar respuesta
-          </Button>
+          <FeedbackSheet
+            kind={isCorrect ? "ok" : "bad"}
+            title={isCorrect ? "¡Correcto!" : "Respuesta incorrecta"}
+            text={q.explain}
+            ctaLabel={step + 1 < mod.quiz.length ? "Continuar" : `Ir al minijuego final`}
+            onCta={advanceFromQuestion}
+          />
         )}
       </div>
-    </Screen>
+    </div>
   );
 }
