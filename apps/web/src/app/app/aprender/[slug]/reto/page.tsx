@@ -69,7 +69,7 @@ export default function ModuleQuizPage() {
       setSaving(true);
       setSaveError("");
       try {
-        await api("/luft/lessons/complete", {
+        await api("/luft/learning/complete", {
           method: "POST",
           body: JSON.stringify({
             ...(dbMod ? { moduleId: dbMod.id } : { moduleSlug: mod!.slug }),
