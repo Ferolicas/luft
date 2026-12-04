@@ -85,7 +85,7 @@ export function StartFlow() {
       <Screen>
         <Header back onBack={() => setStep(first ? "intro" : "goal")} progress={first ? 50 : 100} step={`Pregunta ${first ? 1 : 2} de 2`} title={first ? <>¿Qué te gustaría lograr con <Luft />?</> : youth ? "¿En qué momento estás hoy?" : "¿Tienes o has tenido créditos a tu nombre?"} subtitle={first ? "Elige lo que más te urge hoy." : youth ? "Así armamos tu ruta de aprendizaje." : "Tarjetas, préstamos, compras a cuotas o planes de celular cuentan."} />
         <div className="l-body">
-          <div className="l-stack" role="radiogroup" aria-label={first ? "Tu objetivo" : youth ? "Tu momento" : "Tu experiencia con créditos"}>
+          <div className="l-stack l-options-equal" role="radiogroup" aria-label={first ? "Tu objetivo" : youth ? "Tu momento" : "Tu experiencia con créditos"}>
             {first
               ? GOALS.map((item) => <OptionCard key={item.value} icon={item.icon} title={item.title} description={item.text} selected={goal === item.value} onSelect={() => { setGoal(item.value); rememberClassification({ goal: item.value }); later("experience"); }} />)
               : youth
