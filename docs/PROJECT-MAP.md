@@ -1,6 +1,6 @@
 # LUFT project map
 
-Last updated: 2026-11-23.
+Last updated: 2026-12-06.
 
 ## Runtime
 
@@ -10,8 +10,9 @@ Last updated: 2026-11-23.
 | API | `apps/api` | 4003 | REST, auth, WebSockets and webhooks |
 | Worker | `apps/api/src/worker.ts` | none | Scheduled and queued jobs |
 | Scoring | `services/scoring` | 4004 | Versioned profile/scoring decisions |
+| Media CDN | `/var/www/luft-media/cdn` | Nginx | Static MP4/WebP streaming under `/cdn/*` |
 
-Nginx serves `luft.com.co` over HTTPS, redirects HTTP to HTTPS, routes `/api/*` and `/socket.io/*` to NestJS, and all other traffic to Next.js.
+Nginx serves `luft.com.co` over HTTPS, redirects HTTP to HTTPS, serves `/cdn/*` directly from `/var/www/luft-media/cdn/*` (`ngx_http_mp4_module`, HTTP Range `206`, `Cache-Control: public, max-age=31536000, immutable` behind Cloudflare CDN, never touching Node/Next.js or git), routes `/api/*` and `/socket.io/*` to NestJS, and all other traffic to Next.js.
 
 ## Data boundaries
 
@@ -416,6 +417,7 @@ Operation panel and partner portals in `apps/web`. They keep the panel language 
   - Catálogo completo en `apps/web/src/lib/academia-data.json` y `apps/web/src/lib/academia.ts` (4 niveles, 11 módulos, 54 lecciones, 162 ejercicios, 11 quizzes finales) más migración aditiva `apps/api/prisma/luft/migrations/202612030001_academia_luft_modules` y soporte `completedKeys`/`quizPassed`/`moduleSlug` en `apps/api/src/luft/luft.service.ts`.
   - Fidelidad visual a los frames de Figma (`Learning · Quiz Types`, `Learning / Lesson Video`, `Sheet / Video Completed`, `Learning / Module Detail`, `Normal · Learning / Modules`): contenedor de actividades y reto final sobre `#F8FAFC` sin header azul (`X` circular `40×40` + barra segmentada `#1342D3`/`#E5EAF2`), reproductor de video `#00124B` con hoja inferior blanca `¡Video completado!`, `FeedbackSheet` inferior acoplado (`#EAFBF2`/`#FFF0F0`), pila deslizable de 3 tarjetas con sello rotado y botones circulares en Verdadero o falso, y las 8 plantillas + minijuegos P10 alineados en `components/luft/academia/templates.tsx`, `components/luft/academia/final-games.tsx` y `app/academia.css`.
   - Rutas `/app/aprender` (tarjeta `Daily Goal` horizontal + `Current Lesson` `#E9EEFF` + mapa con elección de senda en Niveles 2 y 3), `/app/aprender/[slug]` (`Sobre este módulo`, `Tu ruta de lecciones` y CTA fijo inferior con degradado), `/app/aprender/[slug]/[lesson]` y `/app/aprender/[slug]/reto` (aprobación con 8/10, medalla y repaso de lecciones falladas).
+  - **Videos de Academia por CDN (`/cdn/academia/*`)**: los 50 videos verticales `1080×1920` (Módulos 1 al 10, `1.1` a `10.5`, H.264 `yuv420p` con `+faststart`) y sus 50 portadas ligeras WebP (`540×960`) viven fuera del repositorio y del bundle web en `/var/www/luft-media/cdn/academia/{videos,posters}/` en el VPS (`restaurar`), servidos por `/etc/nginx/snippets/cdn-luft.inc` + Cloudflare CDN. `/app/aprender/[slug]/[lesson]` reproduce el `<video>` real con `preload="metadata"`, portada WebP instantánea, barra interactiva de avance, selector de velocidad (`1x`/`1.25x`/`1.5x`), apertura automática de `¡Video completado!` al finalizar, respaldo ante fallos de red y exclusión explícita de `/cdn/*` y `Range` en `public/sw.js` (`luft-shell-v3`).
 
 ## Public landing (`/`)
 

@@ -220,6 +220,40 @@ export function getLessonById(mod: AcademiaModule, lessonId: string): AcademiaLe
   return mod.lessons.find((l) => l.id === lessonId) ?? null;
 }
 
+const DEFAULT_MEDIA_CDN_URL = "https://luft.com.co/cdn";
+
+/** Lecciones con video vertical MP4 publicado en el CDN del VPS (Módulos 1 al 10 = 50 lecciones). */
+export const ACADEMIA_VIDEO_LESSON_IDS: ReadonlySet<string> = new Set(
+  ACADEMIA_MODULES.filter((m) => m.number >= 1 && m.number <= 10).flatMap((m) => m.lessons.map((l) => l.id)),
+);
+
+export function getMediaCdnBaseUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_MEDIA_CDN_URL?.trim();
+  return (configured || DEFAULT_MEDIA_CDN_URL).replace(/\/+$/, "");
+}
+
+export function hasLessonVideo(lessonId: string): boolean {
+  return ACADEMIA_VIDEO_LESSON_IDS.has(lessonId);
+}
+
+export function getLessonVideoUrl(lessonId: string): string | null {
+  if (!hasLessonVideo(lessonId)) return null;
+  return `${getMediaCdnBaseUrl()}/academia/videos/${encodeURIComponent(lessonId)}.mp4`;
+}
+
+export function getLessonPosterUrl(lessonId: string): string | null {
+  if (!hasLessonVideo(lessonId)) return null;
+  return `${getMediaCdnBaseUrl()}/academia/posters/${encodeURIComponent(lessonId)}.webp`;
+}
+
+export function formatVideoTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const whole = Math.floor(seconds);
+  const mins = Math.floor(whole / 60);
+  const secs = whole % 60;
+  return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+}
+
 export interface ModuleProgressState {
   dbId: string | null;
   completedKeys: Set<string>;

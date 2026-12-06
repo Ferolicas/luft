@@ -3,28 +3,61 @@
 import "@/app/academia.css";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ExerciseRunner } from "@/components/luft/academia/templates";
 import { useLuft } from "@/components/luft/shell";
 import { Alert, Button, Card, Celebration, Chip, Header, Icon, Lufty, Screen } from "@/components/luft/ui";
-import { exerciseLabel, getLessonById, getModuleBySlug } from "@/lib/academia";
+import {
+  exerciseLabel,
+  formatVideoTime,
+  getLessonById,
+  getLessonPosterUrl,
+  getLessonVideoUrl,
+  getModuleBySlug,
+} from "@/lib/academia";
 import { api, errorMessage } from "@/lib/api";
 
 type Phase = "video" | "practice" | "done";
+const PLAYBACK_SPEEDS = [1, 1.25, 1.5] as const;
+const DEFAULT_VIDEO_SECONDS = 120;
 
 export default function LessonPage() {
   const { slug, lesson: lessonId } = useParams<{ slug: string; lesson: string }>();
   const router = useRouter();
   const { data, reload } = useLuft();
   const mod = getModuleBySlug(slug);
-  const lesson = mod ? getLessonById(mod, decodeURIComponent(lessonId)) : null;
+  const decodedLessonId = decodeURIComponent(lessonId);
+  const lesson = mod ? getLessonById(mod, decodedLessonId) : null;
+  const videoUrl = lesson ? getLessonVideoUrl(lesson.id) : null;
+  const posterUrl = lesson ? getLessonPosterUrl(lesson.id) : null;
 
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const [phase, setPhase] = useState<Phase>("video");
   const [videoWatched, setVideoWatched] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(DEFAULT_VIDEO_SECONDS);
+  const [speedIdx, setSpeedIdx] = useState(0);
   const [exIdx, setExIdx] = useState(0);
   const [firstTryHits, setFirstTryHits] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+
+  useEffect(() => {
+    setPhase("video");
+    setVideoWatched(false);
+    setIsPlaying(false);
+    setIsBuffering(false);
+    setVideoError(false);
+    setCurrentTime(0);
+    setDuration(DEFAULT_VIDEO_SECONDS);
+    setSpeedIdx(0);
+    setExIdx(0);
+    setFirstTryHits(0);
+    setSaveError("");
+  }, [decodedLessonId]);
 
   if (!mod || !lesson) {
     return (
@@ -43,6 +76,68 @@ export default function LessonPage() {
   const dbMod = data.learning.find((m) => m.slug === mod.slug);
   const lessonIndex = mod.lessons.findIndex((l) => l.id === lesson.id);
   const nextLesson = mod.lessons[lessonIndex + 1] ?? null;
+  const playbackRate = PLAYBACK_SPEEDS[speedIdx];
+
+  function togglePlay() {
+    const el = videoRef.current;
+    if (!el) return;
+    if (el.paused || el.ended) {
+      if (el.ended) el.currentTime = 0;
+      el.playbackRate = playbackRate;
+      void el.play().catch(() => {
+        setIsPlaying(false);
+      });
+    } else {
+      el.pause();
+    }
+  }
+
+  function cycleSpeed() {
+    const nextIdx = (speedIdx + 1) % PLAYBACK_SPEEDS.length;
+    const nextRate = PLAYBACK_SPEEDS[nextIdx];
+    setSpeedIdx(nextIdx);
+    if (videoRef.current) {
+      videoRef.current.playbackRate = nextRate;
+    }
+  }
+
+  function handleScrub(nextSeconds: number) {
+    setCurrentTime(nextSeconds);
+    if (videoRef.current && Number.isFinite(nextSeconds)) {
+      videoRef.current.currentTime = nextSeconds;
+    }
+  }
+
+  function handleCompleteVideo() {
+    if (videoRef.current && !videoRef.current.paused) {
+      videoRef.current.pause();
+    }
+    setVideoWatched(true);
+  }
+
+  function handleReplayVideo() {
+    setVideoWatched(false);
+    const el = videoRef.current;
+    if (!el) return;
+    el.currentTime = 0;
+    el.playbackRate = playbackRate;
+    void el.play().catch(() => {
+      setIsPlaying(false);
+    });
+  }
+
+  function handleRetryVideo() {
+    setVideoError(false);
+    setIsBuffering(true);
+    const el = videoRef.current;
+    if (!el) return;
+    el.load();
+    el.playbackRate = playbackRate;
+    void el.play().catch(() => {
+      setIsBuffering(false);
+      setIsPlaying(false);
+    });
+  }
 
   async function finishLesson(totalHits: number) {
     setSaving(true);
@@ -108,59 +203,207 @@ export default function LessonPage() {
   }
 
   if (phase === "video") {
+    const effectiveDuration = duration > 0 ? duration : lesson.durationMin * 60;
+    const progressPct = Math.min(100, Math.max(0, (currentTime / Math.max(1, effectiveDuration)) * 100));
+
     return (
       <div className="ac-video-screen">
         <div className="ac-video-glow-violet" aria-hidden="true" />
         <div className="ac-video-glow-blue" aria-hidden="true" />
 
-        <div className="ac-video-top">
-          <Link href={`/app/aprender/${mod.slug}`} className="ac-video-close" aria-label="Cerrar lección">
-            <Icon name="close" size={20} />
-          </Link>
-          <span style={{ fontSize: 12, fontWeight: 600, color: "#E9EEFF" }}>
-            Lección {lesson.id} · {lesson.durationMin} min
-          </span>
-          <span style={{ width: 40 }} />
-        </div>
-
-        <div className="ac-video-scene">
-          <div className="ac-video-card">
-            <span className="ac-tf-tag">MÓDULO {mod.number} · {mod.title}</span>
-            <strong style={{ fontSize: 16, lineHeight: "22px", color: "#111C30" }}>{lesson.title}</strong>
-            <p style={{ fontSize: 13, lineHeight: "19px", color: "#4B5870", margin: 0 }}>{lesson.objective}</p>
-          </div>
-          <Lufty mood="happy" tone="white" width={132} />
-          <h1 className="ac-video-caption">{lesson.cardTitle}</h1>
-        </div>
-
-        <div className="ac-video-info">
-          <div className="ac-video-author">
-            <span className="ac-video-author-avatar">
-              <Lufty mood="happy" tone="blue" width={28} />
+        <div className="ac-video-inner">
+          <div className="ac-video-top">
+            <Link href={`/app/aprender/${mod.slug}`} className="ac-video-close" aria-label="Cerrar lección">
+              <Icon name="close" size={20} />
+            </Link>
+            <span style={{ fontSize: 12, fontWeight: 600, color: "#E9EEFF", textAlign: "center" }}>
+              Módulo {mod.number} · Lección {lesson.id}
             </span>
-            <div>
-              <strong style={{ display: "block", fontSize: 14 }}>Lufty · Academia LUFT</strong>
-              <span style={{ fontSize: 12, color: "#B8C9FF" }}>Lección {lesson.id}</span>
-            </div>
-          </div>
-          <p style={{ fontSize: 14, lineHeight: "20px", color: "#FFFFFF", margin: 0 }}>{lesson.singleIdea}</p>
-        </div>
-
-        <div style={{ position: "relative", zIndex: 2, display: "flex", flexDirection: "column", gap: 14 }}>
-          <div>
-            <div className="ac-video-bar-track">
-              <div className="ac-video-bar-fill" style={{ width: videoWatched ? "100%" : "48%" }} />
-            </div>
-            <div className="ac-video-times">
-              <span>{videoWatched ? `${lesson.durationMin}:00` : "0:42"}</span>
-              <span>{lesson.durationMin}:00</span>
-            </div>
+            {videoUrl && !videoError ? (
+              <button
+                type="button"
+                className="ac-video-speed-btn"
+                onClick={cycleSpeed}
+                aria-label={`Velocidad de reproducción ${playbackRate}x`}
+              >
+                {playbackRate}x
+              </button>
+            ) : (
+              <span style={{ width: 40 }} />
+            )}
           </div>
 
-          <button type="button" className="ac-primary-pill" style={{ background: "#FFFFFF", color: "#1342D3" }} onClick={() => setVideoWatched(true)}>
-            {videoWatched ? "Ver resumen y actividades" : "Terminar video y practicar"}
-            <Icon name="arrow_forward" size={18} />
-          </button>
+          {videoUrl ? (
+            <>
+              <div className="ac-video-stage">
+                <div className="ac-video-frame">
+                  {videoError ? (
+                    <div className="ac-video-fallback">
+                      <div className="ac-video-card">
+                        <span className="ac-tf-tag">MÓDULO {mod.number} · {mod.title}</span>
+                        <strong style={{ fontSize: 16, lineHeight: "22px", color: "#111C30" }}>{lesson.title}</strong>
+                        <p style={{ fontSize: 13, lineHeight: "19px", color: "#4B5870", margin: 0 }}>{lesson.singleIdea}</p>
+                      </div>
+                      <p style={{ fontSize: 13, lineHeight: "19px", color: "#E9EEFF", margin: 0 }}>
+                        No pudimos cargar el video en este momento. Puedes reintentar o pasar directo a practicar.
+                      </p>
+                      <button
+                        type="button"
+                        className="ac-video-speed-btn"
+                        onClick={handleRetryVideo}
+                        style={{ height: 40, padding: "0 16px" }}
+                      >
+                        Reintentar video
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <video
+                        key={videoUrl}
+                        ref={videoRef}
+                        className="ac-video-el"
+                        src={videoUrl}
+                        poster={posterUrl ?? undefined}
+                        preload="metadata"
+                        playsInline
+                        autoPlay
+                        muted={false}
+                        aria-label={`Video de la lección ${lesson.id}: ${lesson.title}`}
+                        onClick={togglePlay}
+                        onLoadedMetadata={(e) => {
+                          const d = e.currentTarget.duration;
+                          if (Number.isFinite(d) && d > 0) setDuration(d);
+                          e.currentTarget.playbackRate = playbackRate;
+                        }}
+                        onTimeUpdate={(e) => {
+                          setCurrentTime(e.currentTarget.currentTime);
+                        }}
+                        onPlay={() => {
+                          setIsPlaying(true);
+                          setIsBuffering(false);
+                        }}
+                        onPause={() => setIsPlaying(false)}
+                        onWaiting={() => setIsBuffering(true)}
+                        onCanPlay={() => setIsBuffering(false)}
+                        onPlaying={() => setIsBuffering(false)}
+                        onEnded={() => {
+                          setIsPlaying(false);
+                          setCurrentTime(duration);
+                          setVideoWatched(true);
+                        }}
+                        onError={() => {
+                          setIsPlaying(false);
+                          setIsBuffering(false);
+                          setVideoError(true);
+                        }}
+                      />
+
+                      {isBuffering && (
+                        <div className="ac-video-buffering" aria-hidden="true">
+                          <Icon name="progress_activity" size={36} />
+                        </div>
+                      )}
+
+                      {!isPlaying && !isBuffering && (
+                        <button
+                          type="button"
+                          className="ac-video-center-play"
+                          onClick={togglePlay}
+                          aria-label="Reproducir video de la lección"
+                        >
+                          <span className="ac-video-center-play-circle">
+                            <Icon name="play_arrow_fill" size={30} />
+                          </span>
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="ac-video-controls">
+                {!videoError && (
+                  <div className="ac-video-transport">
+                    <button
+                      type="button"
+                      className="ac-video-icon-btn"
+                      onClick={togglePlay}
+                      aria-label={isPlaying ? "Pausar video" : "Reproducir video"}
+                    >
+                      <Icon name={isPlaying ? "pause" : "play_arrow_fill"} size={18} />
+                    </button>
+
+                    <div className="ac-video-timeline">
+                      <input
+                        type="range"
+                        className="ac-video-scrubber"
+                        aria-label="Avance del video"
+                        min={0}
+                        max={effectiveDuration}
+                        step={0.1}
+                        value={Math.min(currentTime, effectiveDuration)}
+                        onChange={(e) => handleScrub(Number(e.target.value))}
+                        style={{
+                          background: `linear-gradient(90deg, #FFFFFF ${progressPct}%, rgba(135, 164, 255, .35) ${progressPct}%)`,
+                        }}
+                      />
+                      <div className="ac-video-times">
+                        <span>{formatVideoTime(currentTime)}</span>
+                        <span>{formatVideoTime(effectiveDuration)}</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  className="ac-primary-pill"
+                  style={{ background: "#FFFFFF", color: "#1342D3" }}
+                  onClick={handleCompleteVideo}
+                >
+                  {videoWatched ? "Ver resumen y actividades" : "Terminar video y practicar"}
+                  <Icon name="arrow_forward" size={18} />
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="ac-video-scene">
+                <div className="ac-video-card">
+                  <span className="ac-tf-tag">MÓDULO {mod.number} · {mod.title}</span>
+                  <strong style={{ fontSize: 16, lineHeight: "22px", color: "#111C30" }}>{lesson.title}</strong>
+                  <p style={{ fontSize: 13, lineHeight: "19px", color: "#4B5870", margin: 0 }}>{lesson.objective}</p>
+                </div>
+                <Lufty mood="happy" tone="white" width={132} />
+                <h1 className="ac-video-caption">{lesson.cardTitle}</h1>
+              </div>
+
+              <div className="ac-video-info">
+                <div className="ac-video-author">
+                  <span className="ac-video-author-avatar">
+                    <Lufty mood="happy" tone="blue" width={28} />
+                  </span>
+                  <div>
+                    <strong style={{ display: "block", fontSize: 14 }}>Lufty · Academia LUFT</strong>
+                    <span style={{ fontSize: 12, color: "#B8C9FF" }}>Lección {lesson.id}</span>
+                  </div>
+                </div>
+                <p style={{ fontSize: 14, lineHeight: "20px", color: "#FFFFFF", margin: 0 }}>{lesson.singleIdea}</p>
+              </div>
+
+              <div className="ac-video-controls">
+                <button
+                  type="button"
+                  className="ac-primary-pill"
+                  style={{ background: "#FFFFFF", color: "#1342D3" }}
+                  onClick={() => setVideoWatched(true)}
+                >
+                  {videoWatched ? "Ver resumen y actividades" : "Continuar a practicar"}
+                  <Icon name="arrow_forward" size={18} />
+                </button>
+              </div>
+            </>
+          )}
         </div>
 
         {videoWatched && (
@@ -202,7 +445,7 @@ export default function LessonPage() {
 
               <button
                 type="button"
-                onClick={() => setVideoWatched(false)}
+                onClick={handleReplayVideo}
                 style={{ background: "none", border: "none", color: "#1342D3", fontSize: 14, fontWeight: 600, cursor: "pointer", padding: 4 }}
               >
                 Ver el video de nuevo
