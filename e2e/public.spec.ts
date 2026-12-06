@@ -1,10 +1,32 @@
 import { expect, test, type Page } from "@playwright/test";
 
-test("landing presents the LUFT route", async ({ page }) => {
+test("landing follows the Figma design and switches route", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Tu futuro merece/i })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Crear mi ruta/i })).toHaveAttribute("href", "/empezar");
-  await expect(page.locator("img").first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Tu historial crediticio/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: /Empiezas desde cero/i })).toBeVisible();
+
+  await page.getByRole("button", { name: "Quiero crecer" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: /Ya tienes historial/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: /Tu siguiente nivel/i })).toBeAttached();
+
+  // FAQ items toggle.
+  const faq = page.locator(".lp-faq-columns .lp-faq-trigger").first();
+  await expect(faq).toHaveAttribute("aria-expanded", "true");
+  await faq.click();
+  await expect(faq).toHaveAttribute("aria-expanded", "false");
+});
+
+test("landing steps become a keyboard carousel on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const region = page.getByRole("region", { name: "Pasos de la ruta" });
+  await expect(region).toHaveAttribute("tabindex", "0");
+  await expect(region).toHaveCSS("scroll-snap-type", /x mandatory/);
+  await region.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".lp-step-dot.is-active")).toHaveCount(1);
+  await expect(page.locator(".lp-step-dot").nth(1)).toHaveClass(/is-active/);
 });
 
 /** Answers the two classification questions and lands on the first onboarding slide. */
