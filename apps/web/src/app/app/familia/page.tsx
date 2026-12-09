@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { FamilySetupWizard } from "@/components/luft/family-setup";
 import { useLuft } from "@/components/luft/shell";
-import { Alert, Bar, Button, Card, Celebration, Checkbox, Chip, Field, Header, Icon, Screen, Sheet, Tip } from "@/components/luft/ui";
+import { Alert, Bar, Button, Card, Chip, Field, Header, Icon, Screen, Sheet, Tip } from "@/components/luft/ui";
 import { PendingInvitation } from "@/components/luft/v2";
 import { ContributionSheet, GoalCard, GoalSheet, InviteSheet, METRICS } from "@/components/luft/v2/household";
 import { ConfirmSheet, ConsentBox, Empty, Facts, PageState, SheetHead, StatusChip } from "@/components/luft/v2/kit";
@@ -44,10 +45,10 @@ function planForSeats(seats: number, subscription: SubscriptionView | null): { c
 }
 
 export default function FamilyPage() {
-  const { notify } = useLuft();
+  const { user, notify, reload: reloadDashboard } = useLuft();
   const board = useResource<HouseholdBoard>("/luft/household");
   const subscription = useResource<SubscriptionView>("/luft/subscription");
-  const [justCreated, setJustCreated] = useState<{ name: string; seats: number } | null>(null);
+  const [creatingWizard, setCreatingWizard] = useState(false);
 
   if (!board.data) {
     return <PageState title="LUFT Familia" back="/app" failure={board.failure} onRetry={board.reload} label="Abriendo tu hogar…" />;
@@ -60,26 +61,19 @@ export default function FamilyPage() {
     if (message) notify(message);
   };
 
-  if (justCreated && board.data.household) {
+  if (!board.data.household && creatingWizard) {
     return (
-      <Celebration
-        badge="Hogar creado"
-        title="¡Tu hogar está listo!"
-        text={`${justCreated.name} ya existe. Invita a tu familia para empezar a avanzar juntos.`}
-        stats={[
-          { label: "Rutas", value: `1 de ${justCreated.seats} en uso`, icon: "group" },
-          { label: "Privacidad", value: "Solo lo que autorices", icon: "lock" },
-        ]}
-        next={{
-          label: "Invita a tu familia",
-          text: "Con ruta propia o como red de apoyo. También pueden crear su primera meta.",
-          icon: "favorite_fill",
+      <FamilySetupWizard
+        creator={{ fullName: user.fullName }}
+        stepOffset={0}
+        totalSteps={4}
+        onBackFromStart={() => setCreatingWizard(false)}
+        onComplete={() => {
+          setCreatingWizard(false);
+          void reloadDashboard();
+          refresh();
         }}
-      >
-        <Button variant="white" onClick={() => setJustCreated(null)}>
-          Ir a mi hogar
-        </Button>
-      </Celebration>
+      />
     );
   }
 
@@ -95,198 +89,11 @@ export default function FamilyPage() {
       refresh={refresh}
     />
   ) : (
-    <Onboarding
-      board={board.data}
-      subscription={subscription.data}
-      onCreated={(createdBoard, name, seats) => {
-        setJustCreated({ name, seats });
-        refresh(createdBoard);
-      }}
-    />
+    <Onboarding onStartWizard={() => setCreatingWizard(true)} />
   );
 }
 
-function Onboarding({
-  board,
-  subscription,
-  onCreated,
-}: {
-  board: HouseholdBoard;
-  subscription: SubscriptionView | null;
-  onCreated: (next: HouseholdBoard, name: string, seats: number) => void;
-}) {
-  const [step, setStep] = useState<"intro" | "routes" | "name">("intro");
-  const [seats, setSeats] = useState(3);
-  const [name, setName] = useState("");
-  const [accepted, setAccepted] = useState(false);
-  const [showFullConsent, setShowFullConsent] = useState(false);
-  const [validationError, setValidationError] = useState("");
-  const create = useAction();
-
-  const { code, price } = planForSeats(seats, subscription);
-
-  const submitCreate = () => {
-    if (name.trim().length < 2 || !accepted) {
-      setValidationError("Para crear tu hogar, escribe un nombre y acepta la autorización.");
-      return;
-    }
-    setValidationError("");
-    void create.run(async () => {
-      await send("POST", "/luft/subscription", { planCode: code, seats });
-      const created = await send<HouseholdBoard>("POST", "/luft/household", {
-        name: name.trim(),
-        accepted: true,
-      });
-      onCreated(created, name.trim(), seats);
-    });
-  };
-
-  if (step === "routes") {
-    return (
-      <Screen className="v2-wide">
-        <Header
-          back
-          onBack={() => setStep("intro")}
-          progress={50}
-          step="Paso 1 de 2 · Elige cuántas rutas"
-          title="Crea tu hogar"
-          subtitle="¿Cuántas personas tendrán su ruta?"
-        />
-        <div className="l-body">
-          <Card>
-            <p className="l-muted">Contándote a ti. Cada ruta es una identidad financiera independiente.</p>
-            <div className="l-row between">
-              <div>
-                <strong style={{ fontSize: 24 }}>{seats}</strong>
-                <span className="l-small" style={{ display: "block" }}>rutas completas (Tú + {seats - 1})</span>
-              </div>
-              <div className="v2-stepper">
-                <button
-                  type="button"
-                  aria-label="Quitar una ruta"
-                  disabled={seats <= 2}
-                  onClick={() => setSeats((s) => Math.max(2, s - 1))}
-                >
-                  −
-                </button>
-                <strong aria-live="polite">{seats}</strong>
-                <button
-                  type="button"
-                  aria-label="Agregar una ruta"
-                  disabled={seats >= 5}
-                  onClick={() => setSeats((s) => Math.min(5, s + 1))}
-                >
-                  +
-                </button>
-              </div>
-            </div>
-            <p className="l-small">Mínimo 2 · máximo 5</p>
-            <hr className="l-divider" />
-            <Facts
-              items={[
-                { label: "Precio por ruta", value: cop(price) },
-                { label: `Total del plan · ${seats} rutas`, value: cop(price * seats) },
-              ]}
-            />
-          </Card>
-
-          <Tip icon="group" title="¿Alguien que solo quiere apoyar?">
-            Invítalo como red de apoyo: aporta a las metas y no usa ruta.
-          </Tip>
-
-          <p className="l-fine">
-            Elegirlo aquí no genera ningún cobro. Puedes cambiarlo después desde Ajustes.
-          </p>
-          <Button arrow onClick={() => setStep("name")}>
-            Continuar
-          </Button>
-        </div>
-      </Screen>
-    );
-  }
-
-  if (step === "name") {
-    return (
-      <Screen className="v2-wide">
-        <Header
-          back
-          onBack={() => setStep("routes")}
-          title="Crea tu hogar"
-          subtitle="Paso 2 de 2 · Nombra tu hogar"
-        />
-        <div className="l-body">
-          <Card>
-            <Field label="Nombre del hogar" valid={name.trim().length >= 2}>
-              <input
-                value={name}
-                maxLength={80}
-                placeholder="Ej.: Familia Oliveros"
-                onChange={(event) => {
-                  setName(event.target.value);
-                  setValidationError("");
-                }}
-              />
-            </Field>
-            <div className="l-row between" style={{ padding: "12px 14px", borderRadius: 14, background: "var(--l-n-50)" }}>
-              <div className="l-row" style={{ gap: 10 }}>
-                <span className="l-icon-box sm"><Icon name="group" size={18} /></span>
-                <div>
-                  <strong style={{ display: "block", fontSize: 14 }}>Plan familiar · {seats} rutas</strong>
-                  <p className="l-small">{cop(price)} por ruta</p>
-                </div>
-              </div>
-              <button type="button" className="l-link-button" onClick={() => setStep("routes")}>
-                Cambiar
-              </button>
-            </div>
-          </Card>
-
-          <Card>
-            <div className="l-row between">
-              <span className="l-overline">Texto de la autorización</span>
-              <span className="l-small">Versión {board.consent.version}</span>
-            </div>
-            {showFullConsent ? (
-              <ConsentBox text={board.consent.text} />
-            ) : (
-              <p className="l-small" style={{ lineHeight: 1.5 }}>
-                {board.consent.text.slice(0, 180)}
-                {board.consent.text.length > 180 ? "…" : ""}
-              </p>
-            )}
-            <button
-              type="button"
-              className="l-link-button"
-              style={{ justifySelf: "start", paddingLeft: 0 }}
-              onClick={() => setShowFullConsent((prev) => !prev)}
-            >
-              {showFullConsent ? "Ocultar texto completo" : "Leer texto completo"}
-            </button>
-          </Card>
-
-          <Card style={accepted ? { border: "1.5px solid var(--l-blue-400)", background: "var(--l-blue-50)" } : undefined}>
-            <Checkbox
-              checked={accepted}
-              onChange={(val) => {
-                setAccepted(val);
-                setValidationError("");
-              }}
-            >
-              <strong style={{ display: "block", fontSize: 14, marginBottom: 2 }}>Acepto participar en este hogar</strong>
-              <span className="l-small">Mi cuenta, expediente, puntaje y productos siguen siendo míos. Solo comparto lo que autorice y puedo salir cuando quiera.</span>
-            </Checkbox>
-          </Card>
-
-          {validationError && <Alert>{validationError}</Alert>}
-          {create.failure && <Alert>{create.failure}</Alert>}
-          <Button disabled={create.busy} onClick={submitCreate}>
-            {create.busy ? "Creando tu hogar…" : "Crear mi hogar"}
-          </Button>
-        </div>
-      </Screen>
-    );
-  }
-
+function Onboarding({ onStartWizard }: { onStartWizard: () => void }) {
   return (
     <Screen className="v2-wide">
       <Header back="/app" title="LUFT Familia" subtitle="Avancen juntos, cada uno con su ruta" />
@@ -341,15 +148,15 @@ function Onboarding({
               <div>
                 <span className="num">2</span>
                 <div>
-                  <strong>Nombra tu hogar y acepta la autorización</strong>
-                  <p className="l-small">Te toma menos de un minuto.</p>
+                  <strong>Arma tu familia y elige cada ruta</strong>
+                  <p className="l-small">Cada integrante con su propia ruta independiente.</p>
                 </div>
               </div>
               <div>
                 <span className="num">3</span>
                 <div>
-                  <strong>Invita a tu familia</strong>
-                  <p className="l-small">Con ruta propia o como red de apoyo.</p>
+                  <strong>Nombra, autoriza y activa tu hogar</strong>
+                  <p className="l-small">Tu familia recibe su invitación sin pagar nada.</p>
                 </div>
               </div>
             </div>
@@ -357,9 +164,9 @@ function Onboarding({
         </section>
 
         <p className="l-fine l-row" style={{ justifyContent: "center", gap: 6 }}>
-          <Icon name="info" size={14} />Crear tu hogar no genera ningún cobro.
+          <Icon name="info" size={14} />Pagas el plan una sola vez al crear tu hogar.
         </p>
-        <Button onClick={() => setStep("routes")}>
+        <Button onClick={onStartWizard}>
           Crear mi hogar
         </Button>
       </div>

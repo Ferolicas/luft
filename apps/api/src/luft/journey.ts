@@ -8,13 +8,115 @@ import { z } from 'zod';
 
 const cop = z.coerce.number().int().min(0).max(100_000_000_000);
 
+export const MIN_ADULT_AGE = 18;
+export const MAX_YOUTH_AGE = 25;
+
+export const FAMILY_TARGETS = [
+  'PARTNER',
+  'CHILDREN',
+  'PARENTS_OR_FAMILY',
+] as const;
+export type FamilyTarget = (typeof FAMILY_TARGETS)[number];
+
+export const DREAM_CREDIT_GOALS = [
+  'VIVIENDA',
+  'VEHICULO',
+  'EDUCACION',
+  'LIBRE_INVERSION',
+  'NEGOCIO_PROPIO',
+] as const;
+export type DreamCreditGoal = (typeof DREAM_CREDIT_GOALS)[number];
+
 export const classificationSchema = z.object({
   goal: z.enum(['IMPROVE_SCORE', 'START', 'GUIDE_YOUTH']),
   creditExperience: z.enum(['UP_TO_DATE', 'LATE', 'NONE']),
   /** Solo LUFT Jóvenes (objetivo START). Senior sigue usando creditExperience. */
   lifeMoment: z.enum(['STUDYING', 'OWN_INCOME', 'HAS_CREDIT']).optional(),
+  /** Solo flujo familiar (objetivo GUIDE_YOUTH). */
+  familyTarget: z.enum(FAMILY_TARGETS).optional(),
+  /** Objetivo principal elegido para el crédito soñado. */
+  dreamCreditGoal: z.enum(DREAM_CREDIT_GOALS).optional(),
 });
 export type Classification = z.infer<typeof classificationSchema>;
+
+/**
+ * Normaliza una fecha de nacimiento (`YYYY-MM-DD` o `DD/MM/YYYY`) a ISO `YYYY-MM-DD`,
+ * rechazando fechas imposibles o futuras.
+ */
+export function parseBirthDate(
+  raw: unknown,
+  now: Date = new Date(),
+): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  let year: number;
+  let month: number;
+  let day: number;
+  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  const dmyMatch = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(trimmed);
+  if (isoMatch) {
+    year = Number(isoMatch[1]);
+    month = Number(isoMatch[2]);
+    day = Number(isoMatch[3]);
+  } else if (dmyMatch) {
+    day = Number(dmyMatch[1]);
+    month = Number(dmyMatch[2]);
+    year = Number(dmyMatch[3]);
+  } else {
+    return null;
+  }
+  if (year < 1900 || month < 1 || month > 12 || day < 1 || day > 31)
+    return null;
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  )
+    return null;
+  const iso = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  const todayBogota = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Bogota',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+  if (iso > todayBogota) return null;
+  return iso;
+}
+
+/** Edad cumplida en años en la zona horaria de Colombia. */
+export function calculateAgeYears(
+  birthDateIso: string,
+  now: Date = new Date(),
+): number {
+  const [bY, bM, bD] = birthDateIso.split('-').map(Number);
+  const todayBogota = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Bogota',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+  const [rY, rM, rD] = todayBogota.split('-').map(Number);
+  let age = rY - bY;
+  if (rM < bM || (rM === bM && rD < bD)) age -= 1;
+  return age;
+}
+
+/**
+ * Regla de rango de edad de LUFT Jóvenes (18 a 25 años inclusive):
+ * si una persona mayor de 25 años intenta clasificarse en START, se redirige a Senior.
+ */
+export function enforceYouthAgeLimit(
+  goal: Classification['goal'],
+  ageYears: number | null,
+): { goal: Classification['goal']; redirectedFromYouth: boolean } {
+  if (goal === 'START' && ageYears !== null && ageYears > MAX_YOUTH_AGE) {
+    return { goal: 'IMPROVE_SCORE', redirectedFromYouth: true };
+  }
+  return { goal, redirectedFromYouth: false };
+}
 
 export const sectionSchemas = {
   employment: z.object({

@@ -59,7 +59,31 @@ export interface HouseholdBoard {
 }
 export type DeliveryStatus = "SENT" | "CONFIGURATION_REQUIRED" | "FAILED";
 export interface InvitationCreated { invitation: HouseholdInvitation; link: string; delivery: Array<{ channel: string; status: DeliveryStatus }> }
-export interface InvitationPreview { status: "PENDING" | "ACCEPTED" | "REVOKED" | "EXPIRED"; householdName: string; inviterFirstName: string; role: "BENEFICIARY" | "SUPPORT"; seatAssigned: boolean; expiresAt: string; consent: ConsentText; metricLabels: Record<Metric, string>; shareLevels: ShareLevel[] }
+export interface InvitationPrefill {
+  fullName: string;
+  birthDate: string;
+  documentType: "CC" | "CE" | "PPT";
+  document: string;
+  chosenGoal: "START" | "IMPROVE_SCORE";
+  email?: string | null;
+  phone?: string | null;
+}
+export interface InvitationPreview {
+  status: "PENDING" | "ACCEPTED" | "REVOKED" | "EXPIRED";
+  householdName: string;
+  inviterFirstName: string;
+  inviterFullName?: string;
+  role: "BENEFICIARY" | "SUPPORT";
+  seatAssigned: boolean;
+  expiresAt: string;
+  pricePerSeatCOP?: number;
+  termMonths?: number;
+  monthlyInstallmentCOP?: number;
+  prefill?: InvitationPrefill | null;
+  consent: ConsentText;
+  metricLabels: Record<Metric, string>;
+  shareLevels: ShareLevel[];
+}
 export interface VaultDocument { id: string; purpose: string; fileName: string; mimeType: string; sizeBytes: number; sha256: string; uploadedAt: string }
 
 // ───────── Formalización ─────────

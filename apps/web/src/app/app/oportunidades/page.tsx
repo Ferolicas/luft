@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useLuft } from "@/components/luft/shell";
+import { UnlockAccess } from "@/components/luft/unlock-access";
 import { Alert, Button, Card, Celebration, Chip, Field, Header, Icon, MoneyInput, Screen, Tip } from "@/components/luft/ui";
 import { Labeled } from "@/components/luft/v2/household";
 import { ConfirmSheet, Empty, Facts, ListRow, PageState, StatusChip } from "@/components/luft/v2/kit";
 import { AuthorizeSheet, PRESENTATION, ResultCard } from "@/components/luft/v2/matching";
 import { api } from "@/lib/api";
+import { isLimitedSenior } from "@/lib/experience";
 import { cop, fmtDate, fmtDateTime, plural, send, useAction, useResource } from "@/lib/v2/api";
 import type { MatchHistory, MatchingView, MatchResult, Presentation, RunView } from "@/lib/v2/types";
 
@@ -21,7 +24,9 @@ function presentationStep(status: Presentation["status"]): number {
 }
 
 export default function OpportunitiesPage() {
-  const { notify, reload: reloadDashboard } = useLuft();
+  const router = useRouter();
+  const { data: luftData, notify, reload: reloadDashboard } = useLuft();
+  const limited = isLimitedSenior(luftData);
   const latest = useResource<MatchingView>("/matching");
   const presentations = useResource<{ items: Presentation[] }>("/matching/presentations");
   const history = useResource<MatchHistory>("/matching/history");
@@ -35,6 +40,16 @@ export default function OpportunitiesPage() {
   const run = useAction();
   const action = useAction();
   const data = latest.data;
+
+  if (limited) {
+    return (
+      <UnlockAccess
+        variant="dream"
+        dreamGoal={luftData.journey.dreamCreditGoal ?? luftData.journey.classification?.dreamCreditGoal}
+        onClose={() => router.push("/app")}
+      />
+    );
+  }
 
   if (!data) {
     return <PageState title="Oportunidades" back="/app" failure={latest.failure} onRetry={latest.reload} label="Revisando tus oportunidades…" />;

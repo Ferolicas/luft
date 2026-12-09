@@ -36,16 +36,22 @@ import {
   closeLuftAccountData,
   purgeLuftAccountData,
 } from '../luft/account-data';
+import {
+  calculateAgeYears,
+  MIN_ADULT_AGE,
+  parseBirthDate,
+} from '../luft/journey';
 import { eraseMatchingAccountData } from '../matching/account-data';
 import type { AuthenticatedUser } from './auth.types';
 
 const registrationSchema = z.object({
   fullName: z.string().trim().min(3).max(160),
+  birthDate: z.string().trim().min(8).max(20).optional(),
   document: z.preprocess(
     (value) => String(value ?? '').replace(/\D/g, ''),
     z.string().min(6).max(12),
   ),
-  documentIssuedAt: z.coerce.date().max(new Date()),
+  documentIssuedAt: z.coerce.date().max(new Date()).optional(),
   documentType: z.enum(['CC', 'CE', 'PPT']).optional().default('CC'),
   // Solo celulares de Colombia (+57 y diez dígitos que empiezan por 3): es a
   // donde llega el SMS de verificación. Se guarda siempre con el prefijo +57.
@@ -60,13 +66,14 @@ const registrationSchema = z.object({
     )
     .transform((value) => `+${value.replace(/^\+/, '')}`),
   email: z.string().trim().toLowerCase().email().max(254),
-  address: z.string().trim().min(8).max(300),
-  stratum: z.coerce.number().int().min(1).max(6),
+  address: z.string().trim().min(3).max(300).optional(),
+  stratum: z.coerce.number().int().min(1).max(6).optional(),
   username: z
     .string()
     .trim()
     .toLowerCase()
-    .regex(/^[a-z0-9._-]{4,40}$/),
+    .regex(/^[a-z0-9._-]{4,40}$/)
+    .optional(),
   password: z
     .string()
     .min(12)
@@ -137,6 +144,24 @@ export class AuthService {
         message: 'La política de tratamiento de datos no está configurada.',
       });
     const input = registrationSchema.parse(body);
+    let birthDateIso: string | null = null;
+    if (input.birthDate) {
+      birthDateIso = parseBirthDate(input.birthDate);
+      if (!birthDateIso)
+        throw new BadRequestException(
+          'Ingresa una fecha de nacimiento válida.',
+        );
+      const age = calculateAgeYears(birthDateIso);
+      if (age < MIN_ADULT_AGE)
+        throw new BadRequestException({
+          code: 'underage_not_allowed',
+          message: 'Debes tener al menos 18 años para registrarte en LUFT.',
+        });
+      if (age > 120)
+        throw new BadRequestException(
+          'Ingresa una fecha de nacimiento válida.',
+        );
+    }
     const registrationMode =
       this.config.get<'closed' | 'invite' | 'public'>('REGISTRATION_MODE') ??
       'closed';
@@ -167,11 +192,29 @@ export class AuthService {
           message: 'El código de acceso para las pruebas no es válido.',
         });
     }
+    const baseUser =
+      input.username ??
+      (input.email
+        .split('@')[0]
+        .replace(/[^a-z0-9._-]/g, '')
+        .slice(0, 28) ||
+        'usuario.luft');
+    let resolvedUsername = baseUser.length >= 4 ? baseUser : `${baseUser}.luft`;
+    if (!input.username) {
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        const collision = await this.db.identity.user.findFirst({
+          where: { username: resolvedUsername },
+          select: { id: true },
+        });
+        if (!collision) break;
+        resolvedUsername = `${baseUser.slice(0, 24)}.${randomInt(1000, 9999)}`;
+      }
+    }
     const existing = await this.db.identity.user.findFirst({
       where: {
         OR: [
           { email: input.email },
-          { username: input.username },
+          { username: resolvedUsername },
           { phone: input.phone },
           { documentHash: this.crypto.hash(input.document) },
         ],
@@ -180,19 +223,23 @@ export class AuthService {
     });
     if (existing)
       throw new ConflictException('Ya existe una cuenta con esos datos.');
+    const resolvedIssuedAt =
+      input.documentIssuedAt ?? new Date('2020-01-01T00:00:00.000Z');
+    const resolvedAddress = input.address ?? 'Pendiente por completar';
+    const resolvedStratum = input.stratum ?? 3;
     const user = await this.db.identity.user.create({
       data: {
         email: input.email,
-        username: input.username,
+        username: resolvedUsername,
         phone: input.phone,
         fullName: input.fullName,
         documentHash: this.crypto.hash(input.document),
         documentCiphertext: this.crypto.encrypt(input.document),
-        addressCiphertext: this.crypto.encrypt(input.address),
+        addressCiphertext: this.crypto.encrypt(resolvedAddress),
         documentIssuedAtCiphertext: this.crypto.encrypt(
-          input.documentIssuedAt.toISOString().slice(0, 10),
+          resolvedIssuedAt.toISOString().slice(0, 10),
         ),
-        stratum: input.stratum,
+        stratum: resolvedStratum,
         passwordHash: await argon2.hash(input.password, {
           type: argon2.argon2id,
           memoryCost: 65_536,
@@ -228,18 +275,27 @@ export class AuthService {
       payload: {
         consentVersion: input.consentVersion,
         termsVersion: TERMS_VERSION,
-        stratum: input.stratum,
+        stratum: resolvedStratum,
         documentType: input.documentType,
+        hasBirthDate: Boolean(birthDateIso),
       },
     });
     if (this.db.luft.financialProfile?.upsert) {
+      const demographicAnswers = {
+        documentType: input.documentType,
+        ...(birthDateIso
+          ? { birthDate: this.crypto.encrypt(birthDateIso) }
+          : {}),
+      };
       await this.db.luft.financialProfile.upsert({
         where: { userId: user.id },
         create: {
           userId: user.id,
-          demographicAnswers: { documentType: input.documentType },
+          demographicAnswers,
         },
-        update: {},
+        update: {
+          demographicAnswers,
+        },
       });
     }
     return { userId: user.id, next: 'verify_phone', verification };

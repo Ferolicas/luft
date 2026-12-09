@@ -1,6 +1,6 @@
 # LUFT project map
 
-Last updated: 2026-12-06.
+Last updated: 2026-12-09.
 
 ## Runtime
 
@@ -426,3 +426,18 @@ Operation panel and partner portals in `apps/web`. They keep the panel language 
 - Assets: `apps/web/public/landing/*.png` (original uncompressed app screens from the .fig).
 - Sections: header, hero, `#como-funciona`, `#escalones`, Lufty, `#tus-datos`, `#preguntas`, `#descarga`, footer. No API calls; store badges are "coming soon" and link to `/empezar`. Legal routes are untouched.
 - Covered by `e2e/public.spec.ts` (route switch, FAQ toggle, mobile carousel).
+
+## Entrega 2026-12: LUFT Family, LUFT Senior, Prueba Gratuita y Validación de Edad (`LUFT FAMILY.fig`, `LUFT SENIOR (1).fig`)
+
+- **Validación de edad en LUFT Jóvenes (18–25 años)**:
+  - `apps/web/src/lib/journey.ts`, `apps/api/src/luft/journey.ts`, `apps/api/src/auth/auth.service.ts`, `components/luft/auth.tsx`: registro pide `Fecha de nacimiento` (`DD/MM/AAAA`) con validación mínima de 18 años en toda la plataforma. Quienes eligen LUFT Jóvenes (`goal: "START"`) con más de 25 años son redirigidos automáticamente a LUFT Senior (`goal: "IMPROVE_SCORE"` tanto en cliente como en `PUT /luft/classification`, y en el paso 5 `Arma tu familia`).
+- **Visualización del crédito Senior y textos (`LUFT SENIOR (1).fig`)**:
+  - Clasificación incluye tercera opción `"Crear un plan familiar"` (`GUIDE_YOUTH`).
+  - Inicio Senior (`/app`): tarjeta activa `"Tu plan con Startif"` (o `"Tu prueba gratis"` en acceso limitado), orden Tarjeta → Accesos rápidos (`Pagar`, `Historial`, `Aprender`, `Mi perfil`) → `Tips de Lufty` → `Mi ruta` → `Tu progreso`.
+  - Oferta de crédito `/app/credito` (6 pasos Senior): 1 `Abre nuevos caminos`, 2 `¿Qué te gustaría financiar?` (5 metas guardadas vía `PUT /luft/dream-credit` con ilustraciones `public/luft/dream-*.svg`), 3 `Tu plan de 6 cuotas` (`Tu plan con Startif` + CTA `"Continuar con acceso limitado"` vía `POST /luft/limited-access`), 4 `6 cuotas decrecientes`, 5 `Construye tu historial` (escalera con ícono de racha y chips `Medalla`/`Racha`), 6 `Antes de aceptar` (`"Aceptar mi plan"`), seguido de celebración 2-stat (`NIVEL` + `1ª CUOTA`). `Wrapped v3` (`/app/recorrido` lámina 7) incluye `*Sujeto a estudio de crédito del banco aliado.` y `Pagar cuota` muestra `"de tu plan con Startif"`.
+- **Restricciones durante la prueba gratuita ("Acceso limitado")**:
+  - `components/luft/unlock-access.tsx` (`UnlockAccess` variantes `"dream"` en `/app/oportunidades`, `"route"` en módulos bloqueados de `/app/aprender` y `"ladder"` en `/app/pagar` / `/app/historial`) con fondo degradado azul de pantalla completa sin tabbar superpuesta.
+- **Flujo de LUFT Family (`LUFT FAMILY.fig` — Creador e Invitado)**:
+  - **Creador** (`/empezar`, `components/luft/auth.tsx`, `components/luft/family-setup.tsx`): selector `¿A quién quieres acompañar?` (`PARTNER`, `CHILDREN`, `PARENTS_OR_FAMILY`), 3 láminas con ilustraciones `public/luft/familia-onboarding-{1..3}.svg`, registro en 7 pasos con creación de hogar (`Crea tu hogar` pasos 4..5, `Arma tu familia` con tabs por cupo y restricción <= 25 años en ruta Joven, `Nombra tu hogar y acepta la autorización` con estado de error en línea, `Paga tu hogar` e inicio listo `¡Tu hogar está listo!` con `POST /luft/household/invitations/resend`).
+  - **Invitado** (`/invitacion/[token]`, `components/luft/family-invite-flow.tsx`, `apps/api/src/household/household.*`): pantalla de bienvenida con nombre del anfitrión y tarjeta glass (`Tu ruta ya está pagada`), 3 láminas de onboarding, flujo en 4 pasos (`Confirma tus datos` prellenados desde la invitación, `Protege tu cuenta` + OTP SMS en línea, `Tu pagaré con Startif` pre-pagado, `Antes de firmar` con `"Lo que pagas tú: $0"` y firma de pagaré), más celebración `¡Bienvenido, <Nombre>!`.
+- **Pruebas E2E y unitarias**: cubierto por `apps/api/src/luft/journey.spec.ts`, `apps/api/src/auth/auth.service.spec.ts`, `apps/web/src/lib/credit.test.ts`, `e2e/public.spec.ts` y `e2e/family-and-trial.spec.ts`.

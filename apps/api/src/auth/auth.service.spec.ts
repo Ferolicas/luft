@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -151,5 +152,20 @@ describe('AuthService pilot registration', () => {
     );
 
     expect(result).not.toHaveProperty('testCode');
+  });
+
+  it('rejects underage (< 18) birthDate registrations', async () => {
+    const { service, findUser } = fixture();
+    await expect(
+      service.register(
+        {
+          ...validRegistration,
+          inviteCode: 'private-owner-code',
+          birthDate: '15/06/2012',
+        },
+        { ip: '127.0.0.1', get: jest.fn() } as never,
+      ),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(findUser).not.toHaveBeenCalled();
   });
 });

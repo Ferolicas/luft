@@ -2,12 +2,15 @@
 
 import "@/app/academia.css";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useLuft } from "@/components/luft/shell";
+import { UnlockAccess } from "@/components/luft/unlock-access";
 import { Bar, Button, Card, Chip, Header, Icon, Screen } from "@/components/luft/ui";
 import { getModuleBySlug, getModuleProgress } from "@/lib/academia";
+import { isLimitedSenior } from "@/lib/experience";
 
 export default function ModuleDetailPage() {
+  const router = useRouter();
   const { slug } = useParams<{ slug: string }>();
   const { data } = useLuft();
   const mod = getModuleBySlug(slug);
@@ -23,6 +26,16 @@ export default function ModuleDetailPage() {
           </Card>
         </div>
       </Screen>
+    );
+  }
+
+  if (isLimitedSenior(data) && mod.number >= 2) {
+    return (
+      <UnlockAccess
+        variant="route"
+        lockedModuleTitle={mod.title}
+        onClose={() => router.push("/app/aprender")}
+      />
     );
   }
 

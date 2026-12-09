@@ -211,7 +211,8 @@ export default function WrappedPage() {
                   </div>
                   <Chip tone="blue">{bestMatch.institution.name}</Chip>
                   <h1 style={{ fontSize: 26, lineHeight: "32px", fontWeight: 700 }}>Tu crédito soñado<br />está más cerca</h1>
-                  <p style={{ fontSize: 14, color: "var(--l-blue-50)" }}>{bestMatch.product.name} · sujeto a estudio de crédito del aliado.</p>
+                  <p style={{ fontSize: 14, color: "var(--l-blue-50)" }}>{bestMatch.product.name}*</p>
+                  <small style={{ fontSize: 11, color: "rgba(255,255,255,.78)" }}>*Sujeto a estudio de crédito del banco aliado.</small>
                 </>
               ) : (
                 <>

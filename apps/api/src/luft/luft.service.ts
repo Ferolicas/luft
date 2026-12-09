@@ -58,6 +58,7 @@ export class LuftService {
       pqr,
       notificationsUnread,
       route,
+      householdMember,
     ] = await Promise.all([
       this.db.luft.financialProfile.findUnique({ where: { userId: user.id } }),
       this.db.luft.goal.findMany({
@@ -98,6 +99,12 @@ export class LuftService {
       }),
       this.notifications.unread(user.id),
       this.routes.summary(user),
+      this.db.luft.householdMember.findFirst({
+        where: { userId: user.id, status: 'ACTIVE', seatAssigned: true },
+        include: {
+          household: { select: { id: true, name: true, ownerUserId: true } },
+        },
+      }),
     ]);
     // A loan with unpaid installments wins; otherwise the most recent application.
     const application = pickDashboardCredit(applications);
@@ -176,6 +183,13 @@ export class LuftService {
       }),
       scoreHistory: scoreInquiries,
       credit: application ? this.serializeCredit(application) : null,
+      householdSeat: householdMember
+        ? {
+            householdId: householdMember.household.id,
+            householdName: householdMember.household.name,
+            role: householdMember.role,
+          }
+        : null,
       route,
       notificationsUnread,
       openPqr: pqr,

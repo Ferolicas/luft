@@ -1,5 +1,8 @@
 import {
+  calculateAgeYears,
+  enforceYouthAgeLimit,
   levelFor,
+  parseBirthDate,
   pickDashboardCredit,
   profileBlocks,
   progressSummary,
@@ -260,5 +263,35 @@ describe('journey rules', () => {
     ).toEqual([]);
     expect(sniffMime(Buffer.from('%PDF-1.7 ...'))).toBe('application/pdf');
     expect(sniffMime(Buffer.from('<html>'))).toBeNull();
+  });
+
+  it('parses birth dates and enforces the 18-25 age window for LUFT Jóvenes', () => {
+    const ref = new Date('2026-12-07T15:00:00.000Z');
+    expect(parseBirthDate('14/03/2003', ref)).toBe('2003-03-14');
+    expect(parseBirthDate('2003-03-14', ref)).toBe('2003-03-14');
+    expect(parseBirthDate('31/02/2003', ref)).toBeNull();
+    expect(parseBirthDate('2035-01-01', ref)).toBeNull();
+
+    expect(calculateAgeYears('2008-12-07', ref)).toBe(18);
+    expect(calculateAgeYears('2008-12-08', ref)).toBe(17);
+    expect(calculateAgeYears('2001-12-07', ref)).toBe(25);
+    expect(calculateAgeYears('2000-12-07', ref)).toBe(26);
+
+    expect(enforceYouthAgeLimit('START', 18)).toEqual({
+      goal: 'START',
+      redirectedFromYouth: false,
+    });
+    expect(enforceYouthAgeLimit('START', 25)).toEqual({
+      goal: 'START',
+      redirectedFromYouth: false,
+    });
+    expect(enforceYouthAgeLimit('START', 26)).toEqual({
+      goal: 'IMPROVE_SCORE',
+      redirectedFromYouth: true,
+    });
+    expect(enforceYouthAgeLimit('IMPROVE_SCORE', 34)).toEqual({
+      goal: 'IMPROVE_SCORE',
+      redirectedFromYouth: false,
+    });
   });
 });

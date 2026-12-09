@@ -312,17 +312,37 @@ function Sparkles() {
 }
 
 /** Full-screen celebration: confetti, sparkles and an animated Lufty (all still under reduced motion). */
-export function Celebration({ badge, title, text, stats, barLabel, barValue, barText, next, children, mood = "happy" }: {
-  badge?: string; title: string; text: string; stats?: Array<{ label: string; value: React.ReactNode; icon: IconName }>; barLabel?: string; barValue?: number; barText?: string; next?: { label: string; text: string; icon: IconName }; children: React.ReactNode; mood?: "happy" | "wink";
+export function Celebration({ badge, title, text, stats, duoStats, barLabel, barValue, barText, next, children, mood = "happy" }: {
+  badge?: string;
+  title: string;
+  text: string;
+  stats?: Array<{ label: string; value: React.ReactNode; icon: IconName }>;
+  duoStats?: Array<{ label: string; value: React.ReactNode; icon: IconName; tone: "blue" | "amber" }>;
+  barLabel?: string;
+  barValue?: number;
+  barText?: string;
+  next?: { label: string; text: string; icon: IconName };
+  children: React.ReactNode;
+  mood?: "happy" | "wink";
 }) {
   return (
     <Screen blue>
       <Confetti />
       <div className="l-celebrate">
         <div className="l-halo on-blue"><Sparkles /><Lufty mood={mood} tone="white" width={200} motion="cheer" /></div>
-        {badge && <span className="l-badge-pill"><Icon name="workspace_premium" />{badge}</span>}
+        {badge && <span className="l-badge-pill"><Icon name="workspace_premium_fill" />{badge}</span>}
         <h1>{title}</h1>
         <p>{text}</p>
+        {duoStats && (
+          <div className="l-duo-stats">
+            {duoStats.map((item) => (
+              <div key={item.label} className={`stat ${item.tone}`}>
+                <span className="lbl">{item.label}</span>
+                <strong className="pill"><Icon name={item.icon} size={20} />{item.value}</strong>
+              </div>
+            ))}
+          </div>
+        )}
         {stats && <div className="l-trio">{stats.map((item) => <div key={item.label}>{item.label}<strong><Icon name={item.icon} />{item.value}</strong></div>)}</div>}
         {barValue !== undefined && <div className="l-stack" style={{ gap: 8 }}><div className="l-row between" style={{ fontSize: 12 }}><span>{barLabel}</span><span>{barText}</span></div><Bar value={barValue} tone="on-blue" label={barLabel} /></div>}
         {next && <div className="l-next"><span className="box"><Icon name={next.icon} /></span><div><small>{next.label}</small><strong>{next.text}</strong></div></div>}

@@ -33,7 +33,7 @@ export function planSteps(total: number, paid: number, current: number | null): 
   const { constancy, review, goal } = planMilestones(total);
   return Array.from({ length: total }, (_, index) => {
     const sequence = index + 1;
-    const step: PlanStep = sequence === goal ? { tone: "green", icon: "flag" } : sequence === constancy ? { tone: "amber", icon: "workspace_premium" } : sequence === review ? { tone: "violet", icon: "verified_user" } : {};
+    const step: PlanStep = sequence === goal ? { tone: "green", icon: "flag" } : sequence === constancy ? { tone: "amber", icon: "workspace_premium" } : sequence === review ? { tone: "violet", icon: "local_fire_department_fill" } : {};
     if (sequence <= paid) step.state = "paid";
     else if (sequence === current) step.state = "now";
     return step;

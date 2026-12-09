@@ -118,8 +118,8 @@ test("empezar mi vida financiera abre LUFT Jóvenes", async ({ page }) => {
   await expect(page).toHaveURL(/\/registro$/);
   await expect(page.getByText("Paso 1 de 4")).toBeVisible();
   await page.getByLabel("Nombre completo").fill("Joven de Pruebas");
+  await page.getByLabel("Fecha de nacimiento").fill("14/03/2003");
   await page.getByLabel("Número de documento").fill("1234567890");
-  await page.getByLabel("Fecha de expedición").fill("2020-01-01");
   await page.getByRole("button", { name: /Continuar/i }).click();
   await expect(page.getByRole("heading", { name: /tus estudios/i })).toBeVisible();
   await page.getByRole("checkbox", { name: /No estoy estudiando/i }).check();
@@ -132,8 +132,8 @@ test("registration runs in three steps with identity, contact and consent", asyn
   await expect(page.getByRole("heading", { name: "Comencemos por conocerte" })).toBeVisible();
   await expect(page.getByText("Paso 1 de 3")).toBeVisible();
   await page.getByLabel("Nombre completo").fill("Dueño de Pruebas");
+  await page.getByLabel("Fecha de nacimiento").fill("14/03/1990");
   await page.getByLabel("Número de documento").fill("1234567890");
-  await page.getByLabel("Fecha de expedición").fill("2020-01-01");
 
   // A focused field shows its state with the border colour only: no outline ring or halo on top.
   const name = page.getByLabel("Nombre completo");
@@ -152,8 +152,6 @@ test("registration runs in three steps with identity, contact and consent", asyn
   await expect(page.locator(".l-phone select")).toHaveCount(0);
   await page.getByLabel("Número de celular").fill("3001234567");
   await page.getByLabel("Correo electrónico").fill("owner@example.com");
-  await page.getByLabel("Dirección de residencia").fill("Calle 10 # 20-30");
-  await page.getByLabel("Estrato socioeconómico").selectOption("3");
   await page.getByRole("button", { name: /Continuar/i }).click();
 
   await expect(page.getByRole("heading", { name: "Protege tu cuenta" })).toBeVisible();
