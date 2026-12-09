@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { firstName, useLuft } from "@/components/luft/shell";
@@ -9,9 +10,9 @@ import { api, errorMessage, money } from "@/lib/api";
 import { EXPERIENCE, GOALS } from "@/lib/classification";
 import { installmentsLabel, isSettled, nextInstallment, planMilestones, planSteps, statusLabel } from "@/lib/credit";
 import { longDate, monthName, monthYear, shortDate, shortDateYear, type CreditExperience, type Goal } from "@/lib/journey";
-import { isYouthGoal, MOMENTS, type LifeMoment } from "@/lib/experience";
+import { DREAM_GOALS, FAMILY_TARGETS, isFamilyGoal, isYouthGoal, MOMENTS, type DreamCreditGoal, type FamilyTarget, type LifeMoment } from "@/lib/experience";
 import { lessonXp } from "@/lib/lessons";
-import type { CreditProductCode, CreditQuote, Plan, PlansData } from "@/lib/types";
+import type { CreditProductCode, CreditQuote } from "@/lib/types";
 
 /** The first builder credit finances the LUFT service; amount, term and rate live in the product (API). */
 const PRODUCT: CreditProductCode = "BUILDER_1";
@@ -30,7 +31,6 @@ const YOUTH_POSSIBILITIES = [
   ["vehiculo", "Tu movilidad", "Tu primera moto o carro", "Con buenos hábitos y un historial que empieza bien, llegas mejor preparado."],
   ["vivienda", "Tu independencia", "Tu propio espacio", "Con historial y hábitos sanos, independizarte es más fácil."],
 ];
-const SERVICE = ["Diagnóstico de tu punto de partida", "Academia LUFT con lecciones cortas", "Acompañamiento para tu perfil financiero", "Reporte mensual de tus pagos a las centrales de riesgo"];
 const percent = (rate: number) => new Intl.NumberFormat("es-CO", { style: "percent", maximumFractionDigits: 2 }).format(rate).replace(/\s/g, "");
 
 function Offer() {
@@ -40,7 +40,9 @@ function Offer() {
   const [step, setStep] = useState(1);
   const [quote, setQuote] = useState<CreditQuote | null>(null);
   const [quoteFailure, setQuoteFailure] = useState("");
-  const [plans, setPlans] = useState<Plan[] | null>(null);
+  const [dreamGoal, setDreamGoal] = useState<DreamCreditGoal>(
+    data.journey.dreamCreditGoal ?? data.journey.classification?.dreamCreditGoal ?? "LIBRE_INVERSION",
+  );
   const [understood, setUnderstood] = useState(false);
   const [biometric, setBiometric] = useState(false);
   const [modulesOpen, setModulesOpen] = useState(false);
@@ -52,19 +54,49 @@ function Offer() {
   }, []);
   useEffect(() => {
     loadQuote();
-    // Si los planes no responden, el paso 2 explica el servicio sin mostrar precios.
-    api<PlansData>("/luft/plans").then((result) => setPlans(result.plans)).catch(() => setPlans([]));
   }, [loadQuote]);
   useEffect(() => { window.scrollTo(0, 0); }, [step]);
 
   const rows = quote?.installments ?? [];
   const first = rows[0];
   const last = rows.at(-1);
-  const count = quote?.termMonths ?? 0;
+  const count = quote?.termMonths ?? 6;
   const decreasing = rows.length > 1 && rows.every((row, index) => index === 0 || row.amountCOP < rows[index - 1].amountCOP);
   const highest = Math.max(1, ...rows.map((row) => row.amountCOP));
   const milestones = planMilestones(count);
-  const plan = plans?.find((item) => item.code === "INDIVIDUAL") ?? plans?.[0] ?? null;
+  const avgInstallmentCOP = quote ? Math.round(quote.totalCOP / Math.max(1, count)) : 190_000;
+  const dreamItem = DREAM_GOALS.find((g) => g.value === dreamGoal) ?? DREAM_GOALS[0];
+
+  async function continueFromStep() {
+    if (!youth && step === 2) {
+      setBusy(true);
+      setFailure("");
+      try {
+        await api("/luft/dream-credit", { method: "PUT", body: JSON.stringify({ dreamCreditGoal: dreamGoal }) });
+        await reload();
+        setStep(3);
+      } catch (cause) {
+        setFailure(errorMessage(cause));
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+    setStep(step + 1);
+  }
+
+  async function chooseLimitedAccess() {
+    setBusy(true);
+    setFailure("");
+    try {
+      await api("/luft/limited-access", { method: "POST", body: "{}" });
+      await reload();
+      router.push("/app");
+    } catch (cause) {
+      setFailure(errorMessage(cause));
+      setBusy(false);
+    }
+  }
 
   async function accept() {
     setBusy(true); setFailure("");
@@ -79,7 +111,7 @@ function Offer() {
   const steps = youth ? 5 : STEPS;
   const slot = (youth
     ? ["possibilities", "program", "plan", "stairs", "review"]
-    : ["possibilities", "service", "amount", "plan", "stairs", "review"])[step - 1];
+    : ["possibilities", "dream", "amount", "plan", "stairs", "review"])[step - 1];
   const cards = youth ? YOUTH_POSSIBILITIES : POSSIBILITIES;
   const modules = data.learning ?? [];
   const heads: Array<[React.ReactNode, React.ReactNode]> = youth ? [
@@ -90,13 +122,14 @@ function Offer() {
     ["Antes de aceptar", "Revisa tu crédito y tu programa. Todo claro."],
   ] : [
     ["Abre nuevos caminos", "Un buen historial es una inversión en tus posibilidades. Mira lo que podría facilitarte."],
-    ["Tu plan LUFT", "Esto es lo que financia tu primer crédito."],
-    ["Tu primer crédito", <>Un monto pensado para <br />empezar a construir tu historial.</>],
+    [<>¿Qué te gustaría<br />financiar?</>, "Elige tu objetivo principal."],
+    [count ? `Tu plan de ${installmentsLabel(count)}` : "Tu plan de 6 cuotas", "Pensado para empezar a construir tu historial."],
     [count ? `Tu plan de ${installmentsLabel(count)}` : "Tu plan de cuotas", decreasing ? "Pagas más al inicio y menos al final." : "Un plan claro, cuota a cuota."],
     ["Construye tu historial", "Cada cuota pagada a tiempo es un escalón más hacia un historial sólido."],
-    ["Antes de aceptar", "Revisa tu crédito. Todo claro, sin letra pequeña."],
+    ["Antes de aceptar", "Revisa tu plan. Todo claro, sin letra pequeña."],
   ];
   const head = heads[step - 1];
+  const needsQuote = youth ? step >= 2 : step >= 3;
   return (
     <Screen>
       <Header back={step === 1 ? "/app" : true} onBack={step === 1 ? undefined : () => setStep(step - 1)} progress={(step / steps) * 100} step={`Paso ${step} de ${steps}`} title={head[0]} subtitle={head[1]} />
@@ -132,21 +165,26 @@ function Offer() {
           )}
           <p className="l-fine">{youth ? <>Crédito sujeto a la evaluación de <Luft />. Pagar a tiempo construye tu historial; los atrasos lo afectan.</> : "Son ejemplos, no promesas. El acceso a un crédito depende de cada entidad y de tu situación."}</p>
         </>}
-        {slot === "service" && <>
-          <Card>
-            <div className="l-row"><span className="l-icon-box"><Icon name="workspace_premium" size={24} /></span><div className="l-grow"><span className="l-overline">Lo que financia tu crédito</span><div style={{ fontSize: 18, fontWeight: 500 }}>{plan ? `Plan ${plan.name}` : quote?.product.name ?? "Servicio LUFT"}</div></div></div>
-            {plan ? <>
-              <p className="l-muted">{plan.description}</p>
-              <div className="l-price"><span className="l-big-number">{money(plan.pricePerSeatCOP)}</span>{plan.discountPercent > 0 && <s>{money(plan.basePriceCOP)}</s>}<span className="l-small">Precio por persona</span></div>
-            </> : plans === null ? <p className="l-muted" role="status">Consultando tu plan…</p> : quote?.product.purpose ? <p className="l-muted">{quote.product.purpose}</p> : null}
-            <hr className="l-divider" />
-            <ul className="l-checks">{SERVICE.map((item) => <li key={item}><Icon name="check_circle" />{item}</li>)}</ul>
-          </Card>
-          <Tip lufty title="¿Por qué con un crédito?">En lugar de pagar el servicio de contado, lo pagas en cuotas. Cada cuota pagada a tiempo se reporta y construye tu historial.</Tip>
+        {slot === "dream" && <>
+          <div className="l-stack" style={{ gap: 10 }} role="radiogroup" aria-label="¿Qué te gustaría financiar?">
+            {DREAM_GOALS.map((item) => (
+              <OptionCard
+                key={item.value}
+                icon={item.icon}
+                title={item.title}
+                description={item.text}
+                selected={dreamGoal === item.value}
+                onSelect={() => setDreamGoal(item.value)}
+              />
+            ))}
+          </div>
+          <p className="l-fine" style={{ fontWeight: 500, color: "var(--l-n-600)", marginTop: 4 }}>
+            No es una solicitud. Puedes cambiarla después.
+          </p>
         </>}
         {/* Sin la cotización del producto no se puede seguir: se explica y se ofrece reintentar. */}
-        {step >= 2 && !quote && quoteFailure && <><Alert>No pudimos consultar las condiciones de tu crédito. {quoteFailure}</Alert><button type="button" className="l-link-button" onClick={loadQuote}>Reintentar</button></>}
-        {step >= 2 && !quote && !quoteFailure && <p className="l-muted" role="status" style={{ padding: "32px 0", textAlign: "center" }}>Consultando las condiciones de tu crédito…</p>}
+        {needsQuote && !quote && quoteFailure && <><Alert>No pudimos consultar las condiciones de tu crédito. {quoteFailure}</Alert><button type="button" className="l-link-button" onClick={loadQuote}>Reintentar</button></>}
+        {needsQuote && !quote && !quoteFailure && <p className="l-muted" role="status" style={{ padding: "32px 0", textAlign: "center" }}>Consultando las condiciones de tu plan…</p>}
         {slot === "program" && quote && <>
           <Card className="l-center">
             <span className="l-small" style={{ letterSpacing: ".04em" }}>Tu crédito <Luft /></span>
@@ -182,12 +220,14 @@ function Offer() {
         </>}
         {slot === "amount" && quote && <>
           <Card className="l-center">
-            <span className="l-small" style={{ letterSpacing: ".04em" }}>Tu crédito <Luft /></span>
+            <span className="l-small" style={{ letterSpacing: ".08em", fontWeight: 500 }}>Tu plan con Startif</span>
             <div className="l-big-number">{money(quote.amountCOP)}</div>
-            <p className="l-muted" style={{ textWrap: "balance" }}>Sin tarjeta y sin suscripción. Lo pagas directamente a <Luft />.</p>
+            <p className="l-muted" style={{ textWrap: "balance" }}>
+              Total a pagar en {installmentsLabel(count)}: {money(quote.totalCOP)}. Lo financia Startif, aliado de LUFT.
+            </p>
             <div className="l-facts" style={{ width: "100%" }}>
               <div>Plazo<strong>{count}</strong>{count === 1 ? "mes" : "meses"}<span className="viz bars" aria-hidden="true">{Array.from({ length: Math.max(12, count) }, (_, index) => <i key={index} className={index < count ? "on" : ""} />)}</span></div>
-              <div>{decreasing ? "Primera cuota" : "Cuota"}<strong>{money(quote.firstInstallmentCOP)}</strong>{decreasing ? "baja cada mes" : "al mes"}<span className="viz blocks" aria-hidden="true"><i /><i /><i /></span></div>
+              <div>Cuota<strong>{money(avgInstallmentCOP)}</strong>al mes<span className="viz blocks" aria-hidden="true"><i /><i /><i /></span></div>
               <div>Reporte<strong>Mensual</strong>a centrales<span className="viz line" aria-hidden="true"><svg viewBox="0 0 78 22" preserveAspectRatio="none" fill="none"><path d="M1 19l22-4 20 2 33-12v17H1z" fill="#35c77a" fillOpacity=".14" /><path d="M1 19l22-4 20 2 33-12" stroke="#35c77a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" /></svg></span></div>
             </div>
           </Card>
@@ -195,24 +235,54 @@ function Offer() {
         </>}
         {slot === "plan" && quote && first && last && <>
           <Card>
-            <div><span className="l-overline" style={{ letterSpacing: ".06em" }}>Tu plan de pagos</span><h2 className="l-plan-title">{installmentsLabel(count)}</h2><p className="l-muted" style={{ marginTop: 6 }}>{decreasing ? "Bajan cada mes. " : ""}La primera se paga el {shortDateYear(first.dueDate)} y la última en {monthYear(last.dueDate)}.</p></div>
+            <div>
+              <span className="l-overline" style={{ letterSpacing: ".08em" }}>TU PLAN DE PAGOS</span>
+              <h2 className="l-plan-title">{decreasing ? `${installmentsLabel(count)} decrecientes` : installmentsLabel(count)}</h2>
+              <p className="l-muted" style={{ marginTop: 6 }}>{decreasing ? "Bajan cada mes. " : ""}La primera se paga el {shortDateYear(first.dueDate)} y la última en {monthYear(last.dueDate)}.</p>
+            </div>
             <ol className="l-plan-bars">{rows.map((row, index) => (
               <li key={row.sequence} className={index === 0 ? "first" : ""}><span>{monthName(row.dueDate)}</span><span className="track"><i style={{ width: `calc((100% - 92px) * ${(row.amountCOP / highest).toFixed(4)})` }} /><strong>{money(row.amountCOP)}</strong></span></li>
             ))}</ol>
           </Card>
-          {decreasing && <div className="l-why"><span><Icon name="trending_up" /></span><div><strong>¿Por qué pagas más al inicio?</strong><p>Pagar más en los primeros meses reduce tu deuda más rápido y muestra que puedes cumplir con pagos altos. Las últimas cuotas son las más livianas.</p></div></div>}
+          {decreasing && <div className="l-why"><span><Icon name="trending_up" /></span><div><strong>¿Por qué pagas más al inicio?</strong><p>Pagar más en los primeros meses muestra a los bancos que puedes cumplir con pagos altos.</p></div></div>}
+          {!youth && <p className="l-fine" style={{ fontSize: 11 }}>*Valores de ejemplo. Verás las cuotas finales antes de firmar.</p>}
         </>}
         {slot === "stairs" && quote && first && <Card>
-          <div><span className="l-overline">Tu plan</span><div style={{ fontSize: 18, fontWeight: 500 }}>{count} escalones, uno por mes</div></div>
-          <Staircase full steps={planSteps(count, 0, 1)} callout={{ overline: "Empieza aquí", text: `Cuota 1 · ${shortDate(first.dueDate)}` }} goal="Meta" label={`Escalera de ${installmentsLabel(count)}: empiezas en la cuota 1 y la meta es la cuota ${count}`} />
+          <div><span className="l-overline">TU PLAN</span><div style={{ fontSize: 18, fontWeight: 500 }}>{count} escalones, uno por mes</div></div>
+          <Staircase full steps={planSteps(count, 0, 1)} callout={{ overline: "EMPIEZA AQUÍ", text: `Cuota 1 · ${shortDate(first.dueDate)}` }} goal="Meta" label={`Escalera de ${installmentsLabel(count)}: empiezas en la cuota 1 y la meta es la cuota ${count}`} />
           <hr className="l-divider" />
           <ul className="l-milestones">
-            {milestones.constancy && <li><span className="l-icon-box amber"><Icon name="workspace_premium" /></span><span><strong>Cuota {milestones.constancy} · Logro Constancia</strong><small>{youth ? `${milestones.constancy} pagos a tiempo y tus primeros módulos` : `${milestones.constancy} pagos seguidos a tiempo`}</small></span></li>}
-            {milestones.review && <li><span className="l-icon-box violet"><Icon name="verified_user" /></span><span><strong>Cuota {milestones.review} · Cada vez más cerca</strong><small>Revisamos tu avance contigo</small></span></li>}
-            <li><span className="l-icon-box green"><Icon name="flag" /></span><span><strong>Cuota {milestones.goal} · Plan completado</strong><small>Un historial más sólido</small></span></li>
+            {milestones.constancy && (
+              <li>
+                <span className="l-icon-box amber"><Icon name="workspace_premium" /></span>
+                <span className="l-grow">
+                  <strong>Cuota {milestones.constancy} · Constancia</strong>
+                  <small>{youth ? `${milestones.constancy} pagos a tiempo y tus primeros módulos` : `${milestones.constancy} pagos seguidos a tiempo`}</small>
+                </span>
+                <Chip tone="violet">Medalla</Chip>
+              </li>
+            )}
+            {milestones.review && (
+              <li>
+                <span className="l-icon-box violet"><Icon name="local_fire_department_fill" /></span>
+                <span className="l-grow">
+                  <strong>Cuota {milestones.review} · Racha de {milestones.review} meses</strong>
+                  <small>{milestones.review} pagos al día, sin interrupciones</small>
+                </span>
+                <Chip tone="violet">Racha</Chip>
+              </li>
+            )}
+            <li>
+              <span className="l-icon-box green"><Icon name="flag" /></span>
+              <span className="l-grow">
+                <strong>Cuota {milestones.goal} · Plan completado</strong>
+                <small>{milestones.goal} de {milestones.goal} pagos a tiempo</small>
+              </span>
+              <Chip tone="violet">Medalla</Chip>
+            </li>
           </ul>
         </Card>}
-        {slot === "review" && quote && first && <>
+        {slot === "review" && quote && first && (youth ? <>
           <Card>
             <div className="l-row"><span className="l-icon-box"><Icon name="account_balance_wallet" /></span><span><strong style={{ fontWeight: 500 }}>{quote.product.name}</strong><span className="l-small" style={{ display: "block" }}>{quote.product.purpose}</span></span></div>
             <div className="l-kv">
@@ -225,20 +295,67 @@ function Offer() {
               <div>Total a pagar<strong>{money(quote.totalCOP)}</strong></div>
               <div>Fecha de la primera cuota*<strong>{longDate(first.dueDate)}</strong></div>
               <div>Reporte a centrales<strong>Cada mes</strong></div>
-              {youth && <div>Programa<strong>{modules.length > 0 ? `${modules.length} módulos incluidos` : "Módulos de Aprender"}</strong></div>}
+              <div>Programa<strong>{modules.length > 0 ? `${modules.length} módulos incluidos` : "Módulos de Aprender"}</strong></div>
             </div>
           </Card>
           <Tip tone="amber" icon="warning" title="Es un crédito real">Debes pagar cada cuota. Los atrasos se reportan y pueden bajar tu puntaje.</Tip>
           <Checkbox checked={understood} onChange={setUnderstood} row>Entiendo que debo pagar cada cuota a tiempo y autorizo compartir mi diagnóstico con StartIF para estudiar la solicitud.</Checkbox>
           <Checkbox checked={biometric} onChange={setBiometric} row>Autorizo usar la imagen de mi rostro y de mi documento solo para validar mi identidad. Son datos sensibles y no estoy obligado a autorizarlos, pero sin esa validación no se puede estudiar el crédito.</Checkbox>
           <p className="l-fine">*{quote.note} La solicitud no implica aprobación; verás el plan definitivo antes de firmar.</p>
-        </>}
+        </> : <>
+          <Card>
+            <div className="l-row">
+              <span className="l-icon-box"><Icon name={dreamItem.icon} size={24} /></span>
+              <span className="l-grow">
+                <strong style={{ fontWeight: 500, fontSize: 16 }}>Plan de {installmentsLabel(count)}</strong>
+                <span className="l-small" style={{ display: "block" }}>Financiado por Startif, aliado de LUFT</span>
+              </span>
+            </div>
+            <div className="l-kv">
+              <div>Valor del plan<strong className="blue">{money(quote.amountCOP)}</strong></div>
+              <div>Plazo<strong>{count} meses</strong></div>
+              <div>Cuota mensual*<strong>{money(avgInstallmentCOP)}</strong></div>
+              <div>Primera cuota<strong>{shortDateYear(first.dueDate)}</strong></div>
+              <div>Total a pagar*<strong>{money(quote.totalCOP)}</strong></div>
+            </div>
+          </Card>
+          <Tip tone="amber" icon="warning" title="Es una financiación real de Startif">Debes pagar cada cuota. Los atrasos se reportan y pueden bajar tu score.</Tip>
+          <Checkbox checked={understood} onChange={setUnderstood} row>Entiendo que debo pagar cada cuota a tiempo.</Checkbox>
+          <p className="l-fine" style={{ fontWeight: 500, color: "var(--l-n-600)" }}>*Valores de ejemplo. Antes de firmar verás la tasa y el total final de Startif.</p>
+        </>)}
         {failure && <Alert>{failure}</Alert>}
       </div>
       <div className="l-footer">
-        {step < steps ? <Button arrow disabled={step >= 2 && !quote} onClick={() => setStep(step + 1)}>{(youth ? ["Ver mi oferta", "Ver mi plan de pago", "Continuar", "Continuar"] : ["Empezar a construirlo", "Continuar", "Ver mi plan de pago", "Continuar", "Continuar"])[step - 1]}</Button>
-          : <><Button onClick={accept} disabled={!quote || !understood || !biometric || busy}>{busy ? "Creando tu solicitud…" : youth ? "Aceptar mi crédito y programa" : "Aceptar mi crédito"}</Button><Button variant="secondary" href="/app">Ahora no, seguir explorando</Button></>}
-        {(slot === "amount" || slot === "program") && <small>Crédito sujeto a la evaluación de <Luft /></small>}
+        {step < steps ? (
+          <>
+            <Button arrow disabled={busy || (needsQuote && !quote)} onClick={() => void continueFromStep()}>
+              {(youth ? ["Ver mi oferta", "Ver mi plan de pago", "Continuar", "Continuar"] : ["Empezar a construirlo", "Continuar", "Ver mi plan de pago", "Continuar", "Continuar"])[step - 1]}
+            </Button>
+            {!youth && slot === "amount" && (
+              <Button variant="secondary" disabled={busy} onClick={() => void chooseLimitedAccess()}>
+                Continuar con acceso limitado
+              </Button>
+            )}
+          </>
+        ) : youth ? (
+          <>
+            <Button onClick={accept} disabled={!quote || !understood || !biometric || busy}>
+              {busy ? "Creando tu solicitud…" : "Aceptar mi crédito y programa"}
+            </Button>
+            <Button variant="secondary" href="/app">Ahora no, seguir explorando</Button>
+          </>
+        ) : (
+          <>
+            <Button onClick={accept} disabled={!quote || !understood || busy}>
+              {busy ? "Creando tu solicitud…" : "Aceptar mi plan"}
+            </Button>
+            <Link href="/app" className="l-link" style={{ fontSize: 12, textAlign: "center", padding: "6px 0" }}>
+              Ahora no, seguir explorando
+            </Link>
+          </>
+        )}
+        {slot === "amount" && <small>Financiación de Startif, sujeta a su evaluación.</small>}
+        {slot === "program" && <small>Crédito sujeto a la evaluación de <Luft /></small>}
       </div>
     </Screen>
   );
@@ -298,17 +415,42 @@ function Loan() {
   useEffect(() => { try { setWelcome(!localStorage.getItem(key)); } catch { /* sin almacenamiento */ } }, [key]);
   const dismiss = () => { try { localStorage.setItem(key, "1"); } catch { /* sin almacenamiento */ } setWelcome(false); };
   const next = nextInstallment(credit);
-  // Activar el crédito da una insignia, no XP: la XP solo se gana con las lecciones.
+  const youth = isYouthGoal(data.journey.classification?.goal) || data.route?.categoryCode === "JOVEN";
+  const levelSpan = Math.max(1, data.progress.nextLevelXp - data.progress.floorXp);
+  const shareAchievement = () => {
+    const text = `Acabo de activar mi plan en LUFT para construir mi historial financiero.`;
+    if (typeof navigator !== "undefined" && navigator.share) {
+      void navigator.share({ title: "LUFT", text }).catch(() => undefined);
+    } else if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(text).catch(() => undefined);
+    }
+  };
   if (welcome) return (
-    <Celebration badge="Insignia desbloqueada: Primer paso" title={`¡Lo lograste, ${firstName(user.fullName)}!`} text={`Tu crédito de ${money(loan.principalCOP)} está activo. Hoy empieza tu camino para construir historial.`}
-      stats={[{ label: "Cuotas", value: loan.installments.length, icon: "calendar_today" }, { label: "Insignias", value: data.progress.badgesEarned, icon: "workspace_premium_fill" }, { label: "1ª cuota", value: loan.installments[0] ? shortDate(loan.installments[0].dueDate) : "—", icon: "schedule" }]}
-      next={{ label: "Tu primera misión", text: `Una lección corta · +${lessonXp(data.progress)} XP`, icon: "school" }}>
-      <Button variant="white" arrow href={isYouthGoal(data.journey.classification?.goal) || data.route?.categoryCode === "JOVEN" ? "/app/aprender" : "/app"} onClick={dismiss}>{isYouthGoal(data.journey.classification?.goal) || data.route?.categoryCode === "JOVEN" ? "Empezar a aprender" : "Ir a mi inicio"}</Button>
+    <Celebration
+      badge="Insignia desbloqueada: Primer paso"
+      title={`¡Lo lograste, ${firstName(user.fullName)}!`}
+      text={`Tu plan de ${money(loan.principalCOP)} con Startif está activo. Hoy empieza tu camino para construir historial.`}
+      duoStats={[
+        { label: "NIVEL", value: data.progress.level, icon: "verified_user_fill", tone: "blue" },
+        { label: "1ª CUOTA", value: loan.installments[0] ? shortDate(loan.installments[0].dueDate) : "—", icon: "calendar_today", tone: "amber" },
+      ]}
+      barLabel={`Nivel ${data.progress.level} → Nivel ${data.progress.level + 1}`}
+      barText={`${data.progress.xp} / ${data.progress.nextLevelXp} XP`}
+      barValue={((data.progress.xp - data.progress.floorXp) / levelSpan) * 100}
+      next={{ label: "TU PRIMERA MISIÓN", text: `Una lección de 3 minutos · +${lessonXp(data.progress)} XP`, icon: "school" }}
+    >
+      <Button variant="white" arrow href={youth ? "/app/aprender" : "/app"} onClick={dismiss}>
+        {youth ? "Empezar a aprender" : "Ir a mi inicio"}
+      </Button>
+      <button type="button" className="l-share-foot" onClick={shareAchievement}>
+        <Icon name="ios_share" size={14} />
+        <span>Compartir mi logro</span>
+      </button>
     </Celebration>
   );
   return (
     <Screen>
-      <Header back="/app" title="Tu crédito LUFT" subtitle={`${data.progress.installmentsPaid} de ${installmentsLabel(loan.installments.length)} pagadas`} />
+      <Header back="/app" title={next ? "Tu plan con Startif" : "Tu crédito LUFT"} subtitle={`${data.progress.installmentsPaid} de ${installmentsLabel(loan.installments.length)} pagadas`} />
       <div className="l-body">
         <Card className="l-center"><span className="l-small">Saldo pendiente</span><div className="l-big-number">{money(loan.outstandingBalanceCOP)}</div><span className="l-small">de {money(loan.principalCOP)}</span></Card>
         <Card className="flush"><div className="l-list">{loan.installments.map((row) => <div key={row.id}><span className={`l-lesson-num ${isSettled(row) ? "done" : ""}`}>{isSettled(row) ? <Icon name="check" size={16} /> : row.sequence}</span><span className="l-grow"><strong>Cuota {row.sequence} · {money(row.amountCOP)}</strong><small>Vence el {longDate(row.dueDate)}</small></span><Chip tone={row.status === "PAID" ? "green" : row.status === "OVERDUE" ? "red" : row.id === next?.id ? "blue" : ""} dot>{statusLabel(row.status)}</Chip></div>)}</div></Card>
@@ -320,10 +462,12 @@ function Loan() {
 
 /** People who registered without the guided start answer the two questions here. */
 function Classify() {
+  const router = useRouter();
   const { reload } = useLuft();
   const [goal, setGoal] = useState<Goal | null>(null);
   const [failure, setFailure] = useState("");
   const youth = isYouthGoal(goal);
+  const family = isFamilyGoal(goal);
   async function save(creditExperience: CreditExperience) {
     setFailure("");
     try { await api("/luft/classification", { method: "PUT", body: JSON.stringify({ goal, creditExperience }) }); await reload(); } catch (cause) { setFailure(errorMessage(cause)); }
@@ -332,15 +476,34 @@ function Classify() {
     setFailure("");
     try { await api("/luft/classification", { method: "PUT", body: JSON.stringify({ goal, creditExperience: "NONE", lifeMoment }) }); await reload(); } catch (cause) { setFailure(errorMessage(cause)); }
   }
+  async function saveFamilyTarget(familyTarget: FamilyTarget) {
+    setFailure("");
+    try {
+      await api("/luft/classification", { method: "PUT", body: JSON.stringify({ goal, creditExperience: "NONE", familyTarget }) });
+      await reload();
+      router.push("/app/familia");
+    } catch (cause) {
+      setFailure(errorMessage(cause));
+    }
+  }
   return (
     <Screen>
-      <Header back={goal ? true : "/app"} onBack={goal ? () => setGoal(null) : undefined} progress={goal ? 100 : 50} step={`Pregunta ${goal ? 2 : 1} de 2`} title={goal ? (youth ? "¿En qué momento estás hoy?" : "¿Tienes o has tenido créditos a tu nombre?") : <>¿Qué te gustaría lograr con <Luft />?</>} subtitle="Así adaptamos tu camino antes de mostrarte tu crédito." />
+      <Header
+        back={goal ? true : "/app"}
+        onBack={goal ? () => setGoal(null) : undefined}
+        progress={goal ? 100 : 50}
+        step={`Pregunta ${goal ? 2 : 1} de 2`}
+        title={goal ? (family ? "¿A quién quieres acompañar?" : youth ? "¿En qué momento estás hoy?" : "¿Tienes o has tenido créditos a tu nombre?") : <>¿Qué te gustaría lograr con <Luft />?</>}
+        subtitle={goal && family ? "Así armamos el plan de tu hogar." : "Así adaptamos tu camino antes de mostrarte tu plan."}
+      />
       <div className="l-body">
-        <div className="l-stack" role="radiogroup" aria-label={youth ? "Tu momento" : "Opciones"}>
+        <div className="l-stack" role="radiogroup" aria-label={family ? "A quién quieres acompañar" : youth ? "Tu momento" : "Opciones"}>
           {goal
-            ? youth
-              ? MOMENTS.map((item) => <OptionCard key={item.value} icon={item.icon} title={item.title} description={item.text} selected={false} onSelect={() => saveMoment(item.value)} />)
-              : EXPERIENCE.map((item) => <OptionCard key={item.value} icon={item.icon} title={item.title} description={item.text} selected={false} onSelect={() => save(item.value)} />)
+            ? family
+              ? FAMILY_TARGETS.map((item) => <OptionCard key={item.value} icon={item.icon} title={item.title} description={item.text} selected={false} onSelect={() => void saveFamilyTarget(item.value)} />)
+              : youth
+                ? MOMENTS.map((item) => <OptionCard key={item.value} icon={item.icon} title={item.title} description={item.text} selected={false} onSelect={() => void saveMoment(item.value)} />)
+                : EXPERIENCE.map((item) => <OptionCard key={item.value} icon={item.icon} title={item.title} description={item.text} selected={false} onSelect={() => void save(item.value)} />)
             : GOALS.map((item) => <OptionCard key={item.value} icon={item.icon} title={item.title} description={item.text} selected={false} onSelect={() => setGoal(item.value)} />)}
         </div>
         {failure && <Alert>{failure}</Alert>}

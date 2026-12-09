@@ -147,6 +147,18 @@ test("LUFT Jóvenes y Senior: notificaciones pill tabs, gastos de hoy y perfil a
   await expect(page.getByRole("button", { name: /Marcar como leídas/i })).toBeVisible();
 
   await page.goto("/app/perfil");
+  await expect(page.getByText("Tu progreso en LUFT")).toBeVisible();
+
+  await page.route("**/api/luft/dashboard", (route) =>
+    route.fulfill(
+      json({
+        ...youthDashboard,
+        profile: { ...youthDashboard.profile, classificationGoal: "IMPROVE_SCORE", lifeMoment: null },
+        journey: { ...youthDashboard.journey, classification: { goal: "IMPROVE_SCORE", experience: "NONE", lifeMoment: null } },
+      }),
+    ),
+  );
+  await page.goto("/app/perfil");
   const quick = page.getByLabel("Accesos rápidos de perfil");
   await expect(quick.getByRole("link", { name: "Mis finanzas" })).toHaveAttribute("href", "/app/finanzas");
   await expect(quick.getByRole("link", { name: "Mis proyectos" })).toHaveAttribute("href", "/app/proyectos");
@@ -193,7 +205,7 @@ test("LUFT Senior: inicio muestra tarjeta Mi ruta rediseñada (5 segmentos)", as
   await mockAuthAndDashboard(page, seniorDashboard);
   await page.goto("/app");
   await expect(page.getByText("Etapa 1 de 5")).toBeVisible();
-  await expect(page.getByText("Siguiente etapa: Formalízate · LUFT Avanza · Reinicio financiero")).toBeVisible();
+  await expect(page.getByText("Siguiente etapa: Formalízate")).toBeVisible();
   await expect(page.locator(".v2-route-segs .seg")).toHaveCount(5);
   await expect(page.getByText("Carga los soportes de tu categoría")).toBeVisible();
 });

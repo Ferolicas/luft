@@ -21,6 +21,8 @@ export interface DashboardData {
   scoreHistory: Array<{ id: string; status: string; score: number | null; requestedAt: string }>;
   /** The loan with unpaid installments when there is one; otherwise the most recent application. */
   credit: CreditData | null;
+  /** Paid seat in a LUFT Family household when active. */
+  householdSeat?: { householdId: string; householdName: string; role: string } | null;
   openPqr: number;
   /** Ruta activa: categoría, arquetipo, etapa visible, avance y siguiente paso. */
   route?: DashboardRoute | null;
@@ -69,9 +71,15 @@ export interface PlansData { plans: Plan[] }
 
 export type SectionKey = "employment" | "income" | "assets" | "debts" | "recurring";
 export type DocumentKind = "TAX_RETURN" | "BANK_STATEMENTS" | "SOCIAL_SECURITY" | "EMPLOYMENT_CERTIFICATE";
+export type FamilyTarget = "PARTNER" | "CHILDREN" | "PARENTS_OR_FAMILY";
+export type DreamCreditGoal = "VIVIENDA" | "VEHICULO" | "EDUCACION" | "LIBRE_INVERSION" | "NEGOCIO_PROPIO";
 export interface StoredDocument { id: string; kind: DocumentKind; fileName: string; mimeType: string; sizeBytes: number; sha256: string; uploadedAt: string }
 export interface JourneySummary {
-  classification: { goal: "IMPROVE_SCORE" | "START" | "GUIDE_YOUTH"; creditExperience: "UP_TO_DATE" | "LATE" | "NONE"; lifeMoment?: "STUDYING" | "OWN_INCOME" | "HAS_CREDIT"; answeredAt: string } | null;
+  classification: { goal: "IMPROVE_SCORE" | "START" | "GUIDE_YOUTH"; creditExperience: "UP_TO_DATE" | "LATE" | "NONE"; lifeMoment?: "STUDYING" | "OWN_INCOME" | "HAS_CREDIT"; familyTarget?: FamilyTarget; dreamCreditGoal?: DreamCreditGoal; answeredAt: string } | null;
+  dreamCreditGoal?: DreamCreditGoal | null;
+  limitedAccessChosenAt?: string | null;
+  ageYears?: number | null;
+  youthEligible?: boolean;
   sections: Partial<Record<SectionKey, string>>;
   documents: StoredDocument[];
   blocks: { work: boolean; wealth: boolean; habits: boolean; documents: boolean };

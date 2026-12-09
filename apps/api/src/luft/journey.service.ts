@@ -18,10 +18,15 @@ import { FormalizationService } from '../formalization/formalization.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { RouteService } from '../route/route.service';
 import {
+  calculateAgeYears,
   classificationSchema,
   DOCUMENT_KINDS,
+  DREAM_CREDIT_GOALS,
+  enforceYouthAgeLimit,
   MAX_DOCUMENT_BYTES,
   MAX_DOCUMENTS_PER_KIND,
+  MAX_YOUTH_AGE,
+  parseBirthDate,
   profileBlocks,
   SECTION_KEYS,
   sectionSchemas,
@@ -33,6 +38,7 @@ import {
   type SectionKey,
   type StoredDocument,
 } from './journey';
+import { z } from 'zod';
 
 import {
   readJourneyState,
@@ -100,11 +106,31 @@ export class JourneyService {
     return JSON.parse(this.crypto.decrypt(state.context)) as FinancialContext;
   }
 
+  private birthDateIso(state: JourneyState): string | null {
+    if (!state.birthDate) return null;
+    try {
+      return parseBirthDate(this.crypto.decrypt(state.birthDate));
+    } catch {
+      return null;
+    }
+  }
+
+  private ageYears(state: JourneyState): number | null {
+    const iso = this.birthDateIso(state);
+    return iso ? calculateAgeYears(iso) : null;
+  }
+
   /** Non-sensitive summary; safe to ship with the dashboard. */
   summarize(state: JourneyState) {
     const documents = state.documents ?? [];
+    const ageYears = this.ageYears(state);
     return {
       classification: state.classification ?? null,
+      dreamCreditGoal:
+        state.dreamCreditGoal ?? state.classification?.dreamCreditGoal ?? null,
+      limitedAccessChosenAt: state.limitedAccessChosenAt ?? null,
+      ageYears,
+      youthEligible: ageYears === null ? true : ageYears <= MAX_YOUTH_AGE,
       sections: state.sections ?? {},
       documents,
       ...profileBlocks(state.sections ?? {}, documents),
@@ -146,15 +172,29 @@ export class JourneyService {
   async classify(user: AuthenticatedUser, body: unknown) {
     const input = classificationSchema.parse(body);
     const { profile, state } = await this.load(user.id);
-    const lifeMoment = input.goal === 'START' ? input.lifeMoment : undefined;
+    const age = this.ageYears(state);
+    const { goal: effectiveGoal, redirectedFromYouth } = enforceYouthAgeLimit(
+      input.goal,
+      age,
+    );
+    const lifeMoment = effectiveGoal === 'START' ? input.lifeMoment : undefined;
+    const familyTarget =
+      effectiveGoal === 'GUIDE_YOUTH' ? input.familyTarget : undefined;
+    if (input.dreamCreditGoal) {
+      state.dreamCreditGoal = input.dreamCreditGoal;
+    }
     state.classification = {
-      goal: input.goal,
+      goal: effectiveGoal,
       creditExperience: input.creditExperience,
       ...(lifeMoment ? { lifeMoment } : {}),
+      ...(familyTarget ? { familyTarget } : {}),
+      ...(input.dreamCreditGoal
+        ? { dreamCreditGoal: input.dreamCreditGoal }
+        : {}),
       answeredAt: new Date().toISOString(),
     };
     await this.save(user.id, state, {
-      primaryGoal: input.goal,
+      primaryGoal: effectiveGoal,
       ...(profile?.existingHistory == null
         ? {
             existingHistory:
@@ -166,7 +206,7 @@ export class JourneyService {
     const route = await this.routes.syncQuietly(user.id, 'classification');
     let archetype = route?.assignment?.archetypeCode ?? profile?.archetype;
     if (!archetype) {
-      archetype = ARCHETYPE_BY_GOAL[input.goal];
+      archetype = ARCHETYPE_BY_GOAL[effectiveGoal];
       await this.db.luft.financialProfile.update({
         where: { userId: user.id },
         data: { archetype },
@@ -178,6 +218,8 @@ export class JourneyService {
       resource: 'FinancialProfile',
       payload: {
         ...input,
+        effectiveGoal,
+        redirectedFromYouth,
         archetype,
         category: route?.route.category.code ?? null,
         ruleVersion: route?.assignment
@@ -186,7 +228,45 @@ export class JourneyService {
       },
     });
     this.realtime.toUser(user.id, 'profile:updated', { archetype });
-    return this.journey(user);
+    const summary = await this.journey(user);
+    return { ...summary, redirectedFromYouth };
+  }
+
+  async saveDreamCreditGoal(user: AuthenticatedUser, body: unknown) {
+    const input = z
+      .object({
+        dreamCreditGoal: z.enum(DREAM_CREDIT_GOALS),
+        limitedAccess: z.boolean().optional(),
+      })
+      .parse(body);
+    const { state } = await this.load(user.id);
+    state.dreamCreditGoal = input.dreamCreditGoal;
+    if (state.classification) {
+      state.classification = {
+        ...state.classification,
+        dreamCreditGoal: input.dreamCreditGoal,
+      };
+    }
+    if (input.limitedAccess) {
+      state.limitedAccessChosenAt = new Date().toISOString();
+    }
+    const summary = await this.save(user.id, state);
+    await this.audit.record({
+      actorUserId: user.id,
+      action: 'profile.dream_credit.saved',
+      resource: 'FinancialProfile',
+      payload: {
+        dreamCreditGoal: input.dreamCreditGoal,
+        limitedAccess: Boolean(input.limitedAccess),
+      },
+    });
+    return summary;
+  }
+
+  async markLimitedAccess(user: AuthenticatedUser) {
+    const { state } = await this.load(user.id);
+    state.limitedAccessChosenAt = new Date().toISOString();
+    return this.save(user.id, state);
   }
 
   async financialProfile(user: AuthenticatedUser) {

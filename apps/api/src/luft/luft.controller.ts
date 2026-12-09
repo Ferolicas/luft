@@ -93,6 +93,17 @@ export class LuftController {
   ) {
     return this.journey.classify(user, body);
   }
+  @Put('dream-credit') saveDreamCreditGoal(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() body: unknown,
+  ) {
+    return this.journey.saveDreamCreditGoal(user, body);
+  }
+  @Post('limited-access') markLimitedAccess(
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.journey.markLimitedAccess(user);
+  }
   @Get('financial-profile') financialProfile(
     @CurrentUser() user: AuthenticatedUser,
   ) {

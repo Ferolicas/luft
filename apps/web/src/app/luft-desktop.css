@@ -120,12 +120,12 @@
   .l-shell .l-screen:is(.d-home, .d-progress, .d-learn, .d-profile) .l-header { margin-bottom: 24px; padding-bottom: 28px; }
   .l-shell .l-screen:is(.d-home, .d-progress, .d-learn, .d-profile) .l-body { display: grid; gap: 24px !important; padding-left: 0; padding-right: 0; align-items: start; align-content: start; }
 
-  /* Inicio: crédito y accesos a la izquierda, progreso a la derecha, tips a lo ancho */
+  /* Inicio: crédito, accesos y ruta a la izquierda, progreso a la derecha, tips a lo ancho */
   .l-shell .d-home .l-body { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .l-shell .d-home .l-body > :nth-child(1) { grid-column: 1 / span 7; grid-row: 1; }
-  .l-shell .d-home .l-body > :nth-child(2) { grid-column: 1 / span 7; grid-row: 2; }
-  .l-shell .d-home .l-body > :nth-child(3) { grid-column: 8 / span 5; grid-row: 1 / span 2; }
-  .l-shell .d-home .l-body > :nth-child(4) { grid-column: 1 / -1; grid-row: 3; }
+  .l-shell .d-home .l-body > :nth-child(2) { grid-column: 1 / -1; grid-row: 3; }
+  .l-shell .d-home .l-body > :nth-child(3) { grid-column: 1 / span 7; grid-row: 2; }
+  .l-shell .d-home .l-body > :nth-child(4) { grid-column: 8 / span 5; grid-row: 1 / span 2; }
   .l-shell .d-home .l-big-number { font-size: 44px; line-height: 52px; }
   .l-shell .d-home .l-stairs { height: 120px; }
   .l-shell .d-home .l-carousel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; overflow: visible; }

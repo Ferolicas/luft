@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
+import { FamilyInviteFlow } from "@/components/luft/family-invite-flow";
 import { Alert, Button, Card, Checkbox, Chip, Field, Header, Icon, Loading, Screen, Tip } from "@/components/luft/ui";
 import { LEVEL_LABEL, PermissionsEditor } from "@/components/luft/v2/household";
 import { ConsentBox } from "@/components/luft/v2/kit";
@@ -81,6 +82,10 @@ export default function InvitationPage() {
         <Tip lufty>Las invitaciones son personales y de un solo uso para proteger la privacidad del hogar.</Tip>
       </Frame>
     );
+  }
+
+  if (invitation.prefill) {
+    return <FamilyInviteFlow token={token} invitation={invitation} initialHasSession={session === "yes"} />;
   }
 
   const summary = (

@@ -66,6 +66,12 @@ export class HouseholdController {
     return this.households.invite(user, body);
   }
 
+  @Post('household/invitations/resend')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  resendInvitations(@CurrentUser() user: AuthenticatedUser) {
+    return this.households.resendInvitations(user);
+  }
+
   @Delete('household/invitations/:id') revokeInvitation(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id') id: string,

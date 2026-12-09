@@ -1,17 +1,24 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useLuft } from "@/components/luft/shell";
+import { UnlockAccess } from "@/components/luft/unlock-access";
 import { Button, Card, Chip, Header, Icon, Screen, Tip } from "@/components/luft/ui";
 import { money } from "@/lib/api";
 import { installmentsLabel, paidOnTime } from "@/lib/credit";
+import { isLimitedSenior } from "@/lib/experience";
 import { shortDate } from "@/lib/journey";
 
 export default function HistoryPage() {
+  const router = useRouter();
   const { data } = useLuft();
   const loan = data.credit?.loan;
   const [filter, setFilter] = useState<"all" | "payments" | "badges">("all");
-  if (!loan) return <Screen><Header back="/app" title="Historial de pagos" subtitle="Todos los movimientos de tu crédito LUFT" /><div className="l-body"><Tip lufty title="Aún no hay movimientos">Cuando tengas un crédito activo verás aquí cada pago y cada logro.</Tip></div><div className="l-footer"><Button href="/app/credito" arrow>Conocer mi crédito</Button></div></Screen>;
+  if (isLimitedSenior(data)) {
+    return <UnlockAccess variant="ladder" onClose={() => router.push("/app")} />;
+  }
+  if (!loan) return <Screen><Header back="/app" title="Historial de pagos" subtitle="Todos los movimientos de tu plan con Startif" /><div className="l-body"><Tip lufty title="Aún no hay movimientos">Cuando tengas un plan activo verás aquí cada pago y cada logro.</Tip></div><div className="l-footer"><Button href="/app/credito" arrow>Conocer mi plan</Button></div></Screen>;
   const paid = loan.installments.filter((row) => row.status === "PAID");
   const totalPaid = loan.installments.reduce((total, row) => total + Number(row.paidCOP), 0);
   const onTime = paid.length ? Math.round((paid.filter(paidOnTime).length / paid.length) * 100) : null;

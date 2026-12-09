@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { money } from "./api";
 import { installmentsLabel, planMilestones, planSteps } from "./credit";
+import { calculateAgeYears, MAX_YOUTH_AGE, MIN_ADULT_AGE, parseBirthDate } from "./journey";
 import { lessonXp, LESSON_XP } from "./lessons";
 
 describe("payment plan helpers", () => {
@@ -19,13 +20,27 @@ describe("payment plan helpers", () => {
     expect(steps).toHaveLength(6);
     expect(steps.map((step) => step.state ?? "todo")).toEqual(["paid", "paid", "now", "todo", "todo", "todo"]);
     expect(steps[2]).toMatchObject({ tone: "amber", state: "now" });
-    expect(steps[3]).toMatchObject({ tone: "violet", icon: "verified_user" });
+    expect(steps[3]).toMatchObject({ tone: "violet", icon: "local_fire_department_fill" });
     expect(steps[5]).toMatchObject({ tone: "green", icon: "flag" });
   });
 
   it("labels installments in singular and plural", () => {
     expect(installmentsLabel(1)).toBe("1 cuota");
     expect(installmentsLabel(6)).toBe("6 cuotas");
+  });
+});
+
+describe("birth date and age rules", () => {
+  it("parses DD/MM/AAAA and YYYY-MM-DD dates and enforces 18-25 Youth range", () => {
+    expect(parseBirthDate("15/06/2004")).toBe("2004-06-15");
+    expect(parseBirthDate("2004-06-15")).toBe("2004-06-15");
+    expect(parseBirthDate("31/02/2004")).toBeNull();
+
+    const ref = new Date("2026-06-15T12:00:00Z");
+    expect(calculateAgeYears("2008-06-15", ref)).toBe(MIN_ADULT_AGE);
+    expect(calculateAgeYears("2008-06-16", ref)).toBe(17);
+    expect(calculateAgeYears("2001-06-15", ref)).toBe(MAX_YOUTH_AGE);
+    expect(calculateAgeYears("2000-06-15", ref)).toBe(26);
   });
 });
 

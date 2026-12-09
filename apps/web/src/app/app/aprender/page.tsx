@@ -4,7 +4,9 @@ import "@/app/academia.css";
 import Link from "next/link";
 import { useState } from "react";
 import { firstName, useLuft } from "@/components/luft/shell";
+import { UnlockAccess } from "@/components/luft/unlock-access";
 import { Bar, Button, Card, Chip, Header, Icon, Lufty, Screen, Sheet } from "@/components/luft/ui";
+import { isLimitedSenior } from "@/lib/experience";
 import {
   ACADEMIA_LEVELS,
   ACADEMIA_MODULES,
@@ -20,9 +22,21 @@ import {
 
 export default function LearnPage() {
   const { user, data } = useLuft();
+  const limited = isLimitedSenior(data);
   const [filterLevel, setFilterLevel] = useState<number>(0);
   const [sendaPrefs, setSendaPrefs] = useState<Record<number, "A" | "B">>(() => readSendaPrefs());
   const [pickingLevel, setPickingLevel] = useState<LevelInfo | null>(null);
+  const [lockedPreviewTitle, setLockedPreviewTitle] = useState<string | null>(null);
+
+  if (lockedPreviewTitle) {
+    return (
+      <UnlockAccess
+        variant="route"
+        lockedModuleTitle={lockedPreviewTitle}
+        onClose={() => setLockedPreviewTitle(null)}
+      />
+    );
+  }
 
   const learning = data.learning;
   const totalMedals = ACADEMIA_MODULES.filter((m) => getModuleProgress(m, learning).completed).length;
@@ -191,22 +205,25 @@ export default function LearnPage() {
               <div className="l-stack" style={{ gap: 10 }}>
                 {orderedModules.map((mod) => {
                   const prog = getModuleProgress(mod, learning);
-                  const modOpen = isModuleUnlocked(mod, learning, sendaPrefs);
-                  const isCurrent = mod.slug === nextModule.slug;
+                  const gatedByTrial = limited && mod.number >= 2;
+                  const modOpen = !gatedByTrial && isModuleUnlocked(mod, learning, sendaPrefs);
+                  const isCurrent = !gatedByTrial && mod.slug === nextModule.slug;
                   const pct = Math.round((prog.completedCount / Math.max(1, prog.totalLessons)) * 100);
 
                   const content = (
                     <>
                       <div className="l-row between">
                         <div className="l-row" style={{ gap: 8 }}>
-                          <span className={`l-icon-box sm ${prog.completed ? "green" : ""}`}>
-                            <Icon name={prog.completed ? "check_circle" : modOpen ? "school" : "lock"} size={16} />
+                          <span className={`l-icon-box sm ${prog.completed && !gatedByTrial ? "green" : ""}`}>
+                            <Icon name={prog.completed && !gatedByTrial ? "check_circle" : modOpen ? "school" : "lock"} size={16} />
                           </span>
                           <span className="l-overline">
                             MÓDULO {mod.number}{mod.senda ? ` · SENDA ${mod.senda}` : ""}
                           </span>
                         </div>
-                        {prog.completed ? (
+                        {gatedByTrial ? (
+                          <Chip icon="lock">Disponible con tu plan</Chip>
+                        ) : prog.completed ? (
                           <Chip tone="green" icon="workspace_premium">{mod.medal}</Chip>
                         ) : !modOpen ? (
                           <Chip icon="lock">Bloqueado</Chip>
@@ -228,7 +245,17 @@ export default function LearnPage() {
                     </>
                   );
 
-                  return modOpen ? (
+                  return gatedByTrial ? (
+                    <button
+                      key={mod.slug}
+                      type="button"
+                      className="ac-mod-card locked"
+                      style={{ textAlign: "left", cursor: "pointer", width: "100%" }}
+                      onClick={() => setLockedPreviewTitle(mod.title)}
+                    >
+                      {content}
+                    </button>
+                  ) : modOpen ? (
                     <Link key={mod.slug} href={`/app/aprender/${mod.slug}`} className={`ac-mod-card ${isCurrent ? "current" : ""}`}>
                       {content}
                     </Link>

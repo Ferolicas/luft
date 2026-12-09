@@ -34,10 +34,19 @@ import type {
 } from '../generated/luft/client';
 import { IntegrationService } from '../integrations/integration.service';
 import { isUniqueViolation } from '../luft/http';
+import {
+  calculateAgeYears,
+  enforceYouthAgeLimit,
+  MAX_YOUTH_AGE,
+  MIN_ADULT_AGE,
+  parseBirthDate,
+} from '../luft/journey';
+import { readJourneyState } from '../luft/journey-state';
 import { RealtimeService } from '../realtime/realtime.service';
 import { completedModules, creditFact, splitCredits } from '../route/facts';
 import { isRouteStage, ROUTE_STAGE_LABELS } from '../route/route';
 import { RouteService } from '../route/route.service';
+import { STARTIF_CONSENT_VERSION } from '../startif/startif.service';
 import { DocumentVaultService } from '../vault/document-vault.service';
 import {
   aggregateBoard,
@@ -64,6 +73,24 @@ const hashToken = (token: string) =>
   createHash('sha256').update(token).digest('hex');
 const firstName = (fullName?: string | null) =>
   fullName?.trim().split(/\s+/)[0] ?? 'Integrante';
+
+const FAMILY_PROMISSORY_CONSENT =
+  'Autorizo a StartIF y LUFT, marcas de Tureporte S.A.S., para originar y administrar mi pagaré dentro del plan familiar ya pagado, reportar mensualmente el cumplimiento de las cuotas ante los operadores de información financiera y conservar copia electrónica firmada, conforme a la política publicada en https://restaurar.co/privacy.';
+
+interface InvitationPrefill {
+  fullName: string;
+  birthDate: string;
+  documentType: 'CC' | 'CE' | 'PPT';
+  document: string;
+  chosenGoal: 'START' | 'IMPROVE_SCORE';
+}
+
+interface StoredInvitationContact {
+  v: 2;
+  email?: string;
+  phone?: string;
+  prefill?: InvitationPrefill;
+}
 const escapeHtml = (value: string) =>
   value.replace(
     /[&<>"']/g,
@@ -658,6 +685,30 @@ export class HouseholdService {
 
   // ---- Invitations -------------------------------------------------------
 
+  private readInvitationContact(ciphertext?: string | null): {
+    email?: string;
+    phone?: string;
+    prefill?: InvitationPrefill;
+  } {
+    if (!ciphertext) return {};
+    try {
+      const raw = this.crypto.decrypt(ciphertext);
+      if (raw.startsWith('{')) {
+        const parsed = JSON.parse(raw) as StoredInvitationContact;
+        if (parsed && parsed.v === 2) {
+          return {
+            email: parsed.email,
+            phone: parsed.phone,
+            prefill: parsed.prefill,
+          };
+        }
+      }
+      return raw.includes('@') ? { email: raw } : { phone: raw };
+    } catch {
+      return {};
+    }
+  }
+
   async invite(user: AuthenticatedUser, body: unknown) {
     const input = z
       .object({
@@ -667,11 +718,48 @@ export class HouseholdService {
         phone: z
           .string()
           .trim()
-          .regex(/^\+?[1-9]\d{9,14}$/)
+          .transform((v) => v.replace(/[\s-]/g, ''))
+          .pipe(z.string().regex(/^\+?[1-9]\d{9,14}$/))
+          .optional(),
+        prefill: z
+          .object({
+            fullName: z.string().trim().min(3).max(160),
+            birthDate: z.string().trim().min(8).max(20),
+            documentType: z.enum(['CC', 'CE', 'PPT']).default('CC'),
+            document: z.preprocess(
+              (v) => String(v ?? '').replace(/\D/g, ''),
+              z.string().min(6).max(12),
+            ),
+            chosenGoal: z.enum(['START', 'IMPROVE_SCORE']),
+          })
           .optional(),
       })
       .strict()
       .parse(body);
+    let normalizedPrefill: InvitationPrefill | undefined;
+    if (input.prefill) {
+      const birthIso = parseBirthDate(input.prefill.birthDate);
+      if (!birthIso)
+        throw new BadRequestException(
+          'Ingresa una fecha de nacimiento válida para esta ruta.',
+        );
+      const age = calculateAgeYears(birthIso);
+      if (age < MIN_ADULT_AGE)
+        throw new BadRequestException(
+          'Cada integrante con ruta debe tener al menos 18 años.',
+        );
+      if (input.prefill.chosenGoal === 'START' && age > MAX_YOUTH_AGE)
+        throw new BadRequestException(
+          `La ruta Empezar mi vida financiera es solo hasta ${MAX_YOUTH_AGE} años.`,
+        );
+      normalizedPrefill = {
+        fullName: input.prefill.fullName,
+        birthDate: birthIso,
+        documentType: input.prefill.documentType,
+        document: input.prefill.document,
+        chosenGoal: input.prefill.chosenGoal,
+      };
+    }
     const membership = await this.requireMembership(user.id);
     const { household } = membership;
     const [activeMembers, pending, usage] = await Promise.all([
@@ -700,7 +788,23 @@ export class HouseholdService {
         message: decision.message,
       });
     const token = this.crypto.randomToken(32);
-    const contact = input.email ?? input.phone;
+    const normalizedPhone = input.phone
+      ? input.phone.startsWith('+')
+        ? input.phone
+        : input.phone.length === 10 && input.phone.startsWith('3')
+          ? `+57${input.phone}`
+          : `+${input.phone}`
+      : undefined;
+    const contactPayload = normalizedPrefill
+      ? JSON.stringify({
+          v: 2,
+          email: input.email,
+          phone: normalizedPhone,
+          prefill: normalizedPrefill,
+        } satisfies StoredInvitationContact)
+      : (input.email ?? normalizedPhone);
+    const inviteeDisplayName =
+      input.inviteeName ?? normalizedPrefill?.fullName.slice(0, 80);
     const invitation = await this.db.luft.householdInvitation.create({
       data: {
         householdId: household.id,
@@ -708,9 +812,11 @@ export class HouseholdService {
         role: input.role,
         seatAssigned: input.role === 'BENEFICIARY',
         tokenHash: hashToken(token),
-        inviteeName: input.inviteeName,
-        channel: input.email ? 'EMAIL' : input.phone ? 'WHATSAPP' : 'LINK',
-        contactCiphertext: contact ? this.crypto.encrypt(contact) : undefined,
+        inviteeName: inviteeDisplayName,
+        channel: input.email ? 'EMAIL' : normalizedPhone ? 'WHATSAPP' : 'LINK',
+        contactCiphertext: contactPayload
+          ? this.crypto.encrypt(contactPayload)
+          : undefined,
         expiresAt: new Date(Date.now() + INVITATION_DAYS * 86_400_000),
       },
     });
@@ -726,11 +832,37 @@ export class HouseholdService {
         role: input.role,
         seatAssigned: invitation.seatAssigned,
         channel: invitation.channel,
+        chosenGoal: normalizedPrefill?.chosenGoal ?? null,
       },
     });
-    const inviter = firstName(user.fullName);
+    const delivery = await this.deliverInvitationMessage({
+      inviterFullName: user.fullName,
+      householdName: household.name,
+      role: input.role,
+      inviteeName: inviteeDisplayName,
+      email: input.email,
+      phone: normalizedPhone,
+      link,
+    });
+    return {
+      invitation: this.invitationView(invitation),
+      link,
+      delivery,
+    };
+  }
+
+  private async deliverInvitationMessage(params: {
+    inviterFullName?: string | null;
+    householdName: string;
+    role: string;
+    inviteeName?: string | null;
+    email?: string;
+    phone?: string;
+    link: string;
+  }) {
+    const inviter = firstName(params.inviterFullName);
     const purpose =
-      input.role === 'SUPPORT'
+      params.role === 'SUPPORT'
         ? 'ser parte de su red de apoyo'
         : 'activar tu propia ruta financiera dentro de su paquete';
     const delivery: Array<{ channel: string; status: string }> = [];
@@ -748,26 +880,76 @@ export class HouseholdService {
         delivery.push({ channel, status: 'FAILED' });
       }
     };
-    if (input.email)
+    if (params.email)
       await attempt('EMAIL', () =>
         this.integrations.sendEmail(
-          input.email as string,
+          params.email as string,
           `${inviter} te invitó a su hogar en LUFT`,
-          `<h1>Hola${input.inviteeName ? `, ${escapeHtml(input.inviteeName)}` : ''}</h1><p>${escapeHtml(inviter)} te invitó al hogar «${escapeHtml(household.name)}» en LUFT para ${purpose}. Tu cuenta, tu perfil y tus productos son tuyos e independientes: solo compartes lo que autorices.</p><p><a href="${link}">Aceptar la invitación</a></p><p>El enlace vence en ${INVITATION_DAYS} días y solo sirve una vez.</p>`,
+          `<h1>Hola${params.inviteeName ? `, ${escapeHtml(params.inviteeName)}` : ''}</h1><p>${escapeHtml(inviter)} te invitó al hogar «${escapeHtml(params.householdName)}» en LUFT para ${purpose}. Tu cuenta, tu perfil y tus productos son tuyos e independientes: solo compartes lo que autorices.</p><p><a href="${params.link}">Aceptar la invitación</a></p><p>El enlace vence en ${INVITATION_DAYS} días y solo sirve una vez.</p>`,
         ),
       );
-    if (input.phone)
+    if (params.phone)
       await attempt('WHATSAPP', () =>
         this.integrations.sendWhatsApp(
-          input.phone as string,
-          `LUFT: ${inviter} te invitó al hogar "${household.name}" para ${purpose}. Tu perfil sigue siendo tuyo e independiente. Acepta aquí: ${link} (vence en ${INVITATION_DAYS} días).`,
+          params.phone as string,
+          `LUFT: ${inviter} te invitó al hogar "${params.householdName}" para ${purpose}. Tu perfil sigue siendo tuyo e independiente. Acepta aquí: ${params.link} (vence en ${INVITATION_DAYS} días).`,
         ),
       );
-    return {
-      invitation: this.invitationView(invitation),
-      link,
-      delivery,
-    };
+    return delivery;
+  }
+
+  async resendInvitations(user: AuthenticatedUser) {
+    const membership = await this.requireOwner(user.id);
+    const pending = await this.db.luft.householdInvitation.findMany({
+      where: {
+        householdId: membership.householdId,
+        status: 'PENDING',
+        expiresAt: { gt: new Date() },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+    const results: Array<{
+      id: string;
+      inviteeName: string | null;
+      link: string;
+      delivery: Array<{ channel: string; status: string }>;
+    }> = [];
+    for (const row of pending) {
+      const token = this.crypto.randomToken(32);
+      const updated = await this.db.luft.householdInvitation.update({
+        where: { id: row.id },
+        data: {
+          tokenHash: hashToken(token),
+          expiresAt: new Date(Date.now() + INVITATION_DAYS * 86_400_000),
+        },
+      });
+      const link = `${this.config.getOrThrow<string>('APP_URL').replace(/\/$/, '')}/invitacion/${token}`;
+      const contact = this.readInvitationContact(updated.contactCiphertext);
+      const delivery = await this.deliverInvitationMessage({
+        inviterFullName: user.fullName,
+        householdName: membership.household.name,
+        role: updated.role,
+        inviteeName: updated.inviteeName,
+        email: contact.email,
+        phone: contact.phone,
+        link,
+      });
+      results.push({
+        id: updated.id,
+        inviteeName: updated.inviteeName,
+        link,
+        delivery,
+      });
+    }
+    await this.audit.record({
+      actorUserId: user.id,
+      actorRole: user.role,
+      action: 'household.invitations.resent',
+      resource: 'Household',
+      resourceId: membership.householdId,
+      payload: { count: results.length },
+    });
+    return { resent: results.length, invitations: results };
   }
 
   async revokeInvitation(user: AuthenticatedUser, id: string) {
@@ -799,21 +981,42 @@ export class HouseholdService {
     return invitation;
   }
 
-  /** Public preview of an invitation: no identifiers, no contact data, no metrics. */
+  /** Preview of an invitation for the holder of its secret single-use token. */
   async invitationPreview(token: string) {
     const invitation = await this.invitationByToken(token);
-    const inviter = await this.db.identity.user.findUnique({
-      where: { id: invitation.invitedBy },
-      select: { fullName: true },
-    });
+    const [inviter, ownerSub] = await Promise.all([
+      this.db.identity.user.findUnique({
+        where: { id: invitation.invitedBy },
+        select: { fullName: true },
+      }),
+      this.liveSubscription(invitation.household.ownerUserId),
+    ]);
     const view = this.invitationView(invitation);
+    const contact =
+      view.status === 'PENDING'
+        ? this.readInvitationContact(invitation.contactCiphertext)
+        : {};
+    const pricePerSeatCOP = ownerSub
+      ? Number(ownerSub.pricePerSeatCOP)
+      : 600_000;
     return {
       status: view.status,
       householdName: invitation.household.name,
       inviterFirstName: firstName(inviter?.fullName),
+      inviterFullName: inviter?.fullName ?? firstName(inviter?.fullName),
       role: invitation.role,
       seatAssigned: invitation.seatAssigned,
       expiresAt: invitation.expiresAt,
+      pricePerSeatCOP,
+      termMonths: 6,
+      monthlyInstallmentCOP: Math.round(pricePerSeatCOP / 6),
+      prefill: contact.prefill
+        ? {
+            ...contact.prefill,
+            email: contact.email ?? null,
+            phone: contact.phone ?? null,
+          }
+        : null,
       consent: {
         kind: 'HOUSEHOLD_SHARING',
         version: CONSENT_VERSION,
@@ -839,6 +1042,8 @@ export class HouseholdService {
         accepted: z.literal(true),
         version: z.literal(CONSENT_VERSION),
         permissions: permissionsSchema.optional(),
+        promissoryAccepted: z.boolean().optional(),
+        chosenGoal: z.enum(['START', 'IMPROVE_SCORE']).optional(),
       })
       .strict()
       .parse(body);
@@ -930,8 +1135,96 @@ export class HouseholdService {
       role: invitation.role,
     });
     // A beneficiary gets a full, independent route of their own.
-    if (invitation.role === 'BENEFICIARY')
+    if (invitation.role === 'BENEFICIARY') {
+      const contact = this.readInvitationContact(invitation.contactCiphertext);
+      const requestedGoal =
+        input.chosenGoal ?? contact.prefill?.chosenGoal ?? undefined;
+      if (requestedGoal) {
+        const profile = await this.db.luft.financialProfile.findUnique({
+          where: { userId: user.id },
+        });
+        const state = readJourneyState(profile?.demographicAnswers);
+        let age: number | null = null;
+        if (state.birthDate) {
+          try {
+            const birthIso = parseBirthDate(
+              this.crypto.decrypt(state.birthDate),
+            );
+            if (birthIso) age = calculateAgeYears(birthIso);
+          } catch {
+            age = null;
+          }
+        } else if (contact.prefill?.birthDate) {
+          age = calculateAgeYears(contact.prefill.birthDate);
+          state.birthDate = this.crypto.encrypt(contact.prefill.birthDate);
+        }
+        const { goal: effectiveGoal } = enforceYouthAgeLimit(
+          requestedGoal,
+          age,
+        );
+        state.classification = {
+          goal: effectiveGoal,
+          creditExperience: 'NONE',
+          answeredAt: new Date().toISOString(),
+        };
+        await this.db.luft.financialProfile.upsert({
+          where: { userId: user.id },
+          create: {
+            userId: user.id,
+            primaryGoal: effectiveGoal,
+            existingHistory: false,
+            demographicAnswers: state as object,
+          },
+          update: {
+            primaryGoal: effectiveGoal,
+            demographicAnswers: state as object,
+          },
+        });
+      }
+      if (input.promissoryAccepted) {
+        const ownerSub = await this.liveSubscription(
+          invitation.household.ownerUserId,
+        );
+        const pricePerSeatCOP = ownerSub
+          ? Number(ownerSub.pricePerSeatCOP)
+          : 600_000;
+        const startifConsent = await this.db.startif.startifConsent.create({
+          data: {
+            userId: user.id,
+            kind: 'CREDIT_ORIGINATION_AND_REPORTING',
+            version: STARTIF_CONSENT_VERSION,
+            textSnapshot: FAMILY_PROMISSORY_CONSENT,
+            textHash: this.crypto.hash(FAMILY_PROMISSORY_CONSENT),
+            ipHash: metadata.ip ? this.crypto.hash(metadata.ip) : undefined,
+            userAgent: metadata.userAgent?.slice(0, 500),
+            deviceMeta: {
+              householdId: invitation.householdId,
+              invitationId: invitation.id,
+              paidByOwnerUserId: invitation.household.ownerUserId,
+              amountCOP: pricePerSeatCOP,
+              userPayableCOP: 0,
+            },
+          },
+        });
+        await this.audit.record({
+          actorUserId: user.id,
+          actorRole: user.role,
+          action: 'startif.family_promissory.signed',
+          resource: 'StartifConsent',
+          resourceId: startifConsent.id,
+          ip: metadata.ip,
+          payload: {
+            householdId: invitation.householdId,
+            invitationId: invitation.id,
+            amountCOP: pricePerSeatCOP,
+            termMonths: 6,
+            monthlyInstallmentCOP: Math.round(pricePerSeatCOP / 6),
+            userPayableCOP: 0,
+          },
+        });
+      }
       await this.routes.syncQuietly(user.id, 'household_joined');
+    }
     return this.board(user);
   }
 
