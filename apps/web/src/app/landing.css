@@ -352,7 +352,7 @@
 }
 
 .lp-route-card.is-desktop-expanded .lp-route-card-desc {
-  width: 320.11px;
+  width: 323px; /* 320,11 en el .fig + 3 px de tolerancia del motor de texto */
 }
 
 .lp-route-card.is-desktop-compact .lp-route-card-desc {
@@ -1391,6 +1391,8 @@
     flex-direction: row;
     height: 560px;
     gap: 12px;
+    width: calc(100% + 16px);
+    max-width: none;
     margin-right: -16px;
     padding-right: 16px;
     overflow-x: auto;
@@ -2863,5 +2865,19 @@
   }
   .lp-faq-sub {
     line-height: 21px;
+  }
+}
+
+/* Textos que en el .fig cambian según el tamaño: escritorio (1280) lleva un texto fijo
+   y tablet/mobile (≤1023) cambian con la ruta elegida. */
+.lp-only-compact {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .lp-only-wide {
+    display: none;
+  }
+  .lp-only-compact {
+    display: inline;
   }
 }

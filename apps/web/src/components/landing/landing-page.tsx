@@ -794,7 +794,10 @@ export function LandingPage() {
               <LuftySaluda className="lp-lufty-saluda" />
 
               <h2 className="lp-lufty-h2">{"Lufty va contigo\ntodo el camino."}</h2>
-              <p className="lp-lufty-lead">{LUFTY_LEAD_BY_ROUTE[route]}</p>
+              <p className="lp-lufty-lead">
+                <span className="lp-only-wide">{LUFTY_LEAD_BY_ROUTE.empezando}</span>
+                <span className="lp-only-compact">{LUFTY_LEAD_BY_ROUTE[route]}</span>
+              </p>
 
               <dl className="lp-lufty-dl">
                 <div className="lp-lufty-dl-row">
@@ -947,7 +950,10 @@ export function LandingPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/landing/lufty-salta-blanco.svg" alt="" className="lp-cta-lufty" aria-hidden="true" />
 
-            <h2 className="lp-cta-h2">{CTA_HEADING_BY_ROUTE[route]}</h2>
+            <h2 className="lp-cta-h2">
+              <span className="lp-only-wide">{CTA_HEADING_BY_ROUTE.crecer}</span>
+              <span className="lp-only-compact">{CTA_HEADING_BY_ROUTE[route]}</span>
+            </h2>
 
             <p className="lp-cta-lead lp-only-desktop">LUFT llega pronto a App Store y Google Play.</p>
             <p className="lp-cta-lead lp-only-compact">Descarga LUFT en App Store y Google Play.</p>
