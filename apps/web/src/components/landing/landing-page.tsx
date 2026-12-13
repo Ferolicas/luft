@@ -316,7 +316,10 @@ export function LandingPage() {
     setRoute(nextRoute);
     setActiveStep(0);
     // En mobile la ruta activa va primero en el carrusel del hero.
-    heroCardsRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+    // El orden cambia al re-renderizar: se vuelve al inicio cuando ya está reordenado.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      heroCardsRef.current?.scrollTo({ left: 0, behavior: "instant" as ScrollBehavior });
+    }));
     setHeroCard(0);
     if (stepsTrackRef.current) {
       stepsTrackRef.current.scrollTo({ left: 0, behavior: "instant" as ScrollBehavior });

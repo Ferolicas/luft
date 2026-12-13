@@ -2881,3 +2881,18 @@
     display: inline;
   }
 }
+
+/* Mobile: la ruta elegida va primero en el carrusel (como en el .fig) */
+@media (max-width: 767px) {
+  .lp-hero-cards .lp-route-card.is-route-active {
+    order: -1;
+  }
+}
+
+/* Mobile: "Quiero crecer" tiene 4 líneas de descripción, el celular baja 24 px (660 en el .fig) */
+@media (max-width: 767px) {
+  .lp-hero-cards .lp-route-card--crecer.is-route-active .lp-hero-phone,
+  .lp-hero-cards .lp-route-card--crecer.is-route-inactive .lp-hero-phone {
+    top: 312px;
+  }
+}
