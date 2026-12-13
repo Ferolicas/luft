@@ -10,8 +10,8 @@ test("landing follows the Figma design and switches route", async ({ page }) => 
   await expect(page.getByRole("heading", { level: 2, name: /Ya tienes historial/i })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: /Tu siguiente nivel/i })).toBeAttached();
 
-  // FAQ items toggle.
-  const faq = page.locator(".lp-faq-columns .lp-faq-trigger").first();
+  // FAQ: acordeón, la primera pregunta viene abierta y se contrae al tocarla.
+  const faq = page.locator(".lp-faq-trigger").first();
   await expect(faq).toHaveAttribute("aria-expanded", "true");
   await faq.click();
   await expect(faq).toHaveAttribute("aria-expanded", "false");

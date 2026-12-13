@@ -421,11 +421,15 @@ Operation panel and partner portals in `apps/web`. They keep the panel language 
 
 ## Public landing (`/`)
 
-- Pixel-exact implementation of `LUFT LANDING PAGE.fig` (Desktop 1280, Tablet 768, Mobile 390; routes "Estoy empezando" / "Quiero crecer").
-- Files: `apps/web/src/app/page.tsx` (server wrapper, registers `ServiceWorker`), `components/landing/landing-page.tsx` (client component: route state, hero hover/tap cards, steps carousel with scroll-snap + dots + arrow keys, FAQ accordions), `components/landing/icons.tsx` (SVG paths exported from the .fig), `app/landing.css` (every rule prefixed `lp-`, DM Sans via `--font-dm-sans`).
-- Assets: `apps/web/public/landing/*.png` (original uncompressed app screens from the .fig).
-- Sections: header, hero, `#como-funciona`, `#escalones`, Lufty, `#tus-datos`, `#preguntas`, `#descarga`, footer. No API calls; store badges are "coming soon" and link to `/empezar`. Legal routes are untouched.
-- Covered by `e2e/public.spec.ts` (route switch, FAQ toggle, mobile carousel).
+- Implementación del `LUFT LANDING.fig` (revisión 2026-12-09: Desktop 1280, Tablet 768, Mobile 390; rutas "Estoy empezando" / "Quiero crecer"). Verificada con Chrome headless contra un render del propio .fig (textos, medidas y alturas de página dentro de ±5 px en los 6 frames).
+- Archivos: `app/page.tsx` (envoltorio servidor: registra `ServiceWorker` y carga **DM Sans con eje de tamaño óptico `opsz`** + Inter 400 solo para el selector de ruta; sin `opsz` los títulos grandes salen ~10 % más anchos que en Figma), `components/landing/landing-page.tsx` (cliente: ruta activa, tarjetas del hero, carrusel de pasos, acordeón FAQ, animaciones por scroll), `components/landing/fig-icons.tsx` y `lufty-saluda.tsx` (SVG exportados del .fig), `app/landing.css` (todo con prefijo `lp-`).
+- Assets: `public/landing/*.png` (pantallas de la app) y `public/landing/*.svg` (logo azul/blanco, Lufty, ilustración del FAQ) exportados del .fig con medidas exactas; los SVG de Lufty/FAQ son vectores, no imágenes rasterizadas.
+- Navbar: fija arriba (`position: fixed`) con efecto glass (fondo 72 % + `backdrop-filter`). En escritorio el botón dice "Ingresar" (→ `/login`); en tablet/mobile "Descargar la app" / "Descargar".
+- Hero: desktop = hover expande una tarjeta y la otra se compacta con el celular girado; tablet = 418 / 270 px, tocar la compacta cambia de ruta; mobile = carrusel horizontal con scroll-snap (la ruta activa va primero) y puntos.
+- Animaciones (ligadas al scroll, sin re-render, desactivadas con `prefers-reduced-motion`): los celulares de "Empiezas desde cero…" suben uno tras otro (`--lp-rise`), los escalones de "Cada cuota a tiempo…" crecen en secuencia y Lufty aparece al final (`--lp-grow`, `--lp-top`), y la mano de Lufty en "va contigo de la mano" saluda en bucle (`.lp-lufty-hand`).
+- FAQ: acordeón de una pregunta abierta a la vez; las 6 preguntas reales son las de los nombres de instancia del .fig (el .fig solo trae el texto de la primera, el resto dice "¿Pregunta frecuente?").
+- Pie: columnas Producto / Confianza / Ayuda; "Escríbenos" → `mailto:soporte@luft.com.co`, "Centro de ayuda" → `#preguntas`, Términos/Privacidad/Cookies → `/legal/*`.
+- Cubierta por `e2e/public.spec.ts` (cambio de ruta, FAQ, carrusel mobile).
 
 ## Entrega 2026-12: LUFT Family, LUFT Senior, Prueba Gratuita y Validación de Edad (`LUFT FAMILY.fig`, `LUFT SENIOR (1).fig`)
 

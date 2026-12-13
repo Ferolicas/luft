@@ -1,22 +1,18 @@
 "use client";
 
-import { type KeyboardEvent, type MouseEvent, useRef, useState } from "react";
+import { type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from "react";
 import {
   AppleStoreIcon,
-  ChipArrowIcon,
-  ChipCheckIcon,
-  FaqChevronIcon,
   FlagAchievementIcon,
   FlameAchievementIcon,
   GooglePlayStoreIcon,
   HeroArrowIcon,
-  LuftLogoMark,
-  LuftyMascot,
   MedalAchievementIcon,
   ShieldOutlineIcon,
-  SyncComparisonIcon,
   VerifiedUserShieldIcon,
 } from "./icons";
+import { AddIcon, BalanceIcon, ChipCheckGlyph, ShieldCheckIcon } from "./fig-icons";
+import { LuftySaluda } from "./lufty-saluda";
 
 type RouteKey = "empezando" | "crecer";
 
@@ -57,7 +53,7 @@ const STEPS_BY_ROUTE: Record<RouteKey, { heading: string; steps: StepItem[] }> =
         num: "4",
         title: "Paga a tiempo y sube",
         description: "Cada cuota cuenta. Al terminar, tu historial ya habla bien de ti.",
-        image: "/landing/empezando-paso-4.png",
+        image: "/landing/empezando-paso-4-v2.png",
         alt: "Resumen de tu plata en diciembre y progreso de pagos en LUFT",
       },
     ],
@@ -257,24 +253,61 @@ export function LandingPage() {
   const [route, setRoute] = useState<RouteKey>("empezando");
   const [hoveredHero, setHoveredHero] = useState<RouteKey | null>(null);
   const [activeStep, setActiveStep] = useState(0);
-  const [openDesktopFaq, setOpenDesktopFaq] = useState<boolean[]>([
-    true,
-    true,
-    true,
-    true,
-    true,
-    true,
-  ]);
-  const [openMobileFaq, setOpenMobileFaq] = useState<boolean[]>([
-    true,
-    false,
-    false,
-    false,
-    false,
-    false,
-  ]);
+  const [openFaq, setOpenFaq] = useState(0);
 
   const stepsTrackRef = useRef<HTMLDivElement | null>(null);
+  const heroCardsRef = useRef<HTMLDivElement | null>(null);
+  const stepsSectionRef = useRef<HTMLElement | null>(null);
+  const escalonesSectionRef = useRef<HTMLElement | null>(null);
+  const [heroCard, setHeroCard] = useState(0);
+
+  /* Animaciones ligadas al scroll:
+     · "Empiezas desde cero…": los celulares suben uno tras otro, del primero al último.
+     · "Cada cuota a tiempo…": cada escalón crece en secuencia y al final llega Lufty arriba.
+     Todo se calcula con transform/clip-path vía variables CSS (sin re-render). */
+  useEffect(() => {
+    const steps = stepsSectionRef.current;
+    const stairs = escalonesSectionRef.current;
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+
+    const apply = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      if (steps) {
+        const r = steps.getBoundingClientRect();
+        const p = reduce ? 1 : clamp((vh * 0.92 - r.top) / (Math.min(r.height, vh) * 0.7));
+        steps.querySelectorAll<HTMLElement>(".lp-step-card").forEach((card, i) => {
+          const start = i * 0.18;
+          card.style.setProperty("--lp-rise", String(ease(clamp((p - start) / 0.46))));
+        });
+      }
+      if (stairs) {
+        const r = stairs.getBoundingClientRect();
+        const p = reduce ? 1 : clamp((vh * 0.88 - r.top) / (Math.min(r.height, vh) * 0.75));
+        stairs.querySelectorAll<HTMLElement>(".lp-stair-col-desktop, .lp-stair-col-compact").forEach((col) => {
+          const index = Number(col.dataset.step ?? "0");
+          const start = index * 0.1;
+          col.style.setProperty("--lp-grow", String(ease(clamp((p - start) / 0.34))));
+        });
+        stairs.style.setProperty("--lp-top", String(ease(clamp((p - 0.7) / 0.25))));
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+
+    apply();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [route]);
 
   const desktopExpandedCard: RouteKey = hoveredHero ?? "empezando";
   const currentStepsData = STEPS_BY_ROUTE[route];
@@ -282,6 +315,9 @@ export function LandingPage() {
   const selectRoute = (nextRoute: RouteKey) => {
     setRoute(nextRoute);
     setActiveStep(0);
+    // En mobile la ruta activa va primero en el carrusel del hero.
+    heroCardsRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+    setHeroCard(0);
     if (stepsTrackRef.current) {
       stepsTrackRef.current.scrollTo({ left: 0, behavior: "instant" as ScrollBehavior });
     }
@@ -307,6 +343,15 @@ export function LandingPage() {
     }
     selectRoute(cardRoute);
     scrollToStepsSection();
+  };
+
+  const handleHeroScroll = () => {
+    const track = heroCardsRef.current;
+    if (!track || window.innerWidth >= 768) return;
+    const card = track.querySelector<HTMLElement>(".lp-route-card");
+    const step = (card?.offsetWidth ?? 300) + 12;
+    const next = Math.min(1, Math.max(0, Math.round(track.scrollLeft / step)));
+    if (next !== heroCard) setHeroCard(next);
   };
 
   const scrollToStepIndex = (index: number) => {
@@ -351,14 +396,6 @@ export function LandingPage() {
     }
   };
 
-  const toggleDesktopFaq = (index: number) => {
-    setOpenDesktopFaq((prev) => prev.map((open, i) => (i === index ? !open : open)));
-  };
-
-  const toggleMobileFaq = (index: number) => {
-    setOpenMobileFaq((prev) => prev.map((open, i) => (i === index ? !open : open)));
-  };
-
   return (
     <div className="lp-root">
       {/* ====================================================================
@@ -367,7 +404,8 @@ export function LandingPage() {
       <header className="lp-header">
         <div className="lp-header-inner">
           <a href="#" className="lp-logo-link" aria-label="LUFT Inicio">
-            <LuftLogoMark />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/landing/logo-azul.svg" alt="" className="lp-logo-img" width={357} height={93} />
           </a>
 
           <nav className="lp-header-nav" aria-label="Navegación principal">
@@ -378,7 +416,10 @@ export function LandingPage() {
             ))}
           </nav>
 
-          <a href="#descarga" className="lp-btn-primary">
+          <a href="/login" className="lp-btn-primary lp-only-desktop">
+            Ingresar
+          </a>
+          <a href="#descarga" className="lp-btn-primary lp-only-compact">
             <span className="lp-btn-label-desktop">Descargar la app</span>
             <span className="lp-btn-label-mobile">Descargar</span>
           </a>
@@ -402,9 +443,13 @@ export function LandingPage() {
               </p>
             </div>
 
+            <div className="lp-hero-cards-wrap">
+            <p className="lp-hero-cards-label">Elige tu ruta</p>
             <div
+              ref={heroCardsRef}
               className="lp-hero-cards"
               onMouseLeave={() => setHoveredHero(null)}
+              onScroll={handleHeroScroll}
             >
               {/* Ruta 1: Estoy empezando */}
               <article
@@ -443,7 +488,7 @@ export function LandingPage() {
                 <figure className="lp-hero-phone" aria-hidden="true">
                   <div className="lp-hero-phone-screen lp-hero-phone-screen--empezando">
                     <img
-                      src="/landing/hero-empezando.png"
+                      src="/landing/hero-empezando-v2.png"
                       alt=""
                       className="lp-hero-phone-img lp-hero-phone-img--empezando-desktop"
                       loading="eager"
@@ -500,6 +545,12 @@ export function LandingPage() {
               </article>
             </div>
 
+            <div className="lp-hero-dots" aria-hidden="true">
+              <span className={`lp-hero-dot${heroCard === 0 ? " is-active" : ""}`} />
+              <span className={`lp-hero-dot${heroCard === 1 ? " is-active" : ""}`} />
+            </div>
+            </div>
+
             <div className="lp-hero-bottom">
               <div className="lp-store-row lp-only-desktop">
                 <DesktopStoreBadges tone="dark" />
@@ -520,7 +571,7 @@ export function LandingPage() {
         {/* ==================================================================
             3. CÓMO FUNCIONA
             ================================================================== */}
-        <section id="como-funciona" className="lp-steps-section">
+        <section id="como-funciona" ref={stepsSectionRef} className="lp-steps-section">
           <div className="lp-steps-inner">
             <div className="lp-steps-header">
               <h2 className="lp-steps-h2">{currentStepsData.heading}</h2>
@@ -598,7 +649,7 @@ export function LandingPage() {
         {/* ==================================================================
             4. ESCALONES
             ================================================================== */}
-        <section id="escalones" className="lp-escalones-section">
+        <section id="escalones" ref={escalonesSectionRef} className="lp-escalones-section">
           <div className="lp-escalones-inner">
             {/* Desktop 2-column composition */}
             <div className="lp-escalones-desktop">
@@ -623,12 +674,14 @@ export function LandingPage() {
                 </div>
 
                 <div className="lp-staircase-desktop">
-                  <LuftyMascot variant="perched" className="lp-perched-lufty" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/landing/lufty-celebra-blanco.svg" alt="" className="lp-perched-lufty" />
 
                   {DESKTOP_STAIRCASE.map((bar) => (
                     <div
                       key={bar.num}
                       className="lp-stair-col-desktop"
+                      data-step={bar.num - 1}
                       style={{ left: `${bar.left}px`, height: `${bar.height}px` }}
                     >
                       <div className={`lp-stair-bar lp-stair-bar--${bar.tone}`}>
@@ -664,7 +717,7 @@ export function LandingPage() {
 
               <div className="lp-staircase-compact" aria-hidden="true">
                 {DESKTOP_STAIRCASE.map((bar) => (
-                  <div key={bar.num} className="lp-stair-col-compact">
+                  <div key={bar.num} className="lp-stair-col-compact" data-step={bar.num - 1}>
                     <div
                       className={`lp-stair-bar-compact lp-stair-bar-compact--${bar.num} lp-stair-bar--${bar.tone}`}
                     >
@@ -706,59 +759,55 @@ export function LandingPage() {
         <section className="lp-lufty-section">
           <div className="lp-lufty-inner">
             <div className="lp-lufty-visual">
-              <div className="lp-lufty-phone-back">
-                <div className="lp-lufty-phone-screen">
+              <figure className="lp-phone lp-phone--back">
+                <div className="lp-phone-screen">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/landing/lufty-progreso.png"
-                    alt="Progreso en LUFT con rachas, puntos y medallas"
+                    src="/landing/lufty-progreso-v2.png"
+                    alt="Progreso en LUFT con rachas, nivel e insignias"
                     loading="lazy"
                   />
                 </div>
-              </div>
+              </figure>
 
-              <div className="lp-lufty-phone-front">
-                <div className="lp-lufty-phone-screen">
+              <figure className="lp-phone lp-phone--front">
+                <div className="lp-phone-screen">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/landing/lufty-inicio.png"
+                    src="/landing/lufty-inicio-v2.png"
                     alt="Inicio de LUFT con los tips diarios de Lufty y tu ruta"
                     loading="lazy"
                   />
                 </div>
-              </div>
+              </figure>
 
               <div className="lp-lufty-bubble lp-lufty-bubble--top">
-                Usa menos del 30 % de tu cupo. Mantener su uso bajo muestra que manejas bien tu crédito.
+                <p>Usa menos del 30 % de tu cupo. Mantener su uso bajo muestra que manejas bien tu crédito.</p>
               </div>
 
               <div className="lp-lufty-bubble lp-lufty-bubble--bottom">
-                Muchos empiezan aquí. Te mostraré cómo subirlo paso a paso.
+                <p>Muchos empiezan aquí. Te mostraré cómo subirlo paso a paso.</p>
               </div>
             </div>
 
             <div className="lp-lufty-copy">
-              <LuftyMascot variant="section" className="lp-lufty-mascot-section" />
+              <LuftySaluda className="lp-lufty-saluda" />
 
               <h2 className="lp-lufty-h2">{"Lufty va contigo\ntodo el camino."}</h2>
               <p className="lp-lufty-lead">{LUFTY_LEAD_BY_ROUTE[route]}</p>
 
               <dl className="lp-lufty-dl">
                 <div className="lp-lufty-dl-row">
-                  <dt className="lp-lufty-dt">Un tip cada día</dt>
-                  <dd className="lp-lufty-dd">
-                    Consejos cortos sobre tu cupo, tus pagos y tu plata.
-                  </dd>
+                  <dt className="lp-lufty-dt">Tips para tus finanzas</dt>
+                  <dd className="lp-lufty-dd">Consejos para manejar tu plata, siempre actualizados.</dd>
                 </div>
                 <div className="lp-lufty-dl-row">
                   <dt className="lp-lufty-dt">Rachas y medallas</dt>
-                  <dd className="lp-lufty-dd">
-                    Tu constancia se ve: mantén tu racha y gana medallas.
-                  </dd>
+                  <dd className="lp-lufty-dd">Tu constancia se ve: mantén tu racha y gana medallas.</dd>
                 </div>
                 <div className="lp-lufty-dl-row">
-                  <dt className="lp-lufty-dt">Tu año en resumen</dt>
-                  <dd className="lp-lufty-dd">
-                    Al cierre, un recuento de tus cuotas, tu score, tus cursos y tus logros.
-                  </dd>
+                  <dt className="lp-lufty-dt">Tu recorrido en resumen</dt>
+                  <dd className="lp-lufty-dd">Un recuento de tus cuotas, tu score, tus cursos y tus logros.</dd>
                 </div>
               </dl>
             </div>
@@ -769,81 +818,72 @@ export function LandingPage() {
             6. TUS DATOS
             ================================================================== */}
         <section id="tus-datos" className="lp-datos-section">
-          <div className="lp-datos-inner">
-            <div className="lp-datos-card">
-              <div className="lp-datos-header">
-                <VerifiedUserShieldIcon className="lp-datos-shield" />
-                <h2 className="lp-datos-h2">
-                  {"Tus datos son tuyos.\nTus decisiones también."}
-                </h2>
-              </div>
+          <div className="lp-datos-card">
+            <div className="lp-datos-header">
+              <ShieldCheckIcon className="lp-datos-shield" />
+              <h2 className="lp-datos-h2">{"Tus datos son tuyos.\nTus decisiones también."}</h2>
+            </div>
 
-              <div className="lp-datos-grid">
-                {/* Compromiso 1 */}
-                <article className="lp-datos-item">
-                  <div className="lp-datos-illustration" aria-hidden="true">
-                    <div className="lp-datos-chips">
-                      <span className="lp-chip-white">
-                        <span className="lp-chip-icon-circle">
-                          <ChipCheckIcon />
-                        </span>
-                        <span>Datacrédito</span>
+            <div className="lp-datos-grid">
+              <article className="lp-datos-item">
+                <div className="lp-datos-illustration" aria-hidden="true">
+                  <div className="lp-datos-sources">
+                    <span className="lp-chip-source">
+                      <span className="lp-chip-source-icon">
+                        <ChipCheckGlyph />
                       </span>
-                      <span className="lp-chip-white">
-                        <span className="lp-chip-icon-circle">
-                          <ChipCheckIcon />
-                        </span>
-                        <span>TransUnion</span>
+                      <span>Datacrédito</span>
+                    </span>
+                    <span className="lp-chip-source">
+                      <span className="lp-chip-source-icon">
+                        <ChipCheckGlyph />
                       </span>
-                      <span className="lp-chip-bright">
-                        <span className="lp-chip-bright-circle">
-                          <ChipArrowIcon />
-                        </span>
-                        <span>Tu puntaje</span>
+                      <span>TransUnion</span>
+                    </span>
+                  </div>
+                </div>
+                <h3 className="lp-datos-h3">Puntaje con fuentes reales</h3>
+                <p className="lp-datos-desc">
+                  Consultamos tu historial en<br className="lp-br-keep" /> Datacrédito y TransUnion para que<br className="lp-br-keep" /> conozcas tu situación crediticia y<br className="lp-br-keep" /> comprendas mejor tu puntaje.
+                </p>
+              </article>
+
+              <article className="lp-datos-item">
+                <div className="lp-datos-illustration" aria-hidden="true">
+                  <div className="lp-permission-box">
+                    <span className="lp-permission-label">Compartir mi perfil</span>
+                    <span className="lp-switch-off">
+                      <span className="lp-switch-knob" />
+                    </span>
+                  </div>
+                </div>
+                <h3 className="lp-datos-h3">Tú tienes el control</h3>
+                <p className="lp-datos-desc">
+                  Cada autorización se pide de forma<br className="lp-br-keep" /> explícita y nunca viene marcada por<br className="lp-br-keep" /> defecto. Siempre puedes ver qué<br className="lp-br-keep" /> compartes.
+                </p>
+              </article>
+
+              <article className="lp-datos-item">
+                <div className="lp-datos-illustration" aria-hidden="true">
+                  <div className="lp-match-box">
+                    <div className="lp-match-text">
+                      <span className="lp-match-label">Cumples 2 de 3 criterios</span>
+                      <span className="lp-match-bars">
+                        <span className="lp-match-bar is-on" />
+                        <span className="lp-match-bar is-on" />
+                        <span className="lp-match-bar" />
                       </span>
                     </div>
+                    <span className="lp-match-icon">
+                      <BalanceIcon />
+                    </span>
                   </div>
-                  <h3 className="lp-datos-h3">Puntaje con fuentes reales</h3>
-                  <p className="lp-datos-desc">
-                    Leemos tu historial en Datacrédito y TransUnion, las centrales de riesgo del país.
-                  </p>
-                </article>
-
-                {/* Compromiso 2 */}
-                <article className="lp-datos-item">
-                  <div className="lp-datos-illustration" aria-hidden="true">
-                    <div className="lp-permission-box">
-                      <span className="lp-permission-label">Compartir mi perfil</span>
-                      <span className="lp-switch-off">
-                        <span className="lp-switch-knob" />
-                      </span>
-                    </div>
-                    <span className="lp-datos-note">Apagado hasta que tú lo enciendas</span>
-                  </div>
-                  <h3 className="lp-datos-h3">Nada se comparte sin tu permiso</h3>
-                  <p className="lp-datos-desc">
-                    Cada autorización se pide de forma explícita y nunca viene marcada por defecto. Siempre puedes ver qué compartes.
-                  </p>
-                </article>
-
-                {/* Compromiso 3 */}
-                <article className="lp-datos-item">
-                  <div className="lp-datos-illustration" aria-hidden="true">
-                    <div className="lp-datos-chips">
-                      <span className="lp-chip-white lp-chip-white--plain">Tu perfil</span>
-                      <SyncComparisonIcon className="lp-sync-icon" />
-                      <span className="lp-chip-white lp-chip-white--plain">
-                        Criterios de la entidad
-                      </span>
-                    </div>
-                    <span className="lp-datos-note">La decisión es de la entidad</span>
-                  </div>
-                  <h3 className="lp-datos-h3">Sin promesas de aprobación</h3>
-                  <p className="lp-datos-desc">
-                    Comparamos tu perfil con los criterios que cada entidad publicó. No es una oferta ni una aprobación: la decisión final es de la entidad.
-                  </p>
-                </article>
-              </div>
+                </div>
+                <h3 className="lp-datos-h3">Conoce tus posibilidades</h3>
+                <p className="lp-datos-desc">
+                  Comparamos tu perfil con los<br className="lp-br-keep" /> criterios de distintas entidades<br className="lp-br-keep" /> financieras para ayudarte a explorar<br className="lp-br-keep" /> tus opciones.
+                </p>
+              </article>
             </div>
           </div>
         </section>
@@ -853,72 +893,48 @@ export function LandingPage() {
             ================================================================== */}
         <section id="preguntas" className="lp-faq-section">
           <div className="lp-faq-inner">
-            <h2 className="lp-faq-h2">Preguntas frecuentes</h2>
-
-            {/* Desktop & Tablet 2 Columns */}
-            <div className="lp-faq-columns">
-              <div className="lp-faq-col">
-                {[0, 1, 2].map((index) => {
-                  const item = FAQ_ITEMS[index]!;
-                  const isOpen = openDesktopFaq[index] ?? true;
-                  return (
-                    <div key={item.question} className="lp-faq-item">
-                      <button
-                        type="button"
-                        className="lp-faq-trigger"
-                        aria-expanded={isOpen}
-                        onClick={() => toggleDesktopFaq(index)}
-                      >
-                        <span className="lp-faq-question">{item.question}</span>
-                        <FaqChevronIcon open={isOpen} />
-                      </button>
-                      {isOpen ? <p className="lp-faq-answer">{item.answer}</p> : null}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="lp-faq-col">
-                {[3, 4, 5].map((index) => {
-                  const item = FAQ_ITEMS[index]!;
-                  const isOpen = openDesktopFaq[index] ?? true;
-                  return (
-                    <div key={item.question} className="lp-faq-item">
-                      <button
-                        type="button"
-                        className="lp-faq-trigger"
-                        aria-expanded={isOpen}
-                        onClick={() => toggleDesktopFaq(index)}
-                      >
-                        <span className="lp-faq-question">{item.question}</span>
-                        <FaqChevronIcon open={isOpen} />
-                      </button>
-                      {isOpen ? <p className="lp-faq-answer">{item.answer}</p> : null}
-                    </div>
-                  );
-                })}
-              </div>
+            <div className="lp-faq-header">
+              <h2 className="lp-faq-h2">Preguntas frecuentes</h2>
+              <p className="lp-faq-sub">Lo que más nos preguntan antes de empezar. ¿No ves tu duda? Escríbenos.</p>
             </div>
 
-            {/* Mobile 1 Column */}
-            <div className="lp-faq-col lp-faq-col--mobile">
-              {FAQ_ITEMS.map((item, index) => {
-                const isOpen = openMobileFaq[index] ?? false;
-                return (
-                  <div key={item.question} className="lp-faq-item">
-                    <button
-                      type="button"
-                      className="lp-faq-trigger"
-                      aria-expanded={isOpen}
-                      onClick={() => toggleMobileFaq(index)}
-                    >
-                      <span className="lp-faq-question">{item.question}</span>
-                      <FaqChevronIcon open={isOpen} />
-                    </button>
-                    {isOpen ? <p className="lp-faq-answer">{item.answer}</p> : null}
-                  </div>
-                );
-              })}
+            <div className="lp-faq-panel">
+              <div className="lp-faq-list">
+                {FAQ_ITEMS.map((item, index) => {
+                  const isOpen = openFaq === index;
+                  return (
+                    <div key={item.question} className={`lp-faq-item${isOpen ? " is-open" : ""}`}>
+                      <button
+                        type="button"
+                        className="lp-faq-trigger"
+                        aria-expanded={isOpen}
+                        aria-controls={`lp-faq-answer-${index}`}
+                        onClick={() => setOpenFaq(isOpen ? -1 : index)}
+                      >
+                        <span className="lp-faq-question">{item.question}</span>
+                        <span className="lp-faq-toggle" aria-hidden="true">
+                          <AddIcon className="lp-faq-toggle-plus" />
+                          <span className="lp-faq-toggle-minus" />
+                        </span>
+                      </button>
+                      <div id={`lp-faq-answer-${index}`} className="lp-faq-answer-wrap" role="region">
+                        <div className="lp-faq-answer-inner">
+                          <p className="lp-faq-answer">{item.answer}</p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="lp-faq-art" aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/landing/faq-bento-tall.svg" alt="" className="lp-faq-art-img lp-faq-art-img--tall" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/landing/faq-bento-wide.svg" alt="" className="lp-faq-art-img lp-faq-art-img--wide" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/landing/faq-bento-compact.svg" alt="" className="lp-faq-art-img lp-faq-art-img--compact" />
+              </div>
             </div>
           </div>
         </section>
@@ -927,26 +943,20 @@ export function LandingPage() {
             8. DESCARGA (BOTTOM CTA)
             ================================================================== */}
         <section id="descarga" className="lp-cta-section">
-          <div className="lp-cta-inner">
-            <div className="lp-cta-banner">
-              <LuftyMascot variant="cta-desktop" className="lp-cta-mascot-desktop" />
-              <LuftyMascot variant="cta-compact" className="lp-cta-mascot-compact" />
+          <div className="lp-cta-banner">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/landing/lufty-salta-blanco.svg" alt="" className="lp-cta-lufty" aria-hidden="true" />
 
-              <h2 className="lp-cta-h2">{CTA_HEADING_BY_ROUTE[route]}</h2>
+            <h2 className="lp-cta-h2">{CTA_HEADING_BY_ROUTE[route]}</h2>
 
-              <p className="lp-cta-lead lp-only-desktop">
-                LUFT llega pronto a App Store y Google Play.
-              </p>
-              <p className="lp-cta-lead lp-only-compact">
-                Descarga LUFT en App Store y Google Play.
-              </p>
+            <p className="lp-cta-lead lp-only-desktop">LUFT llega pronto a App Store y Google Play.</p>
+            <p className="lp-cta-lead lp-only-compact">Descarga LUFT en App Store y Google Play.</p>
 
-              <div className="lp-cta-stores lp-only-desktop">
-                <DesktopStoreBadges tone="light" />
-              </div>
-              <div className="lp-cta-stores lp-only-compact">
-                <CompactStoreBadges tone="light" />
-              </div>
+            <div className="lp-cta-stores lp-only-desktop">
+              <DesktopStoreBadges tone="light" />
+            </div>
+            <div className="lp-cta-stores lp-only-compact">
+              <CompactStoreBadges tone="light" />
             </div>
           </div>
         </section>
@@ -958,24 +968,53 @@ export function LandingPage() {
       <footer className="lp-footer">
         <div className="lp-footer-inner">
           <div className="lp-footer-top">
-            <a href="#" className="lp-logo-link" aria-label="LUFT Inicio">
-              <LuftLogoMark />
-            </a>
+            <div className="lp-footer-brand">
+              <a href="#" className="lp-logo-link" aria-label="LUFT Inicio">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/landing/logo-blanco.svg" alt="" className="lp-footer-logo" width={357} height={93} />
+              </a>
+              <p className="lp-footer-tagline">
+                Tu historial crediticio, paso a paso. Aprende, paga a tiempo y sube de nivel.
+              </p>
+              <div className="lp-footer-stores">
+                <CompactStoreBadges tone="light" />
+              </div>
+            </div>
 
-            <nav className="lp-footer-nav" aria-label="Navegación pie de página">
-              {NAV_LINKS.map((item) => (
-                <a key={item.href} href={item.href} className="lp-footer-link">
-                  {item.label}
-                </a>
-              ))}
+            <nav className="lp-footer-columns" aria-label="Navegación pie de página">
+              <div className="lp-footer-col">
+                <p className="lp-footer-col-title">Producto</p>
+                <a href="#como-funciona" className="lp-footer-link">Cómo funciona</a>
+                <a href="#escalones" className="lp-footer-link">Escalones</a>
+                <a href="#preguntas" className="lp-footer-link">Preguntas frecuentes</a>
+              </div>
+              <div className="lp-footer-col">
+                <p className="lp-footer-col-title">Confianza</p>
+                <a href="#tus-datos" className="lp-footer-link">Tus datos</a>
+                <a href="/legal/privacidad" className="lp-footer-link">Privacidad</a>
+                <a href="/legal/terminos" className="lp-footer-link">Términos y condiciones</a>
+              </div>
+              <div className="lp-footer-col">
+                <p className="lp-footer-col-title">Ayuda</p>
+                <a href="mailto:soporte@luft.com.co" className="lp-footer-link">Escríbenos</a>
+                <a href="#preguntas" className="lp-footer-link">Centro de ayuda</a>
+                <a href="#descarga" className="lp-footer-link">Descarga la app</a>
+              </div>
             </nav>
           </div>
 
-          <div className="lp-footer-legal">
-            <p>
-              Las cifras de las pantallas son ejemplos ilustrativos. Tus cuotas y tu puntaje dependen de tu caso.
-            </p>
-            <p>© 2026 LUFT · Información legal y de la entidad: pendiente de publicar.</p>
+          <hr className="lp-footer-divider" />
+
+          <div className="lp-footer-bottom">
+            <div className="lp-footer-legal">
+              <p>© 2026 LUFT · Información legal y de la entidad: pendiente de publicar.</p>
+              <p>Las cifras de las pantallas son ejemplos ilustrativos. Tus cuotas y tu puntaje dependen de tu caso.</p>
+            </div>
+            <div className="lp-footer-legal-links">
+              <a href="/legal/terminos" className="lp-footer-legal-link">Términos</a>
+              <a href="/legal/privacidad" className="lp-footer-legal-link">Privacidad</a>
+              <a href="/legal/privacidad" className="lp-footer-legal-link">Cookies</a>
+            </div>
           </div>
         </div>
       </footer>
