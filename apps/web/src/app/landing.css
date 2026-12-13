@@ -248,10 +248,10 @@
 .lp-hero-h1 {
   max-width: 668.5px;
   flex-shrink: 0;
-  font-size: 67.84px;
+  font-size: 64px;
   font-weight: 700;
   line-height: 66.48px;
-  letter-spacing: -0.0539em;
+  letter-spacing: -0.03em;
   color: var(--lp-neutral-900);
 }
 
@@ -623,11 +623,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* Etiquetas del selector de ruta: Inter 12 px / 400, tal como están en el .fig */
-  font-family: var(--font-inter-landing), Inter, "DM Sans", sans-serif;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 18px;
+  /* Etiquetas del selector de ruta: DM Sans 500 / 14 px (el ancho medido por Figma, 117,36 px, solo coincide con esto) */
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18.2px;
   color: var(--lp-neutral-600);
   transition: background-color 0.18s ease, color 0.18s ease;
 }
@@ -759,6 +758,8 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  /* En el .fig este bloque mide 1177,6 px (el gráfico termina en x = 1225,6) */
+  max-width: 1177.625px;
 }
 
 .lp-escalones-left {
@@ -1641,7 +1642,7 @@
 .lp-lufty-bubble {
   position: absolute;
   width: 290px;
-  padding: 20px 16px;
+  padding: 16px 20px;
   border: 1px solid var(--lp-neutral-200);
   border-radius: 20px;
   background-color: var(--lp-neutral-0);
@@ -1903,7 +1904,7 @@
 }
 
 .lp-permission-box {
-  padding: 20px 16px;
+  padding: 16px 20px;
   border-radius: 16px;
   background-color: var(--lp-neutral-0);
   display: flex;
@@ -1939,7 +1940,7 @@
 }
 
 .lp-match-box {
-  padding: 20px 16px;
+  padding: 16px 20px;
   border-radius: 16px;
   background-color: var(--lp-neutral-0);
   display: flex;
@@ -2092,6 +2093,8 @@
 
 .lp-faq-question {
   flex: 1 1 auto;
+  /* 2 px de tolerancia: el motor de texto de Figma mide algunas líneas ~1 % más cortas que el navegador */
+  margin-right: -2px;
   font-size: 18px;
   font-weight: 700;
   line-height: 1.35;
@@ -2400,6 +2403,9 @@
     top: 0;
     width: 269px;
     height: 582.8px;
+  }
+  .lp-lufty-bubble {
+    border: 0;
   }
   .lp-lufty-bubble--top {
     left: 262px;
@@ -2731,5 +2737,131 @@
   .lp-route-card-desc,
   .lp-hero-phone {
     transition-duration: 0.01ms;
+  }
+}
+
+/* ============================================================================
+   ALTURAS DE LÍNEA REDONDEADAS (Figma redondea cada línea a píxeles enteros:
+   44 px × 1,1 = 48 px, 18 px × 1,4 = 25 px…). Evita que la página se alargue
+   unos píxeles por bloque respecto del diseño.
+   ============================================================================ */
+
+.lp-steps-h2,
+.lp-datos-h2,
+.lp-faq-h2,
+.lp-lufty-h2 {
+  line-height: 48px;
+}
+.lp-lufty-h2 {
+  line-height: 54.84px;
+}
+.lp-step-num,
+.lp-step-title,
+.lp-datos-h3 {
+  line-height: 29px;
+}
+.lp-faq-question {
+  line-height: 24px;
+}
+.lp-faq-answer {
+  line-height: 25px;
+}
+
+@media (max-width: 1023px) {
+  .lp-hero-lead {
+    line-height: 27px;
+  }
+  .lp-route-card.is-route-active .lp-route-card-title {
+    line-height: 38px;
+  }
+  .lp-route-card.is-route-inactive .lp-route-card-title {
+    line-height: 34px;
+  }
+  .lp-route-card.is-route-active .lp-route-card-desc {
+    line-height: 27px;
+  }
+  .lp-route-card.is-route-inactive .lp-route-card-desc {
+    line-height: 24px;
+  }
+  .lp-trust-note {
+    line-height: 18px;
+  }
+  .lp-escalones-h2 {
+    line-height: 48px;
+  }
+  .lp-escalones-lead {
+    line-height: 27px;
+  }
+  .lp-escalones-summary {
+    line-height: 16px;
+  }
+  .lp-escalones-summary-num {
+    line-height: 57px;
+  }
+  .lp-lufty-bubble p {
+    line-height: 22px;
+  }
+  .lp-lufty-h2 {
+    line-height: 48px;
+  }
+  .lp-lufty-lead {
+    line-height: 27px;
+  }
+  .lp-lufty-dt {
+    line-height: 25px;
+  }
+  .lp-lufty-dd {
+    line-height: 27px;
+  }
+  .lp-cta-lead {
+    line-height: 27px;
+  }
+}
+
+@media (max-width: 767px) {
+  .lp-hero-lead {
+    line-height: 24px;
+  }
+  .lp-route-card.is-route-active .lp-route-card-title,
+  .lp-route-card.is-route-inactive .lp-route-card-title {
+    line-height: 34px;
+  }
+  .lp-route-card.is-route-active .lp-route-card-desc,
+  .lp-route-card.is-route-inactive .lp-route-card-desc {
+    line-height: 24px;
+  }
+  .lp-steps-h2,
+  .lp-escalones-h2,
+  .lp-lufty-h2,
+  .lp-faq-h2 {
+    line-height: 35px;
+  }
+  .lp-escalones-lead,
+  .lp-lufty-lead,
+  .lp-lufty-dd,
+  .lp-cta-lead {
+    line-height: 24px;
+  }
+  .lp-escalones-summary {
+    line-height: 16px;
+  }
+  .lp-escalones-summary-num {
+    line-height: 42px;
+  }
+  .lp-lufty-bubble p {
+    line-height: 20px;
+  }
+  .lp-datos-h2 {
+    line-height: 26px;
+  }
+  .lp-datos-h3 {
+    line-height: 24px;
+  }
+  .lp-step-num,
+  .lp-step-title {
+    line-height: 24px;
+  }
+  .lp-faq-sub {
+    line-height: 21px;
   }
 }

@@ -1,4 +1,4 @@
-import { DM_Sans, Inter } from "next/font/google";
+import { DM_Sans } from "next/font/google";
 import { LandingPage } from "@/components/landing/landing-page";
 import { ServiceWorker } from "@/components/service-worker";
 import "./landing.css";
@@ -11,12 +11,9 @@ const dmSansLanding = DM_Sans({
   variable: "--font-dm-sans-landing",
 });
 
-/* Inter 400: etiquetas del selector de ruta (así está en el .fig). */
-const interLanding = Inter({ subsets: ["latin"], weight: "400", display: "swap", variable: "--font-inter-landing" });
-
 export default function Home() {
   return (
-    <div className={`${dmSansLanding.variable} ${interLanding.variable}`}>
+    <div className={dmSansLanding.variable}>
       <ServiceWorker />
       <LandingPage />
     </div>
