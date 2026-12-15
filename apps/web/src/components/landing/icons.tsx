@@ -121,11 +121,12 @@ export function AppleStoreIcon({ className, size = 26 }: { className?: string; s
 }
 
 export function GooglePlayStoreIcon({ className, size = 26 }: { className?: string; size?: number }) {
+  // Trazo exacto de "Store Logo · Google Play" del .fig: un solo triángulo de esquinas redondeadas (14 × 18,5), centrado en el cuadro del logo.
   return (
     <svg width={size} height={size} viewBox="0 0 26 26" fill="none" className={className} aria-hidden="true">
-      <g transform="translate(4.55 3.08)">
+      <g transform="translate(6 3.75)">
         <path
-          d="M0.43 0.07C0.16 0.36 0 0.8 0 1.38L0 18.47C0 19.05 0.16 19.49 0.43 19.78L0.51 19.85L10.09 10.27L10.09 10.04L0.51 0L0.43 0.07ZM13.27 12.38L10.09 9.2L10.09 8.97L13.27 5.79L13.35 5.83L17.13 7.97C18.21 8.59 18.21 9.59 17.13 10.21L13.35 12.35L13.27 12.38ZM13.19 12.43L9.97 9.27L0.43 18.81C0.79 19.19 1.38 19.23 2.04 18.86L13.19 12.43ZM2.04 0.99C1.38 0.61 0.79 0.66 0.43 1.04L9.97 10.57L13.19 7.34L2.04 0.99Z"
+          d="M0 4.16C0 2.312 2.001 1.157 3.601 2.082L12.406 7.172C14.004 8.096 14.004 10.404 12.406 11.328L3.601 16.418C2.001 17.343 0 16.188 0 14.34L0 4.16Z"
           fill="currentColor"
         />
       </g>
