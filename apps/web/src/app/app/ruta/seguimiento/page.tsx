@@ -35,7 +35,7 @@ function SeguimientoInner() {
   if (!data) return <PageState title="Seguimiento" back="/app/ruta" failure={route.failure} onRetry={route.reload} label="Cargando seguimiento…" />;
 
   return (
-    <Screen>
+    <Screen className="d-wide">
       <Header back="/app/ruta" title="Seguimiento" subtitle="Lo que has hecho y lo que respalda tu perfil.">
         <div className="v2-pill-tabs" role="tablist" aria-label="Tipo de seguimiento">
           <button type="button" role="tab" aria-selected={tab === "historial"} onClick={() => setTab("historial")}>Historial</button>

@@ -26,7 +26,7 @@ export default function HistoryPage() {
   const groups = new Map<string, typeof paid>();
   for (const row of [...paid].reverse()) { const label = new Date(row.paidAt ?? row.dueDate).toLocaleDateString("es-CO", { month: "long", year: "numeric" }); groups.set(label, [...(groups.get(label) ?? []), row]); }
   return (
-    <Screen>
+    <Screen className="d-wide">
       <Header back="/app" title="Historial de pagos" subtitle="Todos los movimientos de tu crédito LUFT" />
       <div className="l-body">
         <Card className="l-center">

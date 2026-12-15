@@ -29,7 +29,7 @@ export default function ScorePage() {
   }
 
   return (
-    <Screen>
+    <Screen className="d-wide">
       <Header back="/app" title={score ? "¡Ya conocemos tu puntaje!" : "Tu camino empieza aquí"} subtitle={score ? "Este es tu punto de partida. Vamos a subirlo juntos." : "Conoce tu situación crediticia y descubre cómo avanzar con LUFT."} />
       <div className="l-body">
         <Card className="l-center">

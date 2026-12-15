@@ -25,7 +25,7 @@ export default function FinancialProfilePage() {
   );
   const kinds = new Set(documents.map((item) => item.kind)).size;
   return (
-    <Screen>
+    <Screen className="d-wide">
       <Header back="/app/perfil" title="Mi perfil financiero" subtitle="Suma contexto a tu historial, a tu ritmo." />
       <div className="l-body">
         <Card className="tight">

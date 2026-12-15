@@ -159,6 +159,20 @@
   .l-shell .d-profile .l-body > .l-profile-col { display: grid; gap: 16px; align-content: start; }
 }
 
+/* ───────── Pantallas de lectura (puntaje, historial, plan de crédito, módulos, ruta, ingresos/gastos…) ─────────
+ * En móvil son una pila de tarjetas. En escritorio esa pila se reparte en dos columnas (mampostería: cada
+ * tarjeta cae en la columna con más sitio, sin cortarse) y el encabezado deja de montarse sobre ellas.
+ * Títulos de sección, avisos, filtros y estados vacíos ocupan todo el ancho. */
+@media (min-width: 1200px) {
+  .l-shell .l-screen.d-wide { max-width: 1184px; }
+  .l-shell .l-screen.d-wide .l-header { margin-bottom: 24px; padding-bottom: 28px; }
+  .l-shell .d-wide .l-body { display: block; column-count: 2; column-gap: 24px; padding-left: 0; padding-right: 0; }
+  .l-shell .d-wide .l-body > * { break-inside: avoid; margin: 0 0 20px; }
+  .l-shell .d-wide .l-body > :is(.l-section-title, .l-alert, .l-pills, .l-empty, .l-says, .l-overline, h2, h3) { column-span: all; }
+  .l-shell .d-wide .l-body > :is(.l-section-title, .l-overline, h2, h3) { margin-bottom: 12px; }
+  .l-shell .d-wide .l-footer { padding-left: 0; padding-right: 0; }
+}
+
 /* Con ancho de sobra, los accesos rápidos de Inicio pasan a fichas horizontales */
 @media (min-width: 1400px) {
   .l-shell .d-home .l-shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }

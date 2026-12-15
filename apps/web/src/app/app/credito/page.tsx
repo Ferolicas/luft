@@ -449,7 +449,7 @@ function Loan() {
     </Celebration>
   );
   return (
-    <Screen>
+    <Screen className="d-wide">
       <Header back="/app" title={next ? "Tu plan con Startif" : "Tu crédito LUFT"} subtitle={`${data.progress.installmentsPaid} de ${installmentsLabel(loan.installments.length)} pagadas`} />
       <div className="l-body">
         <Card className="l-center"><span className="l-small">Saldo pendiente</span><div className="l-big-number">{money(loan.outstandingBalanceCOP)}</div><span className="l-small">de {money(loan.principalCOP)}</span></Card>

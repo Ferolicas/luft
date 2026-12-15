@@ -55,7 +55,7 @@ export default function ModuleDetailPage() {
         : `Empezar lección ${mod.lessons[0].id}`;
 
   return (
-    <Screen>
+    <Screen className="d-wide">
       <Header back="/app/aprender" title={mod.title}>
         <div className="l-module-hero">
           {/* eslint-disable-next-line @next/next/no-img-element */}

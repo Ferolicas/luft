@@ -76,7 +76,7 @@ export function MoneyLedger({ direction }: { direction: "INCOME" | "EXPENSE" }) 
     : [["ALL", "Todos"], ["ANT", "Hormiga"], ...breakdown.slice(0, 3).map((b) => [b.category, b.category])];
 
   return (
-    <Screen>
+    <Screen className="d-wide">
       <Header
         back="/app"
         title={isIncome ? "Mis ingresos" : "Mis gastos"}

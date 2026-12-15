@@ -22,7 +22,7 @@ export default function RouteStageDetailPage() {
   const doneCount = stage.items.filter((i) => i.done).length;
 
   return (
-    <Screen>
+    <Screen className="d-wide">
       <Header back="/app/ruta" title={`${idx >= 0 ? idx + 1 : 1}. ${stage.title}`} subtitle={stage.description} />
       <div className="l-body" style={{ gap: 16 }}>
         <Card>
