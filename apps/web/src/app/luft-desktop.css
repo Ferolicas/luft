@@ -135,7 +135,7 @@
   /* Las tarjetas se ven a la vez en escritorio: el indicador de posición sobra. */
   .l-shell .d-home .l-carousel-wrap .l-dots { display: none; }
   .l-shell .d-home .l-section-title .l-small { display: none; }
-  .l-shell .d-home .l-body > :nth-child(n + 4) { grid-column: 1 / -1; }
+  .l-shell .d-home .l-body > :nth-child(n + 5) { grid-column: 1 / -1; }
 
   /* Progreso: resumen a lo ancho, nivel y misiones en paralelo, logros a lo ancho */
   .l-shell .d-progress .l-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
