@@ -47,6 +47,8 @@
   --lp-amber-500: #96630b;
 
   --lp-ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Prototipo del .fig: SMART_ANIMATE 0,12 s, OUT_CUBIC (cambio de estado de botones y enlaces) */
+  --lp-state-transition: 0.12s cubic-bezier(0.215, 0.61, 0.355, 1);
   --lp-shadow-neutral: 0px 2px 4px -2px rgba(0, 0, 0, 0.1), 0px 4px 6px -1px rgba(0, 0, 0, 0.1);
   --lp-shadow-brand-md: 0px 0px 12px 0px rgba(135, 164, 255, 0.35);
 
@@ -184,13 +186,12 @@
   line-height: 20.8px;
   text-decoration: none;
   border-radius: 4px;
-  transition: color 0.16s ease;
+  transition: color var(--lp-state-transition);
 }
 
+/* Estado Hover del .fig: solo cambia el color a semantic/text/brand */
 .lp-nav-link:hover {
   color: var(--lp-blue-500);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .lp-btn-primary {
@@ -207,12 +208,14 @@
   justify-content: center;
   text-decoration: none;
   box-shadow: var(--lp-shadow-neutral);
-  transition: background-color 0.16s ease;
+  transition: background-color var(--lp-state-transition), box-shadow var(--lp-state-transition);
   flex-shrink: 0;
 }
 
+/* Hover / Pressed del .fig: brand-pressed y sin sombra */
 .lp-btn-primary:hover {
   background-color: var(--lp-blue-600);
+  box-shadow: none;
 }
 
 .lp-btn-label-mobile {
@@ -377,19 +380,17 @@
   line-height: 25.5px;
   color: var(--lp-blue-500);
   text-decoration: none;
-  transition: background-color 0.16s ease;
+  transition: background-color var(--lp-state-transition), box-shadow var(--lp-state-transition);
 }
 
+/* Hover / Pressed del botón Light del .fig: brand-subtle y sin sombra (igual en las dos rutas) */
 .lp-route-btn:hover {
   background-color: var(--lp-blue-50);
+  box-shadow: none;
 }
 
 .lp-route-card--crecer .lp-route-btn {
   color: var(--lp-violet-600);
-}
-
-.lp-route-card--crecer .lp-route-btn:hover {
-  background-color: var(--lp-violet-50);
 }
 
 /* Hero Phone Mockups */
