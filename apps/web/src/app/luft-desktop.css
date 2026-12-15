@@ -43,7 +43,7 @@
 
   /* Lienzo: la pantalla deja de ser una columna de teléfono */
   .l-shell .l-screen { max-width: 792px; padding: 32px 32px 0; background: transparent; box-shadow: none; overflow-x: visible; }
-  .l-shell .l-header { padding: 28px 32px 88px; border-radius: 28px; }
+  .l-shell .l-header { padding: 28px 32px 36px; margin-bottom: 24px; border-radius: 28px; }
   .l-shell .l-header.flat { padding-bottom: 32px; margin-bottom: 24px; }
   .l-shell .l-header h1 { font-size: 28px; line-height: 36px; }
   .l-shell .l-header p { font-size: 16px; line-height: 21px; }
@@ -118,7 +118,8 @@
 @media (min-width: 1200px) {
   .l-shell .l-screen:is(.d-home, .d-progress, .d-learn, .d-profile) { max-width: 1184px; }
   .l-shell .l-screen:is(.d-home, .d-progress, .d-learn, .d-profile) .l-header { margin-bottom: 24px; padding-bottom: 28px; }
-  .l-shell .l-screen:is(.d-home, .d-progress, .d-learn, .d-profile) .l-body { display: grid; gap: 24px !important; padding-left: 0; padding-right: 0; align-items: start; align-content: start; }
+  .l-shell .l-screen:is(.d-home, .d-progress, .d-learn, .d-profile) .l-body { gap: 24px !important; padding-left: 0; padding-right: 0; }
+  .l-shell .l-screen:is(.d-home, .d-progress, .d-profile) .l-body { display: grid; align-items: start; align-content: start; }
 
   /* Inicio: crédito, accesos y ruta a la izquierda, progreso a la derecha, tips a lo ancho */
   .l-shell .d-home .l-body { grid-template-columns: repeat(12, minmax(0, 1fr)); }
@@ -144,11 +145,10 @@
   .l-shell .d-progress .l-stats strong { font-size: 24px; }
   .l-shell .d-progress .l-stairs { height: 120px; }
 
-  /* Aprender: racha y lección en curso en paralelo, módulos en dos columnas */
-  .l-shell .l-screen.d-learn .l-body { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
-  .l-shell .d-learn .l-body > :is(.l-section-title, .l-empty) { grid-column: 1 / -1; align-self: end; }
-  .l-shell .d-learn .l-body > .l-card { align-content: center; }
-  .l-shell .d-learn .l-body > .l-card:first-child:nth-last-child(n + 2):has(+ .l-section-title) { grid-column: 1 / -1; }
+  /* Aprender: racha y lección en curso en paralelo; filtros a lo ancho; niveles en dos columnas (mampostería) */
+  .l-shell .l-screen.d-learn .l-body { display: block; column-count: 2; column-gap: 24px; }
+  .l-shell .d-learn .l-body > * { break-inside: avoid; margin: 0 0 20px; }
+  .l-shell .d-learn .l-body > :is(.l-pills, .l-section-title, .l-empty) { column-span: all; }
 
   /* Perfil: resumen a lo ancho, accesos rápidos y secciones en paralelo */
   .l-shell .d-profile .l-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -169,6 +169,7 @@
   .l-shell .d-wide .l-body { display: block; column-count: 2; column-gap: 24px; padding-left: 0; padding-right: 0; }
   .l-shell .d-wide .l-body > * { break-inside: avoid; margin: 0 0 20px; }
   .l-shell .d-wide .l-body > :is(.l-section-title, .l-alert, .l-pills, .l-empty, .l-says, .l-overline, h2, h3) { column-span: all; }
+  .l-shell .d-wide .l-body > :is(.l-section-title, .l-alert, .l-pills, .l-empty, .l-says, .l-overline, h2, h3) { padding-top: 4px; }
   .l-shell .d-wide .l-body > :is(.l-section-title, .l-overline, h2, h3) { margin-bottom: 12px; }
   .l-shell .d-wide .l-footer { padding-left: 0; padding-right: 0; }
 }

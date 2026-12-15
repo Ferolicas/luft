@@ -330,6 +330,9 @@
 
 @media (min-width: 1200px) {
   .l-shell .l-screen.v2-wide { max-width: 1184px; }
+  /* El contenido se alinea con los bordes del encabezado, como en Inicio, Progreso y Aprender */
+  .l-shell .v2-wide .l-body { padding-left: 0; padding-right: 0; }
+  .l-shell .v2-wide .l-plain-top { padding-left: 0; padding-right: 0; }
   .l-shell .v2-wide .v2-cols { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; align-items: start; }
   .l-shell .v2-wide .v2-cols.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .l-shell .v2-wide .v2-main, .l-shell .v2-wide .v2-side { gap: 20px; }
