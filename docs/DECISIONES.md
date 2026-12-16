@@ -31,7 +31,7 @@ Fecha de consolidación: 2026-09-01. Alcance aprobado por el propietario al indi
 - Objetivo inicial: 1.500 usuarios registrados; se repetirá la prueba de carga antes de superar ese nivel o lanzar campañas de alta concurrencia.
 - Despliegue en el VPS accesible por alias SSH `restaurar`, con PM2, Nginx, PostgreSQL, Redis y copias diarias.
 - Dominio público: `luft.com.co` (activo desde el 2026-11-23; `luft.restaurar.co` quedó retirado de Nginx).
-- Repositorio canónico público: `Ferolicas/luft`, rama `main`, con verificación y despliegue continuos.
+- Repositorio canónico público: `proyectotureporte/luft`, rama `main`, con verificación y despliegue continuos.
 
 ## LUFT + STARTIF V2 (2026-11-22)
 
